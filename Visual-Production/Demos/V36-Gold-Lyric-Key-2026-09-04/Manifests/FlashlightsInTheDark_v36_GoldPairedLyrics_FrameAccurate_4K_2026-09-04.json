@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "v36-gold-lyric-key-video-1",
+  "artifactType": "silent-editorial-lyric-key-track",
+  "runtimeEligible": false,
+  "background": "solid black RGB 0,0,0",
+  "textColor": {
+    "name": "gold",
+    "rgb": [
+      212,
+      175,
+      55
+    ]
+  },
+  "layout": {
+    "shadow": "single line, lower left",
+    "light": "single line, lower right",
+    "pairSampling": "both chorus slots sampled on every frame"
+  },
+  "text": {
+    "version": "spring-2026 current-score baseline",
+    "cueCount": 88,
+    "source": "/Users/JDNelson/KEEx-AI-INC/Communiti/components/ToolsForArtists/FlashlightsTextTimelinePage.jsx",
+    "sourceSha256": "6108a71bc01e5b6f1a5ec502794c7e90c7e7986c4c267848e4594f0b5ca98021",
+    "policy": "whole published cue line held until the next cue or section boundary"
+  },
+  "timing": {
+    "scoreOriginSeconds": "20313/2125",
+    "durationSeconds": "2201/5",
+    "fps": 30,
+    "sourceVideo": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Minimum-Viable-Draft-2026-09-01/FlashlightsInTheDark_v36_MinimumViableLightShowDraft_2026-09-01.mp4",
+    "sourceVideoSha256": "aeb7ca020ff3ede3b47f39024bd137a3394befa3905dc1211989137571f8c146"
+  },
+  "sources": {
+    "score": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Engraving/Scores/FlashlightsInTheDark_v36_FinaleExport_2026-08-29.musicxml",
+    "scoreSha256": "251aa4e216ac7bcd0716aaf8efd09a4a7fd259ffaeae1384ba384648ed70e216",
+    "activity": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Engraving/Score-Study/FlashlightsInTheDark_v36_LightChorusNoteActivity.json",
+    "activitySha256": "8965e556771ddf72ce01a64af9a03c10df2b9503d85023328e782469e98d21e7"
+  },
+  "video": {
+    "path": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Gold-Lyric-Key-2026-09-04/FlashlightsInTheDark_v36_GoldPairedLyrics_FrameAccurate_4K_2026-09-04.mp4",
+    "sha256": "109c1356d26dabe4097b5aeb8a1b5f92463ea937e93d71269d3f55c210d21d68",
+    "frameCount": 13206,
+    "pairedStateCount": 64,
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "440.200000"
+      }
+    }
+  },
+  "validation": {
+    "fullVideoDecode": "pass",
+    "decodedFrameCount": 13206,
+    "expectedFrameCount": 13206,
+    "frameTransitionAudit": "63/63 expected transition boundaries exact",
+    "audioStreams": 0,
+    "solidBlackCornerPixels": "pass at 0, 50, 102, 300, 402, and 439.9 seconds",
+    "openingAndEndingBlackFrames": "pass",
+    "visuallyInspectedEncodedFramesSeconds": [
+      50,
+      300,
+      402,
+      439.9
+    ]
+  }
+}

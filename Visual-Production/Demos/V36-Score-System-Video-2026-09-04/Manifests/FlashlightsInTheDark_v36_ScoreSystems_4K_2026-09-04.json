@@ -1,0 +1,337 @@
+{
+  "schemaVersion": "v36-score-system-video-1",
+  "artifactType": "full-duration-score-system-video",
+  "runtimeEligible": false,
+  "background": "solid white RGB 255,255,255",
+  "timing": {
+    "scoreOriginSeconds": "20313/2125",
+    "durationSeconds": "2201/5",
+    "fps": 30,
+    "systemChangePolicy": "first 30 fps frame at or after engraved system start"
+  },
+  "sources": {
+    "imageDirectory": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026",
+    "score": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Engraving/Scores/FlashlightsInTheDark_v36_FinaleExport_2026-08-29.musicxml",
+    "scoreSha256": "251aa4e216ac7bcd0716aaf8efd09a4a7fd259ffaeae1384ba384648ed70e216",
+    "activity": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Engraving/Score-Study/FlashlightsInTheDark_v36_LightChorusNoteActivity.json",
+    "activitySha256": "8965e556771ddf72ce01a64af9a03c10df2b9503d85023328e782469e98d21e7",
+    "audioVideo": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Minimum-Viable-Draft-2026-09-01/FlashlightsInTheDark_v36_MinimumViableLightShowDraft_2026-09-01.mp4",
+    "audioVideoSha256": "aeb7ca020ff3ede3b47f39024bd137a3394befa3905dc1211989137571f8c146",
+    "audioPacketSha256": "f1a2b040b351eeb5fc8b8964dd5341813e849d57d207b5cfc26667be9d4b0220"
+  },
+  "video": {
+    "path": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Score-System-Video-2026-09-04/FlashlightsInTheDark_v36_ScoreSystems_4K_2026-09-04.mp4",
+    "sha256": "47af51a9de9ad0be267fef1ff9e49789d1df80a557be987bc1ab70ef02889ce6",
+    "frameCount": 13206,
+    "systems": [
+      {
+        "system": 1,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.02.33\u202fAM.png",
+        "sourceSha256": "8ff9ccd59d761e863f4a9f544ae75523583e6f66c9862dd1bd793ef2baca6861",
+        "startMeasure": "1",
+        "startSeconds": "0.000000000000",
+        "startFrame": 0,
+        "endFrameExclusive": 781,
+        "geometry": {
+          "sourceWidth": 2294,
+          "sourceHeight": 1596,
+          "renderedWidth": 3105,
+          "renderedHeight": 2160,
+          "offsetX": 367,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 2,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.02.50\u202fAM.png",
+        "sourceSha256": "f383211e0a083de0b651db8cdc70b404eecec6cef268a358136ef206ce2d197e",
+        "startMeasure": "8",
+        "startSeconds": "26.029647058824",
+        "startFrame": 781,
+        "endFrameExclusive": 1205,
+        "geometry": {
+          "sourceWidth": 2282,
+          "sourceHeight": 1390,
+          "renderedWidth": 3546,
+          "renderedHeight": 2160,
+          "offsetX": 147,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 3,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.03.51\u202fAM.png",
+        "sourceSha256": "cace10a4fddfebe12cf1c0f81d556b0ab0a8477ea8b22abc35ab42515529957f",
+        "startMeasure": "14",
+        "startSeconds": "40.147294117647",
+        "startFrame": 1205,
+        "endFrameExclusive": 1699,
+        "geometry": {
+          "sourceWidth": 2560,
+          "sourceHeight": 1796,
+          "renderedWidth": 3079,
+          "renderedHeight": 2160,
+          "offsetX": 380,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 4,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.04.08\u202fAM.png",
+        "sourceSha256": "cdc610dfdd4593b5fb5b6e2610aefca4bfb77990da489034c94916722c3f0516",
+        "startMeasure": "21",
+        "startSeconds": "56.617882352941",
+        "startFrame": 1699,
+        "endFrameExclusive": 2434,
+        "geometry": {
+          "sourceWidth": 2562,
+          "sourceHeight": 1564,
+          "renderedWidth": 3538,
+          "renderedHeight": 2160,
+          "offsetX": 151,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 5,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.04.20\u202fAM.png",
+        "sourceSha256": "45e21d0a6c837f1c30f552148ef699f92947412d2839d8ddd4f5082b211fc4b1",
+        "startMeasure": "31",
+        "startSeconds": "81.127686274510",
+        "startFrame": 2434,
+        "endFrameExclusive": 3034,
+        "geometry": {
+          "sourceWidth": 2564,
+          "sourceHeight": 1710,
+          "renderedWidth": 3239,
+          "renderedHeight": 2160,
+          "offsetX": 300,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 6,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.04.31\u202fAM.png",
+        "sourceSha256": "e1444efc5e68ccc26d9841e43b950a680a92bbb75bd3248405c58289e214ffff",
+        "startMeasure": "38",
+        "startSeconds": "101.127686274510",
+        "startFrame": 3034,
+        "endFrameExclusive": 3834,
+        "geometry": {
+          "sourceWidth": 2568,
+          "sourceHeight": 1602,
+          "renderedWidth": 3462,
+          "renderedHeight": 2160,
+          "offsetX": 189,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 7,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.05.16\u202fAM.png",
+        "sourceSha256": "6d1bdf982c9daffe8b9254694e9fd41e4a1a9c543f6a6dcde35841321eabe06b",
+        "startMeasure": "46",
+        "startSeconds": "127.794352941176",
+        "startFrame": 3834,
+        "endFrameExclusive": 4434,
+        "geometry": {
+          "sourceWidth": 2568,
+          "sourceHeight": 1744,
+          "renderedWidth": 3181,
+          "renderedHeight": 2160,
+          "offsetX": 329,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 8,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.07.10\u202fAM.png",
+        "sourceSha256": "0467dc243e2a312d725f4380b3743452b2a2815e8a39ad920cff59de7f888782",
+        "startMeasure": "54",
+        "startSeconds": "147.794352941176",
+        "startFrame": 4434,
+        "endFrameExclusive": 5084,
+        "geometry": {
+          "sourceWidth": 2568,
+          "sourceHeight": 1546,
+          "renderedWidth": 3588,
+          "renderedHeight": 2160,
+          "offsetX": 126,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 9,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.11.25\u202fAM.png",
+        "sourceSha256": "9484635ded7590cabb2f78f3d4ed5eda9317f4b8f6b1ab48f4b87d0b90657866",
+        "startMeasure": "62",
+        "startSeconds": "169.461019607843",
+        "startFrame": 5084,
+        "endFrameExclusive": 5859,
+        "geometry": {
+          "sourceWidth": 2566,
+          "sourceHeight": 1746,
+          "renderedWidth": 3174,
+          "renderedHeight": 2160,
+          "offsetX": 333,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 10,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.11.36\u202fAM.png",
+        "sourceSha256": "276414885e67a0aa60141d9521744ce588f3b8f93904e3be241da5a688e2eba0",
+        "startMeasure": "71",
+        "startSeconds": "195.294352941176",
+        "startFrame": 5859,
+        "endFrameExclusive": 6659,
+        "geometry": {
+          "sourceWidth": 2564,
+          "sourceHeight": 1526,
+          "renderedWidth": 3629,
+          "renderedHeight": 2160,
+          "offsetX": 105,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 11,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.11.49\u202fAM.png",
+        "sourceSha256": "8020e21a14ae8f8fff55d00d71b67e669afd22c78794ee1ad985dead2d140762",
+        "startMeasure": "81",
+        "startSeconds": "221.961019607843",
+        "startFrame": 6659,
+        "endFrameExclusive": 8259,
+        "geometry": {
+          "sourceWidth": 2562,
+          "sourceHeight": 1420,
+          "renderedWidth": 3840,
+          "renderedHeight": 2128,
+          "offsetX": 0,
+          "offsetY": 16
+        }
+      },
+      {
+        "system": 12,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.11.57\u202fAM.png",
+        "sourceSha256": "f6d1ede33e6b4096276ae62a47738a0d7c941c6b3ac36c301136d2e1e649a0af",
+        "startMeasure": "97",
+        "startSeconds": "275.294352941176",
+        "startFrame": 8259,
+        "endFrameExclusive": 8959,
+        "geometry": {
+          "sourceWidth": 2558,
+          "sourceHeight": 1872,
+          "renderedWidth": 2952,
+          "renderedHeight": 2160,
+          "offsetX": 444,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 13,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.12.38\u202fAM.png",
+        "sourceSha256": "a8cff63d8a5beba51c4fb2dbef337eb56f5d38d0272eb17817b7ee0efb80d8b3",
+        "startMeasure": "104",
+        "startSeconds": "298.627686274510",
+        "startFrame": 8959,
+        "endFrameExclusive": 10009,
+        "geometry": {
+          "sourceWidth": 2568,
+          "sourceHeight": 1538,
+          "renderedWidth": 3607,
+          "renderedHeight": 2160,
+          "offsetX": 116,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 14,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.12.44\u202fAM.png",
+        "sourceSha256": "b2a702346a8fd37e048d14195dbdecafbee39c16b57878187b3bac8923cc2250",
+        "startMeasure": "114",
+        "startSeconds": "333.627686274510",
+        "startFrame": 10009,
+        "endFrameExclusive": 10809,
+        "geometry": {
+          "sourceWidth": 2564,
+          "sourceHeight": 1440,
+          "renderedWidth": 3840,
+          "renderedHeight": 2157,
+          "offsetX": 0,
+          "offsetY": 1
+        }
+      },
+      {
+        "system": 15,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.13.00\u202fAM.png",
+        "sourceSha256": "6ca074dc797795802962d151fc6bfbd9ca8111ab4aa71d35473318ea8dc5e62d",
+        "startMeasure": "122",
+        "startSeconds": "360.294352941176",
+        "startFrame": 10809,
+        "endFrameExclusive": 11709,
+        "geometry": {
+          "sourceWidth": 2568,
+          "sourceHeight": 1704,
+          "renderedWidth": 3255,
+          "renderedHeight": 2160,
+          "offsetX": 292,
+          "offsetY": 0
+        }
+      },
+      {
+        "system": 16,
+        "source": "/Users/JDNelson/Documents/ScoreSnippets_FlashlightsInTheDark_sep-3-2026/Screenshot 2026-09-03 at 11.13.10\u202fAM.png",
+        "sourceSha256": "5ed9199376fe3611100121258a3afe9049b668cae78315640b0b5147687e5812",
+        "startMeasure": "131",
+        "startSeconds": "390.294352941176",
+        "startFrame": 11709,
+        "endFrameExclusive": 13206,
+        "geometry": {
+          "sourceWidth": 2568,
+          "sourceHeight": 1570,
+          "renderedWidth": 3533,
+          "renderedHeight": 2160,
+          "offsetX": 153,
+          "offsetY": 0
+        }
+      }
+    ],
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "format": {
+        "duration": "440.200000"
+      }
+    }
+  },
+  "validation": {
+    "outputAudioPacketSha256": "f1a2b040b351eeb5fc8b8964dd5341813e849d57d207b5cfc26667be9d4b0220",
+    "audioCopiedWithoutReencoding": true,
+    "fullDecodeExitCode": 0,
+    "decodedFrameCount": 13206,
+    "expectedTransitionFrames": [781, 1205, 1699, 2434, 3034, 3834, 4434, 5084, 5859, 6659, 8259, 8959, 10009, 10809, 11709],
+    "detectedTransitionFrames": [781, 1205, 1699, 2434, 3034, 3834, 4434, 5084, 5859, 6659, 8259, 8959, 10009, 10809, 11709],
+    "transitionsMatchExactly": true,
+    "largestNonTransitionMeanPixelDifference": 0.021644,
+    "sampledEncodedBoundaryPixels": [253, 253, 253],
+    "sampledEncodedBoundariesAreWhite": true
+  }
+}

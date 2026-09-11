@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "v36-two-color-lyric-key-video-1",
+  "artifactType": "silent-editorial-lyric-key-track",
+  "runtimeEligible": false,
+  "background": "solid black RGB 0,0,0",
+  "font": {
+    "name": "Source Sans Pro Semibold",
+    "path": "/Library/Fonts/SourceSansPro-Semibold.otf",
+    "sha256": "3cbef17f675d6d6830405547c90d636e50e8646b8bbc5437225e66afbf04a354"
+  },
+  "textColor": {
+    "shadow": {
+      "name": "silver",
+      "rgb": [
+        192,
+        192,
+        192
+      ]
+    },
+    "light": {
+      "name": "gold",
+      "rgb": [
+        212,
+        175,
+        55
+      ]
+    }
+  },
+  "layout": {
+    "shadow": "single line, lower left",
+    "light": "single line, lower right",
+    "pairSampling": "both chorus slots sampled on every frame"
+  },
+  "text": {
+    "version": "current twin-poem page supplied by the composer on 2026-09-04",
+    "cueCount": 88,
+    "source": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Source-Text/FlashlightsInTheDark_TwinPoem_CurrentText_2026-09-04.json",
+    "sourceSha256": "f040d74fa360834bce72add07b48aa287e102eb4653b928bcfa3ba540e1d083d",
+    "sourceScreenshot": "/Users/JDNelson/Documents/Screenshot 2026-09-04 at 4.29.00\u202fPM.png",
+    "sourceScreenshotSha256": "e46e3c53cddb614aff7819b3c2ff9d886e60888b53d1da08dd0b4230e5dec916",
+    "baseTimingSource": "/Users/JDNelson/KEEx-AI-INC/Communiti/components/ToolsForArtists/FlashlightsTextTimelinePage.jsx",
+    "baseTimingSourceSha256": "6108a71bc01e5b6f1a5ec502794c7e90c7e7986c4c267848e4594f0b5ca98021",
+    "policy": "The supplied page controls wording, capitalization, and punctuation. Its phrases are distributed across the existing 88 ordered Shadow and Light timing anchors; repeated text suppresses obsolete intermediate states without changing musical timing."
+  },
+  "timing": {
+    "scoreOriginSeconds": "20313/2125",
+    "durationSeconds": "2201/5",
+    "fps": 30,
+    "sourceVideo": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Minimum-Viable-Draft-2026-09-01/FlashlightsInTheDark_v36_MinimumViableLightShowDraft_2026-09-01.mp4",
+    "sourceVideoSha256": "aeb7ca020ff3ede3b47f39024bd137a3394befa3905dc1211989137571f8c146"
+  },
+  "sources": {
+    "score": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Engraving/Scores/FlashlightsInTheDark_v36_FinaleExport_2026-08-29.musicxml",
+    "scoreSha256": "251aa4e216ac7bcd0716aaf8efd09a4a7fd259ffaeae1384ba384648ed70e216",
+    "activity": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Engraving/Score-Study/FlashlightsInTheDark_v36_LightChorusNoteActivity.json",
+    "activitySha256": "8965e556771ddf72ce01a64af9a03c10df2b9503d85023328e782469e98d21e7"
+  },
+  "video": {
+    "path": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Current-Text-Silver-Shadow-Gold-Light-Lyric-Key-2026-09-04/FlashlightsInTheDark_v36_CurrentText_SilverShadow_GoldLight_FrameAccurate_4K_2026-09-04.mp4",
+    "sha256": "96cc7bfdc9fc00e1a43599c556dba5f68ee57c200b3c0c498e9bc9600b2dc69a",
+    "frameCount": 13206,
+    "pairedStateCount": 70,
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "440.200000"
+      }
+    }
+  },
+  "validation": {
+    "sourceScreenshotHashVerified": true,
+    "cueMapCount": 88,
+    "changedCueCountVersusPreviousText": 80,
+    "identifiedLegacyPhrasesRemaining": 0,
+    "fullVideoDecode": "pass",
+    "decodedFrameCount": 13206,
+    "expectedFrameCount": 13206,
+    "pairedStateCount": 70,
+    "frameTransitionAudit": "69/69 expected transition boundaries exact",
+    "firstTransitionFrame": 358,
+    "lastTransitionFrame": 12809,
+    "minimumExpectedMeanPixelDifference": 0.009005,
+    "largestNonTransitionMeanPixelDifference": 0.001736,
+    "audioStreams": 0,
+    "solidBlackCornerPixels": "pass in eight encoded-frame samples",
+    "encodedFrameVisualInspectionSeconds": [20, 40, 100, 200, 300, 350, 410, 439.9],
+    "singleLineSafeMargins": "pass in all nonblank encoded-frame samples"
+  }
+}
