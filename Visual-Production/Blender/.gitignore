@@ -1,0 +1,8 @@
+Renders/
+*.blend1
+References/*.mp4
+References/*.wav
+References/private-*.json
+Scenes/Private/
+Work/
+Delivery/

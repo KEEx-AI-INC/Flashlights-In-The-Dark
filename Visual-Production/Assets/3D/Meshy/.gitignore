@@ -1,0 +1,13 @@
+# Meshy source packages are retained locally for Blender production work.
+# Keep the lightweight manifest and usage notes versionable; do not put the
+# high-resolution archive, FBX, or texture binaries into Git without an
+# explicit asset-rights and large-file-storage decision.
+Archives/*.zip
+LightChorus/**/*.fbx
+LightChorus/**/*.png
+ShadowChorus/**/*.fbx
+ShadowChorus/**/*.png
+Conductor/**/*.fbx
+Conductor/**/*.png
+TechController/**/*.fbx
+TechController/**/*.png

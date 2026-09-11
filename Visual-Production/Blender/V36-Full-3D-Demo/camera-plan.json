@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "v36-3d-camera-plan-2",
+  "durationSeconds": 440.2,
+  "framesPerSecond": 60,
+  "editingPolicy": {
+    "transitions": "hard cuts at authored form points; continuous movement inside each shot",
+    "referenceLanguage": "centered proscenium and full-ensemble views dominate",
+    "m104Policy": "hold one crane-wide view across 298.627686-299.461020, then cut on the shared attack",
+    "closeupPolicy": "choose the brightest eligible routed phone near shot midpoint"
+  },
+  "shots": [
+    {"startSeconds": 0.0, "type": "hall_reveal", "label": "dark hall and four-row reveal"},
+    {"startSeconds": 9.559058824, "type": "conductor_full", "label": "score entrance from conductor sightline"},
+    {"startSeconds": 28.382588235, "type": "tech_station_detail", "label": "stage-right control station detail"},
+    {"startSeconds": 35.0, "type": "stage_left_wide", "label": "control station in context with full ensemble"},
+    {"startSeconds": 47.206117647, "type": "active_phone_close", "label": "first active-phone detail"},
+    {"startSeconds": 66.029647059, "type": "stage_right_wide", "label": "counter-angle full group"},
+    {"startSeconds": 86.961019608, "type": "crane_wide", "label": "four-row geometry and visibility windows"},
+    {"startSeconds": 111.127686275, "type": "right_row_sweep", "label": "slow Light Chorus row sweep"},
+    {"startSeconds": 134.461019608, "type": "center_orbit_wide", "label": "full group slow orbital move"},
+    {"startSeconds": 155.294352941, "type": "active_phone_close", "label": "music-selected phone closeup"},
+    {"startSeconds": 176.961019608, "type": "rear_high_wide", "label": "reverse angle toward conductor"},
+    {"startSeconds": 200.294352941, "type": "conductor_full", "label": "sightlines through offset rows"},
+    {"startSeconds": 221.961019608, "type": "stage_left_wide", "label": "full ensemble from house left"},
+    {"startSeconds": 248.627686275, "type": "right_row_sweep", "label": "build toward glitter approach"},
+    {"startSeconds": 271.961019608, "type": "crane_wide", "label": "m96 glitter field begins"},
+    {"startSeconds": 285.294352941, "type": "center_push_wide", "label": "approach to m104"},
+    {"startSeconds": 296.0, "type": "crane_wide_hold", "label": "unbroken m104 redistribution view"},
+    {"startSeconds": 299.461019608, "type": "center_full_static", "label": "shared attack and bilateral reveal"},
+    {"startSeconds": 308.627686275, "type": "stage_left_wide", "label": "Shadow and Light independent gates"},
+    {"startSeconds": 323.627686275, "type": "dual_field_wide", "label": "post-unified-breath field"},
+    {"startSeconds": 350.294352941, "type": "active_phone_close", "label": "post-m104 active-phone detail"},
+    {"startSeconds": 376.961019608, "type": "rear_high_wide", "label": "prepare ending field"},
+    {"startSeconds": 390.294352941, "type": "crane_wide", "label": "m131 ending glimmer seeds"},
+    {"startSeconds": 396.961019608, "type": "active_phone_close", "label": "home phrase pearl-gold closeup"},
+    {"startSeconds": 399.461019608, "type": "center_orbit_wide", "label": "sound chandelier direction"},
+    {"startSeconds": 410.294352941, "type": "stage_left_wide", "label": "ending swell"},
+    {"startSeconds": 416.127686275, "type": "crane_wide", "label": "ending peak"},
+    {"startSeconds": 420.294352941, "type": "conductor_profile", "label": "ppp diminish from conductor profile"},
+    {"startSeconds": 426.961019608, "type": "center_pullback_wide", "label": "score end and measured decay"},
+    {"startSeconds": 430.473104, "type": "hall_pullback_black", "label": "black tail"}
+  ]
+}

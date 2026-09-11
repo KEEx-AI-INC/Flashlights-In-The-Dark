@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "purpose": "Local source assets for the Flashlights in the Dark Blender demo rendering.",
+  "source_host": "Nomad-01",
+  "assets": [
+    {
+      "role": "Light Chorus singer",
+      "archive": "Archives/LightChorus_SingerMesh_Still_fbx.zip",
+      "sha256": "52568da147f773df78b08ffc0cec544c55ec426ada279de267df0841d31cf28b",
+      "fbx": "LightChorus/Meshy_AI_The_Faceless_Reader_0901131452_texture_fbx/Meshy_AI_The_Faceless_Reader_0901131452_texture.fbx",
+      "textures": ["base color", "metallic", "normal", "roughness"]
+    },
+    {
+      "role": "Shadow Chorus singer",
+      "archive": "Archives/ShadowChorus_SingerMesh_Still_fbx.zip",
+      "sha256": "165aa32a1bc526999868e38b8bfe0d30739ec8126af3c46635df96566dd94242",
+      "fbx": "ShadowChorus/Meshy_AI_The_Faceless_Reader_0901131722_texture_fbx/Meshy_AI_The_Faceless_Reader_0901131722_texture.fbx",
+      "textures": ["base color", "metallic", "normal", "roughness"]
+    },
+    {
+      "role": "Conductor with baton",
+      "archive": "Archives/Conductor-Mesh_fbx.zip",
+      "sha256": "ee48a5cb93c0e49c3bf6f009a6cdaac48a9660b100d56132b222b045b80841fc",
+      "fbx": "Conductor/Meshy_AI_Silent_Maestro_0901174242_texture_fbx/Meshy_AI_Silent_Maestro_0901174242_texture.fbx",
+      "fbx_sha256": "6a0a94a110521aeb7643a829101c9e12ee386bee5aa248e9440812b750203555",
+      "textures": ["base color", "metallic", "normal", "roughness"]
+    },
+    {
+      "role": "Seated tech operator and control station",
+      "archive": "Archives/Tech-Controller_w-texture.zip",
+      "sha256": "fb2d08d18aca42b3f69ad8db298c613dce6c890589bb839a843586c7ca2aaf41",
+      "fbx": "TechController/Meshy_AI_The_Faceless_Operator_0901181923_texture_fbx/Meshy_AI_The_Faceless_Operator_0901181923_texture.fbx",
+      "fbx_sha256": "e6a860013e2d0e365711db40e66f54bee6bbe67ef4e3509050167dbbaf51e659",
+      "textures": ["base color", "metallic", "normal", "roughness"]
+    }
+  ],
+  "rights_status": "Pending explicit Meshy license and public-use review."
+}
