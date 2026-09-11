@@ -1,0 +1,60 @@
+{
+  "audioSha256": "d7490f69dacb58f67d9784b0ad388ce9295a15db64276e41a5b1ebc072a4dfd0",
+  "blendSha256": "d7248bfb353d92a77ef2627a057d55d6ce3b7bd0e1483c0d4cd8df3a1e5db2c6",
+  "durationSeconds": 441.844458,
+  "frameCount": 4419,
+  "id": "8d5c7845d8c235df79f336e3bf87f4061d0dae3ee84d34e1fc537085c4183d4f",
+  "scriptSha256": "1ea360f34805cdd20b95a7d4d0447e61a01f08c5ddbd075182773c1708da79bd",
+  "settings": {
+    "camera": "Camera_18_center_full_static",
+    "engine": "BLENDER_EEVEE",
+    "fogGlowStrength": 0.15,
+    "fogGlowThreshold": 1.0,
+    "fps": 10,
+    "hazeAnisotropy": 0.35,
+    "hazeDensity": 0.002,
+    "hdrMaxNits": 1000,
+    "houseBaseMultiplier": 0.15,
+    "linearClip": 8.5,
+    "linearOneNits": 100,
+    "maxCLL": 1000,
+    "maxFALL": 400,
+    "motionBlur": false,
+    "phoneAnchorProvenance": "Light mesh UV(0.13625,0.82875), camera flash texture feature, polygon1493218",
+    "phoneCameraNormalLocal": [
+      -0.002303268295,
+      -0.985604286194,
+      -0.169052869081
+    ],
+    "phoneCameraSurfaceLocal": [
+      -0.008316290565,
+      -0.308907717466,
+      1.305876255035
+    ],
+    "phoneEmitterDimensions": [
+      0.008,
+      0.002,
+      0.008
+    ],
+    "phoneShadowRadius": 0.045,
+    "phoneSpotBlend": 0.72,
+    "phoneSpotDegrees": 68.0,
+    "phoneWattsAtFull": 66.0,
+    "practicalMultiplier": 0.1,
+    "rayTracing": "SCREEN",
+    "resolution": [
+      1280,
+      720
+    ],
+    "shadowPoolMB": 2048,
+    "sourceFps": 60,
+    "sourceFrameFormula": "1 + 6*tick",
+    "streakStrength": 0.0,
+    "taaSamples": 8,
+    "temporalDenoise": false,
+    "volumeShadowSteps": 16,
+    "volumeSteps": 64,
+    "volumeTile": "8"
+  },
+  "statesSha256": "b3624e4312edbfecc0c820363961455b4abb4799f21bdbb3db07cbe650669995"
+}

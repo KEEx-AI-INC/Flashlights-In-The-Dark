@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "verified": true,
+  "sourceMidiSha256": "8975db36f24bca7ce40174f0d8f1f8941cbcebf5fbfbeaa6c468dfbaceb18854",
+  "sourceAudioSha256": "f32885b1ad36347e3b6a59e2793409bf156f3604363e7107636b139ff5fa2540",
+  "targetBounceSha256": "d7490f69dacb58f67d9784b0ad388ce9295a15db64276e41a5b1ebc072a4dfd0",
+  "midiOffsetSec": 0.0,
+  "audioOffsetSec": 0.0,
+  "method": "Matched exported MIDI SMPTE tick-zero origin and isolated/current-bounce Broadcast-Wave time_reference; corroborated isolated first audible10msRMS onset against first exported note. Root separately verified Logic region start1,end185,tempo102.",
+  "uncertaintySec": 0.01,
+  "midiSmpteOriginSec": 3600.0,
+  "isolatedBwfOriginSec": 3600.0,
+  "bounceBwfOriginSec": 3600.0,
+  "firstMidiNoteBounceSec": 17.647049999999997,
+  "firstAudioAboveThresholdBounceSec": 17.65,
+  "onsetThresholdRms": 2.21024609703177e-05,
+  "firstOnsetDifferenceSec": 0.0029500000000020066,
+  "sourceMidi": {
+    "path": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Expanded-Light-Show-2026-09-09-r1/Source-Audit/Liquid_Strings_LogicCopy_2026-09-09.mid",
+    "sha256": "8975db36f24bca7ce40174f0d8f1f8941cbcebf5fbfbeaa6c468dfbaceb18854",
+    "type": 0,
+    "ticksPerBeat": 480,
+    "trackNames": [
+      "TremStringsSection"
+    ],
+    "instrumentNames": [
+      "Liquid Strings"
+    ],
+    "smpteOffsets": [
+      {
+        "tick": 0,
+        "hours": 1,
+        "minutes": 0,
+        "seconds": 0,
+        "frames": 0,
+        "subFrames": 0,
+        "frameRate": 25,
+        "absoluteTimeSec": 3600.0
+      }
+    ],
+    "meterMap": [
+      {
+        "tick": 0,
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tempoMap": [
+      {
+        "tick": 0,
+        "timeSec": 0.0,
+        "microsecondsPerQuarter": 588235,
+        "quarterBpm": 102.0000510000255
+      }
+    ],
+    "fallbackBpmOnlyWhenNoTempo": 102,
+    "durationSec": 432.94096000000104,
+    "noteCount": 287,
+    "firstNoteSec": 17.647049999999997,
+    "lastNoteEndSec": 427.05861000000107
+  },
+  "sourceAudio": {
+    "path": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Expanded-Light-Show-2026-09-09-r1/Liquid Strings_Isolated_PostInstrument_2026-09-09.wav",
+    "sha256": "f32885b1ad36347e3b6a59e2793409bf156f3604363e7107636b139ff5fa2540",
+    "durationSec": 430.776667,
+    "originMetadata": {
+      "time_reference": "172800000",
+      "encoded_by": "Logic Pro",
+      "date": "2026-09-09",
+      "creation_time": "17:17:15"
+    },
+    "streams": [
+      {
+        "codec_name": "pcm_s24le",
+        "sample_rate": "48000",
+        "channels": 2,
+        "duration": "430.776667"
+      }
+    ]
+  },
+  "targetBounce": {
+    "path": "/Users/JDNelson/Documents/FlashlightsInTheDark-MockupFall2026_PrimerTones_Cantamus_VocalAux_2026-09-09_r2_01.wav",
+    "sha256": "d7490f69dacb58f67d9784b0ad388ce9295a15db64276e41a5b1ebc072a4dfd0",
+    "durationSec": 441.844458,
+    "originMetadata": {
+      "time_reference": "172800000",
+      "encoded_by": "Logic Pro",
+      "date": "2026-09-09",
+      "creation_time": "02:08:22"
+    },
+    "streams": [
+      {
+        "codec_name": "pcm_s24le",
+        "sample_rate": "48000",
+        "channels": 2,
+        "duration": "441.844458"
+      }
+    ]
+  },
+  "limits": [
+    "MIDI tempo is the constant102 BPM Logic project clock, distinct from the V36 score meter/tempo map.",
+    "Audio onset lag includes the instrument attack and processing; BWF/SMPTE metadata establishes file placement.",
+    "Exported MIDI contains287 paired audible notes;308events observed in Logic may include muted notes, whose total has not been independently counted."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "command": [
+    "/usr/bin/caffeinate",
+    "-is",
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Blender/Renders/V36-Expanded-Review-2026-09-09-720p10-HDR-r1/scripts/expanded_v36_blender_review.py",
+    "run",
+    "--states",
+    "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Blender/Renders/V36-Expanded-Review-2026-09-09-720p10-HDR-r1/inputs/expanded_v36_light_show_states.json",
+    "--audio",
+    "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Blender/Renders/V36-Expanded-Review-2026-09-09-720p10-HDR-r1/inputs/FlashlightsInTheDark-MockupFall2026_PrimerTones_Cantamus_VocalAux_2026-09-09_r2_01.wav",
+    "--job",
+    "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Blender/Renders/V36-Expanded-Review-2026-09-09-720p10-HDR-r1",
+    "--blend",
+    "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Blender/Scenes/Private/FlashlightsInTheDark_V36_Full3D_Round2_4K60HDR.blend",
+    "--blender",
+    "/Applications/Blender.app/Contents/MacOS/Blender",
+    "--workers",
+    "2",
+    "--qa-accepted"
+  ],
+  "completed": false,
+  "contractId": "8d5c7845d8c235df79f336e3bf87f4061d0dae3ee84d34e1fc537085c4183d4f",
+  "job": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Blender/Renders/V36-Expanded-Review-2026-09-09-720p10-HDR-r1",
+  "productionLog": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Blender/Renders/V36-Expanded-Review-2026-09-09-720p10-HDR-r1/production.log",
+  "renderLock": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Blender/Renders/V36-Expanded-Review-2026-09-09-720p10-HDR-r1/render.lock",
+  "runtimeEligible": false,
+  "startedAtUnix": 1788993327.475075,
+  "supervisorPid": 98801,
+  "workers": 2
+}

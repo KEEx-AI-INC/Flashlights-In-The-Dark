@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "kind": "finished-expanded-V36-HDR10-video-and-audio-acceptance",
+  "verified": true,
+  "video": {
+    "path": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Expanded-Light-Show-2026-09-09-r1/FlashlightsInTheDark_v36_Expanded_720p10_HDR10_2026-09-09.mp4",
+    "sha256": "bc3da6b4a6dda7921438dd8cbadd12dbead9ab8ef5c2db708490faf3203cac63",
+    "bytes": 27489495,
+    "codec": "hevc",
+    "profile": "Main 10",
+    "pixelFormat": "yuv420p10le",
+    "width": 1280,
+    "height": 720,
+    "rate": "10/1",
+    "startTimeSec": 0.0,
+    "durationSec": 441.9,
+    "frameCountDecoded": 4419,
+    "firstDecodedPtsSec": 0.0,
+    "lastDecodedPtsSec": 441.8,
+    "maximum100msPresentationGridErrorSec": 0.0,
+    "hasBFrames": false
+  },
+  "audio": {
+    "codec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "startTimeSec": 0.0,
+    "streamDurationSec": 441.844,
+    "expectedDurationSec": 441.844458,
+    "containerDurationToleranceSec": 0.001,
+    "videoHoldBeyondSourceAudioSec": 0.055542000000002645
+  },
+  "sourceAudio": {
+    "path": "/Users/JDNelson/Documents/FlashlightsInTheDark-MockupFall2026_PrimerTones_Cantamus_VocalAux_2026-09-09_r2_01.wav",
+    "sha256": "d7490f69dacb58f67d9784b0ad388ce9295a15db64276e41a5b1ebc072a4dfd0",
+    "durationSec": 441.844458,
+    "originMetadata": {
+      "time_reference": "172800000",
+      "encoded_by": "Logic Pro",
+      "date": "2026-09-09",
+      "creation_time": "02:08:22"
+    },
+    "streams": [
+      {
+        "codec_name": "pcm_s24le",
+        "sample_rate": "48000",
+        "channels": 2,
+        "duration": "441.844458"
+      }
+    ]
+  },
+  "fullDecode": {
+    "exitCode": 0,
+    "errors": ""
+  },
+  "packetTiming": {
+    "0": {
+      "packetCount": 4419,
+      "allPtsPresent": true,
+      "allDtsPresent": true,
+      "decodeOrderPacketPtsMonotonic": true,
+      "packetDtsMonotonic": true,
+      "decodeOrderPtsReversals": 0,
+      "firstPacketPtsSec": 0.0,
+      "lastPacketPtsSec": 441.8,
+      "firstPacketDtsSec": 0.0,
+      "lastPacketDtsSec": 441.8,
+      "packetDurationMinSec": 0.1,
+      "packetDurationMaxSec": 0.1,
+      "paddingSideData": []
+    },
+    "1": {
+      "packetCount": 20713,
+      "allPtsPresent": true,
+      "allDtsPresent": true,
+      "decodeOrderPacketPtsMonotonic": true,
+      "packetDtsMonotonic": true,
+      "decodeOrderPtsReversals": 0,
+      "firstPacketPtsSec": -0.021333,
+      "lastPacketPtsSec": 441.834667,
+      "firstPacketDtsSec": -0.021333,
+      "lastPacketDtsSec": 441.834667,
+      "packetDurationMinSec": 0.009792,
+      "packetDurationMaxSec": 0.021333,
+      "paddingSideData": [
+        {
+          "side_data_type": "Skip Samples",
+          "skip_samples": 1024,
+          "discard_padding": 0
+        }
+      ]
+    }
+  },
+  "packetTimingInterpretation": "Packet DTS must increase in decode order; decoded-frame PTS must increase in presentation order. HEVC Bframes legitimately reorder packet PTS in decode order; this property is reported, not mistaken for a timing error. Audio packet PTS must increase.",
+  "hdr10": {
+    "primaries": "bt2020",
+    "transfer": "smpte2084",
+    "matrix": "bt2020nc",
+    "range": "tv",
+    "masteringDisplayMetadata": {
+      "side_data_type": "Mastering display metadata",
+      "red_x": "35400/50000",
+      "red_y": "14600/50000",
+      "green_x": "8500/50000",
+      "green_y": "39850/50000",
+      "blue_x": "6550/50000",
+      "blue_y": "2300/50000",
+      "white_point_x": "15635/50000",
+      "white_point_y": "16450/50000",
+      "min_luminance": "1/10000",
+      "max_luminance": "10000000/10000"
+    },
+    "contentLightLevelMetadata": {
+      "side_data_type": "Content light level metadata",
+      "max_content": 1000,
+      "max_average": 400
+    },
+    "interpretation": "These are the declared delivery metadata; they are not a measurement of display luminance or audience visual acceptance."
+  },
+  "audioComparison": {
+    "analysisSampleRate": 12000,
+    "referenceDecodedSamples": 5302134,
+    "encodedDecodedSamples": 5302272,
+    "decodedDurationDifferenceSec": 0.0115,
+    "fullProgramZeroLagCorrelation": 0.9996941815285493,
+    "fullProgramZeroLagGain": 0.9808447534737553,
+    "fullProgramSnrDb": 30.1971351439731,
+    "landmarkLagToleranceSec": 0.001,
+    "landmarkMinimumCorrelation": 0.95,
+    "gainToleranceFraction": 0.05,
+    "landmarks": [
+      {
+        "label": "opening-sweep",
+        "startSec": 5.912,
+        "endSec": 12.912,
+        "referenceSamples": 84000,
+        "encodedSamplesAtZeroLag": 84000,
+        "referenceRms": 0.17888206052976885,
+        "encodedRmsAtZeroLag": 0.17721503612904863,
+        "lagSec": 0.0,
+        "peakCorrelation": 0.9998296530697883,
+        "zeroLagCorrelation": 0.9998296530697887,
+        "zeroLagGain": 0.9905121144482598,
+        "verified": true
+      },
+      {
+        "label": "M79-M81-transition",
+        "startSec": 216.12766666666667,
+        "endSec": 224.12766666666667,
+        "referenceSamples": 96000,
+        "encodedSamplesAtZeroLag": 96000,
+        "referenceRms": 0.3391146248547994,
+        "encodedRmsAtZeroLag": 0.32711529567600534,
+        "lagSec": 0.0,
+        "peakCorrelation": 0.9995314179424382,
+        "zeroLagCorrelation": 0.9995314179424377,
+        "zeroLagGain": 0.964163711463951,
+        "verified": true
+      },
+      {
+        "label": "M83-M85-responses",
+        "startSec": 228.62766666666667,
+        "endSec": 236.62766666666667,
+        "referenceSamples": 96000,
+        "encodedSamplesAtZeroLag": 96000,
+        "referenceRms": 0.379471509658913,
+        "encodedRmsAtZeroLag": 0.3729371296501547,
+        "lagSec": 0.0,
+        "peakCorrelation": 0.9995783662458163,
+        "zeroLagCorrelation": 0.9995783662458164,
+        "zeroLagGain": 0.9823659116664195,
+        "verified": true
+      },
+      {
+        "label": "M86-M88-climax",
+        "startSec": 238.62766666666667,
+        "endSec": 248.62766666666667,
+        "referenceSamples": 120000,
+        "encodedSamplesAtZeroLag": 120000,
+        "referenceRms": 0.21877143363954438,
+        "encodedRmsAtZeroLag": 0.21808988861500664,
+        "lagSec": 0.0,
+        "peakCorrelation": 0.9996279897576181,
+        "zeroLagCorrelation": 0.9996279897576216,
+        "zeroLagGain": 0.9965137979901292,
+        "verified": true
+      },
+      {
+        "label": "M89-M91-dissipation",
+        "startSec": 248.62766666666667,
+        "endSec": 258.62766666666664,
+        "referenceSamples": 120000,
+        "encodedSamplesAtZeroLag": 120000,
+        "referenceRms": 0.18335311244841032,
+        "encodedRmsAtZeroLag": 0.18276543789706887,
+        "lagSec": 0.0,
+        "peakCorrelation": 0.999684671731206,
+        "zeroLagCorrelation": 0.9996846717312063,
+        "zeroLagGain": 0.9964805148520659,
+        "verified": true
+      },
+      {
+        "label": "M97-M98-return",
+        "startSec": 275.2943333333333,
+        "endSec": 283.2943333333333,
+        "referenceSamples": 96000,
+        "encodedSamplesAtZeroLag": 96000,
+        "referenceRms": 0.27841171206812265,
+        "encodedRmsAtZeroLag": 0.27413775152122966,
+        "lagSec": 0.0,
+        "peakCorrelation": 0.9997010671420028,
+        "zeroLagCorrelation": 0.999701067142002,
+        "zeroLagGain": 0.9843544275836894,
+        "verified": true
+      },
+      {
+        "label": "M104-handoff",
+        "startSec": 297.62766666666664,
+        "endSec": 305.62766666666664,
+        "referenceSamples": 96000,
+        "encodedSamplesAtZeroLag": 96000,
+        "referenceRms": 0.33851084284754585,
+        "encodedRmsAtZeroLag": 0.3334015345433186,
+        "lagSec": 0.0,
+        "peakCorrelation": 0.9998268136624828,
+        "zeroLagCorrelation": 0.9998268136624836,
+        "zeroLagGain": 0.9847359410300558,
+        "verified": true
+      },
+      {
+        "label": "M133-chandelier",
+        "startSec": 396.961,
+        "endSec": 406.961,
+        "referenceSamples": 120000,
+        "encodedSamplesAtZeroLag": 120000,
+        "referenceRms": 0.23791017407395476,
+        "encodedRmsAtZeroLag": 0.23645403337867144,
+        "lagSec": 0.0,
+        "peakCorrelation": 0.9998038596301327,
+        "zeroLagCorrelation": 0.9998038596301351,
+        "zeroLagGain": 0.9936845099065373,
+        "verified": true
+      },
+      {
+        "label": "M139-ending",
+        "startSec": 416.961,
+        "endSec": 428.961,
+        "referenceSamples": 144000,
+        "encodedSamplesAtZeroLag": 144000,
+        "referenceRms": 0.20611300449361245,
+        "encodedRmsAtZeroLag": 0.2047340867860381,
+        "lagSec": 0.0,
+        "peakCorrelation": 0.9997576801926007,
+        "zeroLagCorrelation": 0.9997576801926032,
+        "zeroLagGain": 0.9930691874747697,
+        "verified": true
+      },
+      {
+        "label": "complete-final-ten-second-tail",
+        "startSec": 431.8445,
+        "endSec": 441.8445,
+        "referenceSamples": 120000,
+        "encodedSamplesAtZeroLag": 120000,
+        "referenceRms": 6.838913270409598e-06,
+        "encodedRmsAtZeroLag": 6.8357429252653045e-06,
+        "lagSec": 0.0,
+        "peakCorrelation": 0.9999072335686466,
+        "zeroLagCorrelation": 0.9999072335686484,
+        "zeroLagGain": 0.9994271835996582,
+        "verified": true
+      }
+    ],
+    "landmarksVerified": true,
+    "method": "FFmpeg decode/downmix/resample both files to mono12kHz; full-program zero-lag correlation/gain and ten independent0.15-second-search waveform landmarks, including complete final10seconds. AAC quantization is allowed; offset or gain changes are not."
+  },
+  "failures": [],
+  "failureCount": 0,
+  "limits": [
+    "Numerical decode, timing, HDR signaling and source-audio integrity checks do not constitute human visual approval or audition.",
+    "Score-to-bounce clock uncertainty remains50ms from the separately recorded source audit; AAC/WAV export alignment is checked here to1ms.",
+    "Run this portable tool on the host where the completed MP4 and source WAV reside; it does not wait on or modify an ongoing render job."
+  ]
+}

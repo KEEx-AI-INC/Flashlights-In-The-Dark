@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "kind": "numerical-multi-landmark-audio-alignment",
+  "referenceAudio": {
+    "path": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Minimum-Viable-Draft-2026-09-01/FlashlightsInTheDark_v36_MinimumViableLightShowDraft_2026-09-01.mp4",
+    "sha256": "aeb7ca020ff3ede3b47f39024bd137a3394befa3905dc1211989137571f8c146",
+    "durationSec": 440.2,
+    "streams": [
+      {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "duration": "440.166000",
+        "start_time": "0.000000"
+      }
+    ]
+  },
+  "currentAudio": {
+    "path": "/Users/JDNelson/Documents/FlashlightsInTheDark-MockupFall2026_PrimerTones_Cantamus_VocalAux_2026-09-09_r2_01.wav",
+    "sha256": "d7490f69dacb58f67d9784b0ad388ce9295a15db64276e41a5b1ebc072a4dfd0",
+    "durationSec": 441.844458,
+    "streams": [
+      {
+        "codec_name": "pcm_s24le",
+        "sample_rate": "48000",
+        "channels": 2,
+        "duration": "441.844458"
+      }
+    ]
+  },
+  "verified": true,
+  "verificationResolutionSec": 0.1,
+  "referenceScoreOriginSec": 9.559058823529,
+  "offsetSec": 0.0,
+  "measuredMedianLagSec": 0.005,
+  "currentScoreOriginSec": 9.559058823529,
+  "landmarkSpreadSec": 0.06,
+  "fittedDriftSecPerSecond": -6.72229284346617e-06,
+  "strongCheckpointCount": 10,
+  "waveformConfirmations": 5,
+  "uncertaintySec": 0.05,
+  "acceptanceRule": "Changed mix: at least eight unique spectral landmarks (mean r>=0.2, peak margin>=0.05 outside250ms), spanning350sec, all lags within60ms; at least four corroborating waveform peaks withabs r>=0.18 within35ms. This verifies100ms review resolution, not sample accuracy.",
+  "limits": [
+    "This verifies common recorded material between the accepted previous review and the new bounce, not individual vocal performance timing.",
+    "The prior score-to-audio binding remains a provenance dependency; fresh notation semantic comparison is recorded separately.",
+    "Zero offset is retained when inside the measured50ms-or-greater uncertainty; broad decay tails are not treated as landmarks.",
+    "No listening claim is made by waveform/spectral analysis."
+  ],
+  "checkpoints": [
+    {
+      "referenceWindowStartSec": 12,
+      "referenceWindowEndSec": 24,
+      "waveformLagSec": 0.010333,
+      "waveformCorrelation": -0.214353,
+      "spectralLagSec": -0.01,
+      "spectralCorrelation": 0.417324,
+      "spectralMarginBeyond250ms": 0.143542,
+      "onsetLagSec": -6.45,
+      "onsetCorrelation": 0.311517,
+      "agreementSec": 0.020333
+    },
+    {
+      "referenceWindowStartSec": 36,
+      "referenceWindowEndSec": 48,
+      "waveformLagSec": -0.09275,
+      "waveformCorrelation": 0.099072,
+      "spectralLagSec": 0.01,
+      "spectralCorrelation": 0.363295,
+      "spectralMarginBeyond250ms": 0.091814,
+      "onsetLagSec": 0.04,
+      "onsetCorrelation": 0.236982,
+      "agreementSec": 0.10275
+    },
+    {
+      "referenceWindowStartSec": 69,
+      "referenceWindowEndSec": 81,
+      "waveformLagSec": -0.019667,
+      "waveformCorrelation": 0.22266,
+      "spectralLagSec": 0.01,
+      "spectralCorrelation": 0.465649,
+      "spectralMarginBeyond250ms": 0.140484,
+      "onsetLagSec": 0.03,
+      "onsetCorrelation": 0.442408,
+      "agreementSec": 0.029667
+    },
+    {
+      "referenceWindowStartSec": 104,
+      "referenceWindowEndSec": 116,
+      "waveformLagSec": 0.33725,
+      "waveformCorrelation": -0.113669,
+      "spectralLagSec": 0.03,
+      "spectralCorrelation": 0.225844,
+      "spectralMarginBeyond250ms": 0.034596,
+      "onsetLagSec": 7.56,
+      "onsetCorrelation": 0.113202,
+      "agreementSec": 0.30725
+    },
+    {
+      "referenceWindowStartSec": 139,
+      "referenceWindowEndSec": 151,
+      "waveformLagSec": 0.21675,
+      "waveformCorrelation": -0.215741,
+      "spectralLagSec": 0.0,
+      "spectralCorrelation": 0.290752,
+      "spectralMarginBeyond250ms": 0.04893,
+      "onsetLagSec": 7.89,
+      "onsetCorrelation": 0.112989,
+      "agreementSec": 0.21675
+    },
+    {
+      "referenceWindowStartSec": 174,
+      "referenceWindowEndSec": 186,
+      "waveformLagSec": 0.002833,
+      "waveformCorrelation": -0.340651,
+      "spectralLagSec": 0.0,
+      "spectralCorrelation": 0.39307,
+      "spectralMarginBeyond250ms": 0.098471,
+      "onsetLagSec": 0.0,
+      "onsetCorrelation": 0.148826,
+      "agreementSec": 0.002833
+    },
+    {
+      "referenceWindowStartSec": 209,
+      "referenceWindowEndSec": 221,
+      "waveformLagSec": 0.002667,
+      "waveformCorrelation": -0.280663,
+      "spectralLagSec": 0.0,
+      "spectralCorrelation": 0.327499,
+      "spectralMarginBeyond250ms": 0.135472,
+      "onsetLagSec": 0.0,
+      "onsetCorrelation": 0.124792,
+      "agreementSec": 0.002667
+    },
+    {
+      "referenceWindowStartSec": 239,
+      "referenceWindowEndSec": 251,
+      "waveformLagSec": -0.00925,
+      "waveformCorrelation": -0.540658,
+      "spectralLagSec": 0.0,
+      "spectralCorrelation": 0.78676,
+      "spectralMarginBeyond250ms": 0.396705,
+      "onsetLagSec": 0.0,
+      "onsetCorrelation": 0.468553,
+      "agreementSec": 0.00925
+    },
+    {
+      "referenceWindowStartSec": 269,
+      "referenceWindowEndSec": 281,
+      "waveformLagSec": -0.4115,
+      "waveformCorrelation": 0.141064,
+      "spectralLagSec": 0.03,
+      "spectralCorrelation": 0.418668,
+      "spectralMarginBeyond250ms": 0.052464,
+      "onsetLagSec": 0.03,
+      "onsetCorrelation": 0.226873,
+      "agreementSec": 0.4415
+    },
+    {
+      "referenceWindowStartSec": 299,
+      "referenceWindowEndSec": 311,
+      "waveformLagSec": 0.171667,
+      "waveformCorrelation": 0.087181,
+      "spectralLagSec": 0.01,
+      "spectralCorrelation": 0.454193,
+      "spectralMarginBeyond250ms": 0.087912,
+      "onsetLagSec": -6.77,
+      "onsetCorrelation": 0.220764,
+      "agreementSec": 0.161667
+    },
+    {
+      "referenceWindowStartSec": 329,
+      "referenceWindowEndSec": 341,
+      "waveformLagSec": -0.181583,
+      "waveformCorrelation": 0.131527,
+      "spectralLagSec": 0.01,
+      "spectralCorrelation": 0.19265,
+      "spectralMarginBeyond250ms": 0.019513,
+      "onsetLagSec": -4.98,
+      "onsetCorrelation": 0.141243,
+      "agreementSec": 0.191583
+    },
+    {
+      "referenceWindowStartSec": 359,
+      "referenceWindowEndSec": 371,
+      "waveformLagSec": -0.28875,
+      "waveformCorrelation": -0.1295,
+      "spectralLagSec": -0.03,
+      "spectralCorrelation": 0.294851,
+      "spectralMarginBeyond250ms": 0.113307,
+      "onsetLagSec": 0.02,
+      "onsetCorrelation": 0.17623,
+      "agreementSec": 0.25875
+    },
+    {
+      "referenceWindowStartSec": 389,
+      "referenceWindowEndSec": 401,
+      "waveformLagSec": -1.133083,
+      "waveformCorrelation": 0.124116,
+      "spectralLagSec": 0.01,
+      "spectralCorrelation": 0.204433,
+      "spectralMarginBeyond250ms": 0.07921,
+      "onsetLagSec": 0.03,
+      "onsetCorrelation": 0.126215,
+      "agreementSec": 1.143083
+    },
+    {
+      "referenceWindowStartSec": 416,
+      "referenceWindowEndSec": 428,
+      "waveformLagSec": 7.85175,
+      "waveformCorrelation": -0.200602,
+      "spectralLagSec": 2.57,
+      "spectralCorrelation": 0.654833,
+      "spectralMarginBeyond250ms": 0.01539,
+      "onsetLagSec": 2.52,
+      "onsetCorrelation": 0.2286,
+      "agreementSec": 5.28175
+    }
+  ]
+}

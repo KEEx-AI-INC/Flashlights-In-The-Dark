@@ -1,0 +1,617 @@
+{
+  "schemaVersion": 1,
+  "kind": "fresh-Finale-export-semantic-comparison",
+  "verified": true,
+  "reference": {
+    "path": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Engraving/Scores/FlashlightsInTheDark_v36_FinaleExport_2026-08-29.musicxml",
+    "sha256": "251aa4e216ac7bcd0716aaf8efd09a4a7fd259ffaeae1384ba384648ed70e216",
+    "partNames": {
+      "P1": "Soprano S",
+      "P2": "Alto S",
+      "P3": "Baritone S",
+      "P4": "Soprano L1, L2",
+      "P5": "Alto L1, L2",
+      "P6": "Tenor/Bass L"
+    },
+    "tempoMap": [
+      {
+        "quarter": "0",
+        "quarterBpm": "102"
+      },
+      {
+        "quarter": "116",
+        "quarterBpm": "72"
+      }
+    ],
+    "directions": [
+      {
+        "partId": "P1",
+        "measure": "1",
+        "words": "Moderato  "
+      },
+      {
+        "partId": "P1",
+        "measure": "1",
+        "words": "Sounds of\nflowing water"
+      },
+      {
+        "partId": "P1",
+        "measure": "1",
+        "words": "Begin in darkness"
+      },
+      {
+        "partId": "P1",
+        "measure": "2",
+        "words": "nighttime sounds mixed with\ncacouphonous shimmery jingling"
+      },
+      {
+        "partId": "P1",
+        "measure": "10",
+        "words": "niente"
+      },
+      {
+        "partId": "P1",
+        "measure": "14",
+        "words": "swell of robot sounds"
+      },
+      {
+        "partId": "P1",
+        "measure": "15",
+        "words": "rocket sounds"
+      },
+      {
+        "partId": "P1",
+        "measure": "18",
+        "words": "."
+      },
+      {
+        "partId": "P1",
+        "measure": "29",
+        "words": "clock ticking sounds"
+      },
+      {
+        "partId": "P1",
+        "measure": "30",
+        "words": "Andante "
+      },
+      {
+        "partId": "P1",
+        "measure": "55",
+        "words": "reversed"
+      },
+      {
+        "partId": "P1",
+        "measure": "55",
+        "words": "-impact sound event"
+      },
+      {
+        "partId": "P1",
+        "measure": "81",
+        "words": "musique concr\u00e9te"
+      },
+      {
+        "partId": "P1",
+        "measure": "106",
+        "words": "D-(sus4)(sus9)"
+      },
+      {
+        "partId": "P1",
+        "measure": "109",
+        "words": "(sop solo)   "
+      },
+      {
+        "partId": "P1",
+        "measure": "109",
+        "words": "can"
+      },
+      {
+        "partId": "P1",
+        "measure": "111",
+        "words": "subito "
+      },
+      {
+        "partId": "P1",
+        "measure": "114",
+        "words": "rea"
+      },
+      {
+        "partId": "P1",
+        "measure": "114",
+        "words": "rticulate freely in aleatoric style"
+      },
+      {
+        "partId": "P1",
+        "measure": "126",
+        "words": "rea"
+      },
+      {
+        "partId": "P1",
+        "measure": "126",
+        "words": "rticulate freely in aleatoric style"
+      },
+      {
+        "partId": "P1",
+        "measure": "133",
+        "words": "shimmering polytonal sound chandelier"
+      },
+      {
+        "partId": "P2",
+        "measure": "6",
+        "words": "("
+      },
+      {
+        "partId": "P2",
+        "measure": "6",
+        "words": ")"
+      },
+      {
+        "partId": "P2",
+        "measure": "111",
+        "words": "subito "
+      },
+      {
+        "partId": "P2",
+        "measure": "114",
+        "words": "rea"
+      },
+      {
+        "partId": "P2",
+        "measure": "114",
+        "words": "rticulate freely in aleatoric style"
+      },
+      {
+        "partId": "P2",
+        "measure": "126",
+        "words": "rea"
+      },
+      {
+        "partId": "P2",
+        "measure": "126",
+        "words": "rticulate freely in aleatoric style"
+      },
+      {
+        "partId": "P3",
+        "measure": "6",
+        "words": "("
+      },
+      {
+        "partId": "P3",
+        "measure": "6",
+        "words": ")"
+      },
+      {
+        "partId": "P3",
+        "measure": "9",
+        "words": "("
+      },
+      {
+        "partId": "P3",
+        "measure": "9",
+        "words": ")"
+      },
+      {
+        "partId": "P3",
+        "measure": "46",
+        "words": "("
+      },
+      {
+        "partId": "P3",
+        "measure": "48",
+        "words": ")"
+      },
+      {
+        "partId": "P3",
+        "measure": "111",
+        "words": "subito "
+      },
+      {
+        "partId": "P3",
+        "measure": "126",
+        "words": "rea"
+      },
+      {
+        "partId": "P3",
+        "measure": "126",
+        "words": "rticulate freely in aleatoric style"
+      },
+      {
+        "partId": "P4",
+        "measure": "7",
+        "words": "listen for primer tone"
+      },
+      {
+        "partId": "P4",
+        "measure": "10",
+        "words": "(top line sop solo)"
+      },
+      {
+        "partId": "P4",
+        "measure": "54",
+        "words": "(top line sop solo)"
+      },
+      {
+        "partId": "P4",
+        "measure": "110",
+        "words": "(sop solo)   "
+      },
+      {
+        "partId": "P4",
+        "measure": "110",
+        "words": "pierce"
+      },
+      {
+        "partId": "P4",
+        "measure": "111",
+        "words": "subito "
+      },
+      {
+        "partId": "P5",
+        "measure": "7",
+        "words": "listen for primer tone"
+      },
+      {
+        "partId": "P5",
+        "measure": "97",
+        "words": "(E = Fb)"
+      },
+      {
+        "partId": "P5",
+        "measure": "111",
+        "words": "subito "
+      },
+      {
+        "partId": "P6",
+        "measure": "7",
+        "words": "listen for primer tone"
+      },
+      {
+        "partId": "P6",
+        "measure": "46",
+        "words": "("
+      },
+      {
+        "partId": "P6",
+        "measure": "48",
+        "words": ")"
+      },
+      {
+        "partId": "P6",
+        "measure": "111",
+        "words": "subito "
+      }
+    ]
+  },
+  "fresh": {
+    "path": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Expanded-Light-Show-2026-09-09-r1/Source-Audit/FlashlightsInTheDark_v36_FreshFinale_2026-09-09.musicxml",
+    "sha256": "de177ffe777cb7cc158396b412e0463b200ce68e85db0b2d96ca445bef5704ec",
+    "partNames": {
+      "P1": "Soprano S",
+      "P2": "Alto S",
+      "P3": "Baritone S",
+      "P4": "Soprano L1, L2",
+      "P5": "Alto L1, L2",
+      "P6": "Tenor/Bass L"
+    },
+    "tempoMap": [
+      {
+        "quarter": "0",
+        "quarterBpm": "102"
+      },
+      {
+        "quarter": "116",
+        "quarterBpm": "72"
+      }
+    ],
+    "directions": [
+      {
+        "partId": "P1",
+        "measure": "1",
+        "words": "Moderato  "
+      },
+      {
+        "partId": "P1",
+        "measure": "1",
+        "words": "Sounds of\nflowing water"
+      },
+      {
+        "partId": "P1",
+        "measure": "1",
+        "words": "Begin in darkness"
+      },
+      {
+        "partId": "P1",
+        "measure": "2",
+        "words": "nighttime sounds mixed with\ncacouphonous shimmery jingling"
+      },
+      {
+        "partId": "P1",
+        "measure": "10",
+        "words": "niente"
+      },
+      {
+        "partId": "P1",
+        "measure": "14",
+        "words": "swell of robot sounds"
+      },
+      {
+        "partId": "P1",
+        "measure": "15",
+        "words": "rocket sounds"
+      },
+      {
+        "partId": "P1",
+        "measure": "18",
+        "words": "."
+      },
+      {
+        "partId": "P1",
+        "measure": "29",
+        "words": "clock ticking sounds"
+      },
+      {
+        "partId": "P1",
+        "measure": "30",
+        "words": "Andante "
+      },
+      {
+        "partId": "P1",
+        "measure": "55",
+        "words": "reversed"
+      },
+      {
+        "partId": "P1",
+        "measure": "55",
+        "words": "-impact sound event"
+      },
+      {
+        "partId": "P1",
+        "measure": "81",
+        "words": "musique concr\u00e9te"
+      },
+      {
+        "partId": "P1",
+        "measure": "106",
+        "words": "D-(sus4)(sus9)"
+      },
+      {
+        "partId": "P1",
+        "measure": "109",
+        "words": "(sop solo)   "
+      },
+      {
+        "partId": "P1",
+        "measure": "109",
+        "words": "can"
+      },
+      {
+        "partId": "P1",
+        "measure": "111",
+        "words": "subito "
+      },
+      {
+        "partId": "P1",
+        "measure": "114",
+        "words": "rea"
+      },
+      {
+        "partId": "P1",
+        "measure": "114",
+        "words": "rticulate freely in aleatoric style"
+      },
+      {
+        "partId": "P1",
+        "measure": "126",
+        "words": "rea"
+      },
+      {
+        "partId": "P1",
+        "measure": "126",
+        "words": "rticulate freely in aleatoric style"
+      },
+      {
+        "partId": "P1",
+        "measure": "133",
+        "words": "shimmering polytonal sound chandelier"
+      },
+      {
+        "partId": "P2",
+        "measure": "6",
+        "words": "("
+      },
+      {
+        "partId": "P2",
+        "measure": "6",
+        "words": ")"
+      },
+      {
+        "partId": "P2",
+        "measure": "111",
+        "words": "subito "
+      },
+      {
+        "partId": "P2",
+        "measure": "114",
+        "words": "rea"
+      },
+      {
+        "partId": "P2",
+        "measure": "114",
+        "words": "rticulate freely in aleatoric style"
+      },
+      {
+        "partId": "P2",
+        "measure": "126",
+        "words": "rea"
+      },
+      {
+        "partId": "P2",
+        "measure": "126",
+        "words": "rticulate freely in aleatoric style"
+      },
+      {
+        "partId": "P3",
+        "measure": "6",
+        "words": "("
+      },
+      {
+        "partId": "P3",
+        "measure": "6",
+        "words": ")"
+      },
+      {
+        "partId": "P3",
+        "measure": "9",
+        "words": "("
+      },
+      {
+        "partId": "P3",
+        "measure": "9",
+        "words": ")"
+      },
+      {
+        "partId": "P3",
+        "measure": "46",
+        "words": "("
+      },
+      {
+        "partId": "P3",
+        "measure": "48",
+        "words": ")"
+      },
+      {
+        "partId": "P3",
+        "measure": "111",
+        "words": "subito "
+      },
+      {
+        "partId": "P3",
+        "measure": "126",
+        "words": "rea"
+      },
+      {
+        "partId": "P3",
+        "measure": "126",
+        "words": "rticulate freely in aleatoric style"
+      },
+      {
+        "partId": "P4",
+        "measure": "7",
+        "words": "listen for primer tone"
+      },
+      {
+        "partId": "P4",
+        "measure": "10",
+        "words": "(top line sop solo)"
+      },
+      {
+        "partId": "P4",
+        "measure": "54",
+        "words": "(top line sop solo)"
+      },
+      {
+        "partId": "P4",
+        "measure": "110",
+        "words": "(sop solo)   "
+      },
+      {
+        "partId": "P4",
+        "measure": "110",
+        "words": "pierce"
+      },
+      {
+        "partId": "P4",
+        "measure": "111",
+        "words": "subito "
+      },
+      {
+        "partId": "P5",
+        "measure": "7",
+        "words": "listen for primer tone"
+      },
+      {
+        "partId": "P5",
+        "measure": "97",
+        "words": "(E = Fb)"
+      },
+      {
+        "partId": "P5",
+        "measure": "111",
+        "words": "subito "
+      },
+      {
+        "partId": "P6",
+        "measure": "7",
+        "words": "listen for primer tone"
+      },
+      {
+        "partId": "P6",
+        "measure": "46",
+        "words": "("
+      },
+      {
+        "partId": "P6",
+        "measure": "48",
+        "words": ")"
+      },
+      {
+        "partId": "P6",
+        "measure": "111",
+        "words": "subito "
+      }
+    ]
+  },
+  "tempoEqual": true,
+  "differences": {
+    "P1": {
+      "beforeNoteheads": 223,
+      "freshNoteheads": 223,
+      "gridEqual": true,
+      "notesEqual": true,
+      "removedNotes": [],
+      "addedNotes": []
+    },
+    "P2": {
+      "beforeNoteheads": 250,
+      "freshNoteheads": 250,
+      "gridEqual": true,
+      "notesEqual": true,
+      "removedNotes": [],
+      "addedNotes": []
+    },
+    "P3": {
+      "beforeNoteheads": 290,
+      "freshNoteheads": 290,
+      "gridEqual": true,
+      "notesEqual": true,
+      "removedNotes": [],
+      "addedNotes": []
+    },
+    "P4": {
+      "beforeNoteheads": 389,
+      "freshNoteheads": 389,
+      "gridEqual": true,
+      "notesEqual": true,
+      "removedNotes": [],
+      "addedNotes": []
+    },
+    "P5": {
+      "beforeNoteheads": 439,
+      "freshNoteheads": 439,
+      "gridEqual": true,
+      "notesEqual": true,
+      "removedNotes": [],
+      "addedNotes": []
+    },
+    "P6": {
+      "beforeNoteheads": 467,
+      "freshNoteheads": 467,
+      "gridEqual": true,
+      "notesEqual": true,
+      "removedNotes": [],
+      "addedNotes": []
+    }
+  },
+  "limits": [
+    "Notation note/rest timing, voices, pitches, cue flags, ties, meter and tempo are compared; visual engraving and lyric changes are not treated as timing changes."
+  ]
+}

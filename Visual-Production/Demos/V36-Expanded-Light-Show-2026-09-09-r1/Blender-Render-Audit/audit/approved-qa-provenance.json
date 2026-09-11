@@ -1,0 +1,75 @@
+{
+  "approvedQaContract": {
+    "audioSha256": "d7490f69dacb58f67d9784b0ad388ce9295a15db64276e41a5b1ebc072a4dfd0",
+    "blendSha256": "d7248bfb353d92a77ef2627a057d55d6ce3b7bd0e1483c0d4cd8df3a1e5db2c6",
+    "durationSeconds": 441.844458,
+    "frameCount": 4419,
+    "id": "7e70548e5b868fa1d8c460e1446208aeaf02459fea991db7130587b8d80e1792",
+    "scriptSha256": "488d05c3d391d81cf914934eb1b7c7a6786b03b2f8f1499c010257946c0f8e6e",
+    "settings": {
+      "camera": "Camera_18_center_full_static",
+      "engine": "BLENDER_EEVEE",
+      "fogGlowStrength": 0.15,
+      "fogGlowThreshold": 1.0,
+      "fps": 10,
+      "hazeAnisotropy": 0.35,
+      "hazeDensity": 0.002,
+      "hdrMaxNits": 1000,
+      "houseBaseMultiplier": 0.15,
+      "linearClip": 8.5,
+      "linearOneNits": 100,
+      "maxCLL": 1000,
+      "maxFALL": 400,
+      "motionBlur": false,
+      "phoneAnchorProvenance": "Light mesh UV(0.13625,0.82875), camera flash texture feature, polygon1493218",
+      "phoneCameraNormalLocal": [
+        -0.002303268295,
+        -0.985604286194,
+        -0.169052869081
+      ],
+      "phoneCameraSurfaceLocal": [
+        -0.008316290565,
+        -0.308907717466,
+        1.305876255035
+      ],
+      "phoneEmitterDimensions": [
+        0.008,
+        0.002,
+        0.008
+      ],
+      "phoneShadowRadius": 0.045,
+      "phoneSpotBlend": 0.72,
+      "phoneSpotDegrees": 68.0,
+      "phoneWattsAtFull": 66.0,
+      "practicalMultiplier": 0.1,
+      "rayTracing": "SCREEN",
+      "resolution": [
+        1280,
+        720
+      ],
+      "shadowPoolMB": 2048,
+      "sourceFps": 60,
+      "sourceFrameFormula": "1 + 6*tick",
+      "streakStrength": 0.0,
+      "taaSamples": 8,
+      "temporalDenoise": false,
+      "volumeShadowSteps": 16,
+      "volumeSteps": 64,
+      "volumeTile": "8"
+    },
+    "statesSha256": "b3624e4312edbfecc0c820363961455b4abb4799f21bdbb3db07cbe650669995"
+  },
+  "approvedQaJob": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Blender/Renders/V36-Expanded-Review-2026-09-09-720p10-HDR",
+  "functionHashes": {
+    "configure_scene": "b0898f9a6931424e4137139830b9eaa81ec0d16c61edf53e1c462e8c56034517",
+    "encode_segment": "291040462ba5bd3ca643c3f265dd0cbc6147221477866e8cc8fd5be9686938ff",
+    "hdr_filter": "b437417d22eeadf968735419325c58c67947b11ab85fae2cea80ef6a45058635",
+    "inside_blender": "6310a9d7e5a6125c291dcd2ce3af6018a646fde2add5fdb8c3647647249641f6",
+    "render_ticks": "f22ad75c51b40f30781470574701322e433d859682bac603d1dc474ee2ae7eee",
+    "sdr_filter": "3d9d6770f8fed95226387c6bfcd2b779737e9490755f65268a9663ea21e2b561"
+  },
+  "orchestrationChange": "Recover a valid atomically promoted final movie when interrupted before its validation receipt; all rendered frame and encoding functions unchanged.",
+  "renderingCoreUnchanged": true,
+  "sparkHelperPolicy": "Retain original star-flare threshold above0.5. New sparkle data remains below that threshold; shimmer/glints are expressed by held brightness. No extra synthetic star halos added.",
+  "visualQaApprovedBy": "root agent after inspection of camera closeups, opening travel, sparse/dense sections, exact darkness, handoff, chandelier and20-tickpeakcontactsheet."
+}

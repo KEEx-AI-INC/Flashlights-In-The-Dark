@@ -1,0 +1,852 @@
+{
+  "schemaVersion": "v36-expanded-light-show-cue-map-1",
+  "runtimeEligible": false,
+  "scoreOriginSeconds": 9.559058823529,
+  "opening": {
+    "startSeconds": 5.911999999999588,
+    "endSeconds": 11.911999999999589
+  },
+  "blackouts": [
+    {
+      "id": "opening-silence",
+      "startSeconds": 11.911999999999589,
+      "endSeconds": 23.67670588235253
+    },
+    {
+      "id": "middle-silence",
+      "startSeconds": 57.79435294117606,
+      "endSeconds": 67.2061176470584
+    },
+    {
+      "id": "after-interlude",
+      "startSeconds": 255.29435294117607,
+      "endSeconds": 275.29435294117604
+    },
+    {
+      "id": "m104-route-handoff",
+      "startSeconds": 298.6276862745094,
+      "endSeconds": 299.46101960784273
+    }
+  ],
+  "electronicException": {
+    "startSeconds": 220.29435294117607,
+    "endSeconds": 255.29435294117607
+  },
+  "timingAdjustments": [
+    {
+      "id": "opening-silence",
+      "policy": "darkness rounded outward",
+      "authoredStartSeconds": 11.911999999999589,
+      "authoredEndSeconds": 23.67670588235253,
+      "heldGridStartSeconds": 11.9,
+      "heldGridEndSeconds": 23.7,
+      "startAdjustmentMilliseconds": -11.999999999588235,
+      "endAdjustmentMilliseconds": 23.29411764747059
+    },
+    {
+      "id": "middle-silence",
+      "policy": "darkness rounded outward",
+      "authoredStartSeconds": 57.79435294117606,
+      "authoredEndSeconds": 67.2061176470584,
+      "heldGridStartSeconds": 57.7,
+      "heldGridEndSeconds": 67.3,
+      "startAdjustmentMilliseconds": -94.35294117605882,
+      "endAdjustmentMilliseconds": 93.88235294158824
+    },
+    {
+      "id": "after-interlude",
+      "policy": "darkness rounded outward",
+      "authoredStartSeconds": 255.29435294117607,
+      "authoredEndSeconds": 275.29435294117604,
+      "heldGridStartSeconds": 255.2,
+      "heldGridEndSeconds": 275.3,
+      "startAdjustmentMilliseconds": -94.35294117605882,
+      "endAdjustmentMilliseconds": 5.647058823941176
+    },
+    {
+      "id": "m104-route-handoff",
+      "policy": "darkness rounded outward",
+      "authoredStartSeconds": 298.6276862745094,
+      "authoredEndSeconds": 299.46101960784273,
+      "heldGridStartSeconds": 298.6,
+      "heldGridEndSeconds": 299.5,
+      "startAdjustmentMilliseconds": -27.686274509392156,
+      "endAdjustmentMilliseconds": 38.98039215727451
+    },
+    {
+      "id": "opening-sweep",
+      "policy": "exception eligibility rounded inward",
+      "authoredStartSeconds": 5.911999999999588,
+      "authoredEndSeconds": 11.911999999999589,
+      "heldGridStartSeconds": 6.0,
+      "heldGridEndSeconds": 11.9,
+      "startAdjustmentMilliseconds": 88.00000000041176,
+      "endAdjustmentMilliseconds": -11.999999999588235
+    },
+    {
+      "id": "electronic-interlude",
+      "policy": "exception eligibility rounded inward",
+      "authoredStartSeconds": 220.29435294117607,
+      "authoredEndSeconds": 255.29435294117607,
+      "heldGridStartSeconds": 220.3,
+      "heldGridEndSeconds": 255.2,
+      "startAdjustmentMilliseconds": 5.647058823941176,
+      "endAdjustmentMilliseconds": -94.35294117605882
+    }
+  ],
+  "laneGestures": {
+    "soprano_l1": {
+      "id": "crest-sparks",
+      "description": "Narrow bright crests with quick release; a fine leading edge."
+    },
+    "soprano_l2": {
+      "id": "echo-bells",
+      "description": "Soft delayed double echoes following each broader gesture."
+    },
+    "alto_l1": {
+      "id": "silk-ribbons",
+      "description": "Broad overlapping ribbons with few hard edges."
+    },
+    "alto_l2": {
+      "id": "broken-reflections",
+      "description": "Unequal doublets and small broken reflections."
+    },
+    "tenor_l": {
+      "id": "long-arcs",
+      "description": "Long asymmetric rising arcs that settle gently."
+    },
+    "bass_l": {
+      "id": "ember-pulses",
+      "description": "Grounded, rounded pulses with a low residual glow."
+    }
+  },
+  "sections": [
+    {
+      "id": "first-shimmer",
+      "label": "First shimmer and gathering voices",
+      "startMeasure": 7,
+      "endMeasure": 14,
+      "mode": "shimmer",
+      "floor": 0.13,
+      "depth": 0.56,
+      "flutterHz": 1.6,
+      "sparkle": 0.1,
+      "inspiration": "Nighttime shimmery jingling; M9 ff and renewed M10-11 crescendo. M7 first entrances remain note-gated.",
+      "startSeconds": 23.67670588235253,
+      "endSeconds": 40.147294117646645
+    },
+    {
+      "id": "robot-swell",
+      "label": "Segmented robot swell",
+      "startMeasure": 14,
+      "endMeasure": 15,
+      "mode": "robot",
+      "floor": 0.05,
+      "depth": 0.62,
+      "flutterHz": 2.0,
+      "sparkle": 0.08,
+      "inspiration": "M14 swell of robot sounds: segmented mechanical flutter grows within the sounding voices.",
+      "startSeconds": 40.147294117646645,
+      "endSeconds": 42.50023529411723
+    },
+    {
+      "id": "rocket-accents",
+      "label": "Rising rocket accents",
+      "startMeasure": 15,
+      "endMeasure": 19,
+      "mode": "rocket",
+      "floor": 0.08,
+      "depth": 0.64,
+      "flutterHz": 2.0,
+      "sparkle": 0.13,
+      "inspiration": "M15 rocket sounds: rising and briefly released contours, clipped to active vocal intervals.",
+      "startSeconds": 42.50023529411723,
+      "endSeconds": 51.91199999999959
+    },
+    {
+      "id": "quiet-breath",
+      "label": "Quiet breath before darkness",
+      "startMeasure": 19,
+      "endMeasure": 22,
+      "mode": "breath",
+      "floor": 0.08,
+      "depth": 0.38,
+      "flutterHz": 0.8,
+      "sparkle": 0.02,
+      "inspiration": "M19 mp; hard darkness takes priority from M21 beat 3.",
+      "startSeconds": 51.91199999999959,
+      "endSeconds": 58.970823529411355
+    },
+    {
+      "id": "clockward",
+      "label": "Thin points toward the clock",
+      "startMeasure": 25,
+      "endMeasure": 30,
+      "mode": "clock",
+      "floor": 0.05,
+      "depth": 0.32,
+      "flutterHz": 1.2,
+      "sparkle": 0.04,
+      "inspiration": "M25-29 lower-lane return and diminuendo; clock ticking direction at M29 beat 4 remains dark where no Light notes sound.",
+      "startSeconds": 66.02964705882312,
+      "endSeconds": 77.79435294117606
+    },
+    {
+      "id": "andante-currents",
+      "label": "Andante currents and exchanged glows",
+      "startMeasure": 30,
+      "endMeasure": 42,
+      "mode": "flow",
+      "floor": 0.08,
+      "depth": 0.48,
+      "flutterHz": 1.1,
+      "sparkle": 0.05,
+      "inspiration": "Quarter = 72; phrase exchange and restrained flowing-water memory.",
+      "startSeconds": 77.79435294117606,
+      "endSeconds": 114.46101960784273
+    },
+    {
+      "id": "interwoven-points",
+      "label": "Interwoven points",
+      "startMeasure": 42,
+      "endMeasure": 52,
+      "mode": "shimmer",
+      "floor": 0.06,
+      "depth": 0.52,
+      "flutterHz": 1.8,
+      "sparkle": 0.08,
+      "inspiration": "Detailed independent lane response with shared long-wave direction.",
+      "startSeconds": 114.46101960784273,
+      "endSeconds": 142.79435294117607
+    },
+    {
+      "id": "reverse-gather",
+      "label": "Gathering reversed-impact contour",
+      "startMeasure": 52,
+      "endMeasure": 58,
+      "mode": "gather",
+      "floor": 0.1,
+      "depth": 0.65,
+      "flutterHz": 1.5,
+      "sparkle": 0.14,
+      "inspiration": "Authored M52-57 crescendo and reversed-impact contour, encoded at the M55/M56 boundary. The measured strings accumulation peaks earlier in M51, so this section has no assigned strings-feature window.",
+      "startSeconds": 142.79435294117607,
+      "endSeconds": 157.79435294117607
+    },
+    {
+      "id": "thinning",
+      "label": "Diminishing threads",
+      "startMeasure": 58,
+      "endMeasure": 65,
+      "mode": "flow",
+      "floor": 0.05,
+      "depth": 0.43,
+      "flutterHz": 1.2,
+      "sparkle": 0.04,
+      "inspiration": "M60 mf and M62-65 diminuendo.",
+      "startSeconds": 157.79435294117607,
+      "endSeconds": 176.96101960784273
+    },
+    {
+      "id": "bass-rebuild",
+      "label": "Bass-led rebuilding",
+      "startMeasure": 65,
+      "endMeasure": 71,
+      "mode": "gather",
+      "floor": 0.06,
+      "depth": 0.48,
+      "flutterHz": 1.6,
+      "sparkle": 0.07,
+      "inspiration": "Independent entries reassemble the field.",
+      "startSeconds": 176.96101960784273,
+      "endSeconds": 195.29435294117607
+    },
+    {
+      "id": "strings-gather",
+      "label": "Accumulating strings and vocal sustain",
+      "startMeasure": 71,
+      "endMeasure": 80,
+      "mode": "gather",
+      "floor": 0.11,
+      "depth": 0.62,
+      "flutterHz": 2.0,
+      "sparkle": 0.12,
+      "inspiration": "Measured Liquid Strings accumulation may increase inner detail; retain headroom for the full-stage interlude.",
+      "startSeconds": 195.29435294117607,
+      "endSeconds": 219.46101960784273
+    },
+    {
+      "id": "interlude-waves",
+      "label": "Full-stage electronic waves",
+      "startMeasure": 80,
+      "endMeasure": 83,
+      "mode": "interlude-waves",
+      "floor": 0.02,
+      "depth": 0.8,
+      "flutterHz": 2.0,
+      "sparkle": 0.15,
+      "inspiration": "Retain the shared vocal sustain through M80 beat 1, then let waves unfold after its release.",
+      "startSeconds": 219.46101960784273,
+      "endSeconds": 228.6276862745094
+    },
+    {
+      "id": "interlude-responses",
+      "label": "Overlapping electronic responses",
+      "startMeasure": 83,
+      "endMeasure": 86,
+      "mode": "interlude-responses",
+      "floor": 0.02,
+      "depth": 0.9,
+      "flutterHz": 2.8,
+      "sparkle": 0.28,
+      "inspiration": "Musique concrete: overlapping spatial answers and independent lane phases.",
+      "startSeconds": 228.6276862745094,
+      "endSeconds": 238.6276862745094
+    },
+    {
+      "id": "interlude-fragments",
+      "label": "Peak fragmentation and shimmering field",
+      "startMeasure": 86,
+      "endMeasure": 89,
+      "mode": "interlude-fragments",
+      "floor": 0.0,
+      "depth": 0.98,
+      "flutterHz": 3.5,
+      "sparkle": 0.36,
+      "inspiration": "The most active passage: detailed shimmer and flutter, spatial fragments, and three brief shared accents.",
+      "startSeconds": 238.6276862745094,
+      "endSeconds": 248.6276862745094
+    },
+    {
+      "id": "interlude-drain",
+      "label": "Dwindling points into darkness",
+      "startMeasure": 89,
+      "endMeasure": 91,
+      "mode": "interlude-drain",
+      "floor": 0.0,
+      "depth": 0.66,
+      "flutterHz": 2.0,
+      "sparkle": 0.15,
+      "inspiration": "M89 p; both density and brightness fall to exact darkness at M91.",
+      "startSeconds": 248.6276862745094,
+      "endSeconds": 255.29435294117607
+    },
+    {
+      "id": "tender-return",
+      "label": "Tender staggered return and widening warmth",
+      "startMeasure": 97,
+      "endMeasure": 104,
+      "mode": "return",
+      "floor": 0.04,
+      "depth": 0.66,
+      "flutterHz": 0.9,
+      "sparkle": 0.04,
+      "inspiration": "Bass M97 beat 2, sopranos beat 3, altos M98 beat 1, tenor M98 beat 2; written crescendos gather toward M103 ff.",
+      "startSeconds": 275.29435294117604,
+      "endSeconds": 298.6276862745094
+    },
+    {
+      "id": "shared-warmth",
+      "label": "Shared warmth after the dark handoff",
+      "startMeasure": 104,
+      "endMeasure": 111,
+      "mode": "shared",
+      "floor": 0.12,
+      "depth": 0.66,
+      "flutterHz": 0.7,
+      "sparkle": 0.03,
+      "inspiration": "Shared attack one quarter after M104 downbeat; all note gates and the handoff remain exact.",
+      "startSeconds": 298.6276862745094,
+      "endSeconds": 323.6276862745094
+    },
+    {
+      "id": "retreat",
+      "label": "Retreat from shared warmth",
+      "startMeasure": 111,
+      "endMeasure": 114,
+      "mode": "retreat",
+      "floor": 0.05,
+      "depth": 0.42,
+      "flutterHz": 0.8,
+      "sparkle": 0.02,
+      "inspiration": "The subito mp and diminuendo region; gentle retreat without inventing a new attack at the barline.",
+      "startSeconds": 323.6276862745094,
+      "endSeconds": 333.6276862745094
+    },
+    {
+      "id": "aleatoric-field",
+      "label": "Soft aleatoric field and articulate Light answers",
+      "startMeasure": 114,
+      "endMeasure": 133,
+      "mode": "aleatoric",
+      "floor": 0.03,
+      "depth": 0.38,
+      "flutterHz": 1.1,
+      "sparkle": 0.05,
+      "inspiration": "M114/M126 free rearticulation directions; sustained Shadow field and shorter Light events remain distinct.",
+      "startSeconds": 333.6276862745094,
+      "endSeconds": 396.96101960784273
+    },
+    {
+      "id": "chandelier",
+      "label": "Delicate polytonal sound chandelier",
+      "startMeasure": 133,
+      "endMeasure": 142,
+      "mode": "chandelier",
+      "floor": 0.02,
+      "depth": 0.36,
+      "flutterHz": 0.7,
+      "sparkle": 0.1,
+      "inspiration": "M133 beat 4 chandelier; M137-138 modest swell, M139 diminuendo, M140 ppp. Sop L2 and Alto L2 stay dark; ties are continuous.",
+      "startSeconds": 396.96101960784273,
+      "endSeconds": 426.96101960784273
+    }
+  ],
+  "sectionMetrics": {
+    "definition": "Aggregate absolute brightness changes across 30 primary phones per held frame; a relative activity measure, not a claim of audience or physical-phone acceptance.",
+    "sections": [
+      {
+        "id": "first-shimmer",
+        "label": "First shimmer and gathering voices",
+        "sampleCount": 164,
+        "meanAbsolutePhoneChangePerFrame": 0.774184,
+        "changesOverPoint15PerSecond": 11.768293,
+        "meanLitPhoneCount": 10.164634,
+        "meanTotalBrightness": 3.54459,
+        "maximumPhoneBrightness": 0.68583
+      },
+      {
+        "id": "robot-swell",
+        "label": "Segmented robot swell",
+        "sampleCount": 23,
+        "meanAbsolutePhoneChangePerFrame": 1.025209,
+        "changesOverPoint15PerSecond": 30.434783,
+        "meanLitPhoneCount": 7.347826,
+        "meanTotalBrightness": 1.588737,
+        "maximumPhoneBrightness": 0.55434
+      },
+      {
+        "id": "rocket-accents",
+        "label": "Rising rocket accents",
+        "sampleCount": 93,
+        "meanAbsolutePhoneChangePerFrame": 1.163291,
+        "changesOverPoint15PerSecond": 24.731183,
+        "meanLitPhoneCount": 9.795699,
+        "meanTotalBrightness": 3.394037,
+        "maximumPhoneBrightness": 0.86534
+      },
+      {
+        "id": "quiet-breath",
+        "label": "Quiet breath before darkness",
+        "sampleCount": 69,
+        "meanAbsolutePhoneChangePerFrame": 0.321502,
+        "changesOverPoint15PerSecond": 3.043478,
+        "meanLitPhoneCount": 10.869565,
+        "meanTotalBrightness": 2.554832,
+        "maximumPhoneBrightness": 0.4138
+      },
+      {
+        "id": "clockward",
+        "label": "Thin points toward the clock",
+        "sampleCount": 116,
+        "meanAbsolutePhoneChangePerFrame": 0.148133,
+        "changesOverPoint15PerSecond": 1.982759,
+        "meanLitPhoneCount": 2.189655,
+        "meanTotalBrightness": 0.343612,
+        "maximumPhoneBrightness": 0.32542
+      },
+      {
+        "id": "andante-currents",
+        "label": "Andante currents and exchanged glows",
+        "sampleCount": 366,
+        "meanAbsolutePhoneChangePerFrame": 0.299625,
+        "changesOverPoint15PerSecond": 6.010929,
+        "meanLitPhoneCount": 6.860656,
+        "meanTotalBrightness": 1.81046,
+        "maximumPhoneBrightness": 0.51824
+      },
+      {
+        "id": "interwoven-points",
+        "label": "Interwoven points",
+        "sampleCount": 282,
+        "meanAbsolutePhoneChangePerFrame": 0.540543,
+        "changesOverPoint15PerSecond": 5.567376,
+        "meanLitPhoneCount": 9.407801,
+        "meanTotalBrightness": 2.519215,
+        "maximumPhoneBrightness": 0.59164
+      },
+      {
+        "id": "reverse-gather",
+        "label": "Gathering reversed-impact contour",
+        "sampleCount": 149,
+        "meanAbsolutePhoneChangePerFrame": 0.681012,
+        "changesOverPoint15PerSecond": 12.61745,
+        "meanLitPhoneCount": 10.510067,
+        "meanTotalBrightness": 3.228927,
+        "maximumPhoneBrightness": 0.68802
+      },
+      {
+        "id": "thinning",
+        "label": "Diminishing threads",
+        "sampleCount": 191,
+        "meanAbsolutePhoneChangePerFrame": 0.174425,
+        "changesOverPoint15PerSecond": 1.675393,
+        "meanLitPhoneCount": 5.560209,
+        "meanTotalBrightness": 1.30912,
+        "maximumPhoneBrightness": 0.46593
+      },
+      {
+        "id": "bass-rebuild",
+        "label": "Bass-led rebuilding",
+        "sampleCount": 182,
+        "meanAbsolutePhoneChangePerFrame": 0.268268,
+        "changesOverPoint15PerSecond": 2.692308,
+        "meanLitPhoneCount": 5.554945,
+        "meanTotalBrightness": 1.240395,
+        "maximumPhoneBrightness": 0.48748
+      },
+      {
+        "id": "strings-gather",
+        "label": "Accumulating strings and vocal sustain",
+        "sampleCount": 241,
+        "meanAbsolutePhoneChangePerFrame": 0.919373,
+        "changesOverPoint15PerSecond": 15.020747,
+        "meanLitPhoneCount": 11.950207,
+        "meanTotalBrightness": 4.15919,
+        "maximumPhoneBrightness": 0.87187
+      },
+      {
+        "id": "interlude-waves",
+        "label": "Full-stage electronic waves",
+        "sampleCount": 91,
+        "meanAbsolutePhoneChangePerFrame": 1.322646,
+        "changesOverPoint15PerSecond": 13.516484,
+        "meanLitPhoneCount": 28.406593,
+        "meanTotalBrightness": 7.491774,
+        "maximumPhoneBrightness": 0.76208
+      },
+      {
+        "id": "interlude-responses",
+        "label": "Overlapping electronic responses",
+        "sampleCount": 99,
+        "meanAbsolutePhoneChangePerFrame": 2.364081,
+        "changesOverPoint15PerSecond": 42.222222,
+        "meanLitPhoneCount": 29.777778,
+        "meanTotalBrightness": 7.901162,
+        "maximumPhoneBrightness": 0.97006
+      },
+      {
+        "id": "interlude-fragments",
+        "label": "Peak fragmentation and shimmering field",
+        "sampleCount": 99,
+        "meanAbsolutePhoneChangePerFrame": 9.144132,
+        "changesOverPoint15PerSecond": 218.181818,
+        "meanLitPhoneCount": 29.111111,
+        "meanTotalBrightness": 10.785405,
+        "maximumPhoneBrightness": 1.0
+      },
+      {
+        "id": "interlude-drain",
+        "label": "Dwindling points into darkness",
+        "sampleCount": 65,
+        "meanAbsolutePhoneChangePerFrame": 1.16309,
+        "changesOverPoint15PerSecond": 32.307692,
+        "meanLitPhoneCount": 7.615385,
+        "meanTotalBrightness": 1.003913,
+        "maximumPhoneBrightness": 0.47819
+      },
+      {
+        "id": "tender-return",
+        "label": "Tender staggered return and widening warmth",
+        "sampleCount": 233,
+        "meanAbsolutePhoneChangePerFrame": 0.382033,
+        "changesOverPoint15PerSecond": 6.738197,
+        "meanLitPhoneCount": 12.536481,
+        "meanTotalBrightness": 3.140006,
+        "maximumPhoneBrightness": 0.61651
+      },
+      {
+        "id": "shared-warmth",
+        "label": "Shared warmth after the dark handoff",
+        "sampleCount": 249,
+        "meanAbsolutePhoneChangePerFrame": 0.460863,
+        "changesOverPoint15PerSecond": 4.096386,
+        "meanLitPhoneCount": 20.53012,
+        "meanTotalBrightness": 8.397401,
+        "maximumPhoneBrightness": 0.71412
+      },
+      {
+        "id": "retreat",
+        "label": "Retreat from shared warmth",
+        "sampleCount": 99,
+        "meanAbsolutePhoneChangePerFrame": 0.400314,
+        "changesOverPoint15PerSecond": 0.40404,
+        "meanLitPhoneCount": 22.141414,
+        "meanTotalBrightness": 4.029157,
+        "maximumPhoneBrightness": 0.40098
+      },
+      {
+        "id": "aleatoric-field",
+        "label": "Soft aleatoric field and articulate Light answers",
+        "sampleCount": 632,
+        "meanAbsolutePhoneChangePerFrame": 0.467561,
+        "changesOverPoint15PerSecond": 7.705696,
+        "meanLitPhoneCount": 14.620253,
+        "meanTotalBrightness": 2.757224,
+        "maximumPhoneBrightness": 0.41016
+      },
+      {
+        "id": "chandelier",
+        "label": "Delicate polytonal sound chandelier",
+        "sampleCount": 299,
+        "meanAbsolutePhoneChangePerFrame": 0.234282,
+        "changesOverPoint15PerSecond": 0.100334,
+        "meanLitPhoneCount": 16.652174,
+        "meanTotalBrightness": 1.760374,
+        "maximumPhoneBrightness": 0.35028
+      }
+    ],
+    "dissipation": {
+      "firstHalf": {
+        "sampleCount": 32,
+        "meanAbsolutePhoneChangePerFrame": 1.884472,
+        "changesOverPoint15PerSecond": 56.25,
+        "meanLitPhoneCount": 11.90625,
+        "meanTotalBrightness": 1.726125,
+        "maximumPhoneBrightness": 0.47819
+      },
+      "secondHalf": {
+        "sampleCount": 32,
+        "meanAbsolutePhoneChangePerFrame": 0.420678,
+        "changesOverPoint15PerSecond": 7.5,
+        "meanLitPhoneCount": 3.34375,
+        "meanTotalBrightness": 0.274953,
+        "maximumPhoneBrightness": 0.22536
+      }
+    }
+  },
+  "stringsWindows": [
+    {
+      "id": "robot-rocket-strings",
+      "start": {
+        "measure": 14,
+        "beat": "1"
+      },
+      "end": {
+        "measure": 18,
+        "beat": "1"
+      },
+      "attackSeconds": 0.3,
+      "releaseSeconds": 0.6,
+      "weight": 0.8,
+      "purpose": "Actual dense strings add internal detail to the authored mechanical swell and rising rocket contour.",
+      "measuredAccumulation": {
+        "startSeconds": 43.7,
+        "endSeconds": 49.5,
+        "peakSeconds": 44.4,
+        "maxOverlappingNotes": 10,
+        "registerSpanSemitones": 62
+      },
+      "startSeconds": 40.147294117646645,
+      "endSeconds": 49.559058823529
+    },
+    {
+      "id": "strings-first-approach",
+      "start": {
+        "measure": 71,
+        "beat": "3"
+      },
+      "end": {
+        "measure": 73,
+        "beat": "3"
+      },
+      "attackSeconds": 0.3,
+      "releaseSeconds": 0.4,
+      "weight": 0.7,
+      "purpose": "First selected accumulation broadens the gathering field.",
+      "measuredAccumulation": {
+        "startSeconds": 197.6,
+        "endSeconds": 200.9,
+        "peakSeconds": 198.2,
+        "maxOverlappingNotes": 7,
+        "registerSpanSemitones": 64
+      },
+      "startSeconds": 196.96101960784273,
+      "endSeconds": 201.96101960784273
+    },
+    {
+      "id": "strings-answering-approach",
+      "start": {
+        "measure": 74,
+        "beat": "1"
+      },
+      "end": {
+        "measure": 76,
+        "beat": "1"
+      },
+      "attackSeconds": 0.3,
+      "releaseSeconds": 0.4,
+      "weight": 0.75,
+      "purpose": "A shorter and narrower answering accumulation creates another layer.",
+      "measuredAccumulation": {
+        "startSeconds": 203.0,
+        "endSeconds": 205.8,
+        "peakSeconds": 203.6,
+        "maxOverlappingNotes": 6,
+        "registerSpanSemitones": 28
+      },
+      "startSeconds": 202.79435294117607,
+      "endSeconds": 206.96101960784273
+    },
+    {
+      "id": "strings-build-to-release",
+      "start": {
+        "measure": 77,
+        "beat": "4"
+      },
+      "end": {
+        "measure": 80,
+        "beat": "2"
+      },
+      "attackSeconds": 0.3,
+      "releaseSeconds": 0.2,
+      "weight": 0.85,
+      "purpose": "The largest selected approach intensifies the vocal sustain. Lighting influence ends at the vocal release, handing over to the independently authored electronic interlude; the measured string tail continues briefly beyond this gate.",
+      "measuredAccumulation": {
+        "startSeconds": 212.7,
+        "endSeconds": 221.0,
+        "peakSeconds": 213.2,
+        "maxOverlappingNotes": 11,
+        "registerSpanSemitones": 68
+      },
+      "startSeconds": 211.96101960784273,
+      "endSeconds": 220.29435294117607
+    }
+  ],
+  "stringsEvidence": [
+    {
+      "id": "robot-rocket-strings",
+      "nonzeroFeatureSampleCount": 93,
+      "peakWeightedEnergy": 0.671371,
+      "peakWeightedAccumulation": 0.61111,
+      "peakWeightedOnsetDensity": 0.8
+    },
+    {
+      "id": "strings-first-approach",
+      "nonzeroFeatureSampleCount": 49,
+      "peakWeightedEnergy": 0.470326,
+      "peakWeightedAccumulation": 0.49105,
+      "peakWeightedOnsetDensity": 0.7
+    },
+    {
+      "id": "strings-answering-approach",
+      "nonzeroFeatureSampleCount": 41,
+      "peakWeightedEnergy": 0.749894,
+      "peakWeightedAccumulation": 0.442861,
+      "peakWeightedOnsetDensity": 0.75
+    },
+    {
+      "id": "strings-build-to-release",
+      "nonzeroFeatureSampleCount": 82,
+      "peakWeightedEnergy": 0.85,
+      "peakWeightedAccumulation": 0.755814,
+      "peakWeightedOnsetDensity": 0.85
+    }
+  ],
+  "stringsInfluenceApplied": true,
+  "textProvenance": {
+    "path": "Visual-Production/Source-Text/FlashlightsInTheDark_TwinPoem_CurrentText_2026-09-04.json",
+    "sha256": "f040d74fa360834bce72add07b48aa287e102eb4653b928bcfa3ba540e1d083d",
+    "designation": "Current twin-poem page supplied by the composer on 2026-09-04",
+    "policy": "Selected images are explicit thematic choreography associations, not substituted lyrics or claimed new score timings."
+  },
+  "selectedTextImages": [
+    {
+      "phrase": "Here now, awake with no light,",
+      "sections": [
+        "opening-sweep"
+      ],
+      "interpretation": "An initially dark field briefly wakes as one continuous sweep."
+    },
+    {
+      "phrase": "What a world! Tides will start to turn.",
+      "sections": [
+        "andante-currents"
+      ],
+      "interpretation": "Gently reversing currents and exchanged brightness contours."
+    },
+    {
+      "phrase": "New rains fall on dreary dawns;",
+      "sections": [
+        "andante-currents",
+        "interwoven-points"
+      ],
+      "interpretation": "Small reflective points nested inside longer vocal phrases."
+    },
+    {
+      "phrase": "Shining, singing, this will bloom.",
+      "sections": [
+        "interwoven-points",
+        "reverse-gather"
+      ],
+      "interpretation": "Overlapping growth rather than simultaneous full brightness."
+    },
+    {
+      "phrase": "We carry on with flashlights in darkness;",
+      "sections": [
+        "bass-rebuild",
+        "strings-gather"
+      ],
+      "interpretation": "Independent lanes progressively gather into a shared field."
+    },
+    {
+      "phrase": "Warm breath,",
+      "sections": [
+        "tender-return",
+        "shared-warmth"
+      ],
+      "interpretation": "Soft-edged breathing and a tender staggered relighting."
+    },
+    {
+      "phrase": "together we stand.",
+      "sections": [
+        "shared-warmth"
+      ],
+      "interpretation": "A shared large-scale glow with small independent internal motions."
+    },
+    {
+      "phrase": "One light, though dim, with love, can pierce night.",
+      "sections": [
+        "retreat",
+        "aleatoric-field"
+      ],
+      "interpretation": "Small distinct lights remain legible inside a quiet field."
+    },
+    {
+      "phrase": "we bring light,",
+      "sections": [
+        "chandelier"
+      ],
+      "interpretation": "A delicate layered afterimage that gently diminishes."
+    }
+  ],
+  "inspection": {
+    "lanes": {
+      "soprano_l1": "Sop L1",
+      "soprano_l2": "Sop L2",
+      "alto_l1": "Alto L1",
+      "alto_l2": "Alto L2",
+      "tenor_l": "Ten L1",
+      "bass_l": "Bass L2"
+    },
+    "shadowMapping": {
+      "soprano_s": "soprano_l1",
+      "alto_s": "alto_l1",
+      "baritone_s": "bass_l"
+    },
+    "controller": 11,
+    "note": 60,
+    "barOffsetExplanation": "MIDI tempo extends through the real preroll. MIDI bar numbers differ from score numbers; Score M markers are authoritative.",
+    "aggregation": "mean of currently assigned primary phones; reserves excluded"
+  }
+}

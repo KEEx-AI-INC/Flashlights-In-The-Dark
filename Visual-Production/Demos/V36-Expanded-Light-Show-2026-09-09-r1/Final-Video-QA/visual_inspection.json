@@ -1,0 +1,22 @@
+{
+  "kind": "bounded-final-movie-still-visual-inspection",
+  "sourceSha256": "bc3da6b4a6dda7921438dd8cbadd12dbead9ab8ef5c2db708490faf3203cac63",
+  "sourceBytes": 27489495,
+  "inspectedStillCount": 20,
+  "stillEvidence": "final_video_stills.json",
+  "contactSheet": "final_video_contact_sheet.jpg",
+  "report": "VISUAL_INSPECTION.md",
+  "materialDefectsObserved": [],
+  "sampledBlackoutExtinction": "pass",
+  "compactReadableEmitters": "pass",
+  "nearbyBodyAndFloorSpill": "pass",
+  "restrainedHazeAndHalos": "pass",
+  "openingSpatialProgression": "pass-at-sampled-times",
+  "climaxToResidualDissipation": "pass-at-sampled-times",
+  "m104DarkThenSharedAttack": "pass-at-sampled-times",
+  "finalPhoneLighting": "zero",
+  "finalTailSilhouettes": "Very faint traces remain; SDR preview is near-black, not brightly readable.",
+  "continuousMotionReviewed": false,
+  "audioAuditioned": false,
+  "hdrDisplayCalibrated": false
+}

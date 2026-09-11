@@ -1,0 +1,2629 @@
+{
+  "path": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Expanded-Light-Show-2026-09-09-r1/Source-Audit/Liquid_Strings_LogicCopy_2026-09-09.mid",
+  "sha256": "8975db36f24bca7ce40174f0d8f1f8941cbcebf5fbfbeaa6c468dfbaceb18854",
+  "type": 0,
+  "ticksPerBeat": 480,
+  "trackNames": [
+    "TremStringsSection"
+  ],
+  "instrumentNames": [
+    "Liquid Strings"
+  ],
+  "smpteOffsets": [
+    {
+      "tick": 0,
+      "hours": 1,
+      "minutes": 0,
+      "seconds": 0,
+      "frames": 0,
+      "subFrames": 0,
+      "frameRate": 25,
+      "absoluteTimeSec": 3600.0
+    }
+  ],
+  "meterMap": [
+    {
+      "tick": 0,
+      "numerator": 4,
+      "denominator": 4
+    }
+  ],
+  "tempoMap": [
+    {
+      "tick": 0,
+      "timeSec": 0.0,
+      "microsecondsPerQuarter": 588235,
+      "quarterBpm": 102.0000510000255
+    }
+  ],
+  "fallbackBpmOnlyWhenNoTempo": 102,
+  "durationSec": 432.94096000000104,
+  "noteCount": 287,
+  "firstNoteSec": 17.647049999999997,
+  "lastNoteEndSec": 427.05861000000107,
+  "notes": [
+    {
+      "startSec": 17.647049999999997,
+      "endSec": 19.999989999999993,
+      "startTick": 14400,
+      "endTick": 16320,
+      "pitch": 81,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 18.823519999999995,
+      "endSec": 21.17645999999999,
+      "startTick": 15360,
+      "endTick": 17280,
+      "pitch": 88,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 21.32351874999999,
+      "endSec": 26.911751249999988,
+      "startTick": 17400,
+      "endTick": 21960,
+      "pitch": 28,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 23.23528249999999,
+      "endSec": 28.529397499999988,
+      "startTick": 18960,
+      "endTick": 23280,
+      "pitch": 35,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 31.323513749999986,
+      "endSec": 32.426454374999985,
+      "startTick": 25560,
+      "endTick": 26460,
+      "pitch": 29,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 31.323513749999986,
+      "endSec": 32.426454374999985,
+      "startTick": 25560,
+      "endTick": 26460,
+      "pitch": 41,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 32.45096416666665,
+      "endSec": 33.76591448958332,
+      "startTick": 26480,
+      "endTick": 27553,
+      "pitch": 44,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 32.499983749999984,
+      "endSec": 33.76591448958332,
+      "startTick": 26520,
+      "endTick": 27553,
+      "pitch": 32,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 33.08821874999998,
+      "endSec": 34.26468874999998,
+      "startTick": 27000,
+      "endTick": 27960,
+      "pitch": 51,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 34.354149489583314,
+      "endSec": 35.501207739583315,
+      "startTick": 28033,
+      "endTick": 28969,
+      "pitch": 32,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 34.92645312499998,
+      "endSec": 35.46321756249998,
+      "startTick": 28500,
+      "endTick": 28938,
+      "pitch": 48,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 35.44115874999998,
+      "endSec": 36.32351124999998,
+      "startTick": 28920,
+      "endTick": 29640,
+      "pitch": 55,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 35.49017833333331,
+      "endSec": 36.32596222916665,
+      "startTick": 28960,
+      "endTick": 29642,
+      "pitch": 38,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 35.588217499999985,
+      "endSec": 37.156844166666644,
+      "startTick": 29040,
+      "endTick": 30320,
+      "pitch": 59,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 36.32351124999998,
+      "endSec": 36.76468749999998,
+      "startTick": 29640,
+      "endTick": 30000,
+      "pitch": 40,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 36.61762874999998,
+      "endSec": 38.80267667708332,
+      "startTick": 29880,
+      "endTick": 31663,
+      "pitch": 32,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 36.715667916666646,
+      "endSec": 37.49998124999998,
+      "startTick": 29960,
+      "endTick": 30600,
+      "pitch": 63,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 37.156844166666644,
+      "endSec": 38.66787282291665,
+      "startTick": 30320,
+      "endTick": 31553,
+      "pitch": 56,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 37.156844166666644,
+      "endSec": 39.11762749999998,
+      "startTick": 30320,
+      "endTick": 31920,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 37.166648083333314,
+      "endSec": 38.692382614583316,
+      "startTick": 30328,
+      "endTick": 31573,
+      "pitch": 52,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 37.17277553124998,
+      "endSec": 38.692382614583316,
+      "startTick": 30333,
+      "endTick": 31573,
+      "pitch": 67,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 37.54900083333332,
+      "endSec": 39.742627187499984,
+      "startTick": 30640,
+      "endTick": 32430,
+      "pitch": 47,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 37.94115749999998,
+      "endSec": 40.294097499999985,
+      "startTick": 30960,
+      "endTick": 32880,
+      "pitch": 42,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 39.63233312499998,
+      "endSec": 40.83331291666665,
+      "startTick": 32340,
+      "endTick": 33320,
+      "pitch": 34,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 40.53919541666665,
+      "endSec": 41.65439093749998,
+      "startTick": 33080,
+      "endTick": 33990,
+      "pitch": 46,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 41.67890072916665,
+      "endSec": 41.80144968749998,
+      "startTick": 34010,
+      "endTick": 34110,
+      "pitch": 52,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 41.69238111458331,
+      "endSec": 41.79654772916665,
+      "startTick": 34021,
+      "endTick": 34106,
+      "pitch": 46,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 41.828410458333316,
+      "endSec": 44.85291874999997,
+      "startTick": 34132,
+      "endTick": 36600,
+      "pitch": 45,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 41.84434182291665,
+      "endSec": 44.85291874999997,
+      "startTick": 34145,
+      "endTick": 36600,
+      "pitch": 52,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 42.20586124999998,
+      "endSec": 46.47056499999998,
+      "startTick": 34440,
+      "endTick": 37920,
+      "pitch": 59,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 43.02939024999998,
+      "endSec": 44.264683749999975,
+      "startTick": 35112,
+      "endTick": 36120,
+      "pitch": 64,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 43.60291937499998,
+      "endSec": 44.74017370833331,
+      "startTick": 35580,
+      "endTick": 36508,
+      "pitch": 65,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 44.28919354166664,
+      "endSec": 44.92644812499997,
+      "startTick": 36140,
+      "endTick": 36660,
+      "pitch": 66,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 44.28919354166664,
+      "endSec": 44.93502655208331,
+      "startTick": 36140,
+      "endTick": 36667,
+      "pitch": 73,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 44.28919354166664,
+      "endSec": 47.79409374999998,
+      "startTick": 36140,
+      "endTick": 39000,
+      "pitch": 74,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 44.28919354166664,
+      "endSec": 49.55879874999998,
+      "startTick": 36140,
+      "endTick": 40440,
+      "pitch": 81,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 44.812477593749975,
+      "endSec": 46.59311395833331,
+      "startTick": 36567,
+      "endTick": 38020,
+      "pitch": 65,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 44.812477593749975,
+      "endSec": 46.642133541666645,
+      "startTick": 36567,
+      "endTick": 38060,
+      "pitch": 72,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 45.44115374999998,
+      "endSec": 47.79409374999998,
+      "startTick": 37080,
+      "endTick": 39000,
+      "pitch": 57,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 45.44115374999998,
+      "endSec": 46.61762374999998,
+      "startTick": 37080,
+      "endTick": 38040,
+      "pitch": 89,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 46.61762374999998,
+      "endSec": 49.48526937499998,
+      "startTick": 38040,
+      "endTick": 40380,
+      "pitch": 47,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 46.61762374999998,
+      "endSec": 49.55879874999998,
+      "startTick": 38040,
+      "endTick": 40440,
+      "pitch": 64,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 46.61762374999998,
+      "endSec": 47.79409374999998,
+      "startTick": 38040,
+      "endTick": 39000,
+      "pitch": 71,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 46.61762374999998,
+      "endSec": 49.55879874999998,
+      "startTick": 38040,
+      "endTick": 40440,
+      "pitch": 90,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 47.72056437499998,
+      "endSec": 49.50977916666665,
+      "startTick": 38940,
+      "endTick": 40400,
+      "pitch": 28,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 47.79409374999998,
+      "endSec": 49.55879874999998,
+      "startTick": 39000,
+      "endTick": 40440,
+      "pitch": 40,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 47.79409374999998,
+      "endSec": 50.698504062499985,
+      "startTick": 39000,
+      "endTick": 41370,
+      "pitch": 79,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 48.82350499999998,
+      "endSec": 51.323503749999986,
+      "startTick": 39840,
+      "endTick": 41880,
+      "pitch": 55,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 50.58820999999998,
+      "endSec": 51.34801354166665,
+      "startTick": 41280,
+      "endTick": 41900,
+      "pitch": 49,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 50.66173937499998,
+      "endSec": 51.397033124999986,
+      "startTick": 41340,
+      "endTick": 41940,
+      "pitch": 61,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 51.323503749999986,
+      "endSec": 58.03918666666664,
+      "startTick": 41880,
+      "endTick": 47360,
+      "pitch": 78,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 51.470562499999986,
+      "endSec": 54.70585499999997,
+      "startTick": 42000,
+      "endTick": 44640,
+      "pitch": 66,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 51.911738749999984,
+      "endSec": 54.70585499999997,
+      "startTick": 42360,
+      "endTick": 44640,
+      "pitch": 71,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 52.35291499999998,
+      "endSec": 58.03918666666664,
+      "startTick": 42720,
+      "endTick": 47360,
+      "pitch": 81,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 52.94114999999998,
+      "endSec": 58.03918666666664,
+      "startTick": 43200,
+      "endTick": 47360,
+      "pitch": 83,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 53.52938499999998,
+      "endSec": 54.77938437499997,
+      "startTick": 43680,
+      "endTick": 44700,
+      "pitch": 25,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 53.602914374999976,
+      "endSec": 54.828403958333304,
+      "startTick": 43740,
+      "endTick": 44740,
+      "pitch": 37,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 53.61639476041664,
+      "endSec": 58.03918666666664,
+      "startTick": 43751,
+      "endTick": 47360,
+      "pitch": 94,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 53.676443749999976,
+      "endSec": 58.03918666666664,
+      "startTick": 43800,
+      "endTick": 47360,
+      "pitch": 76,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 54.117619999999974,
+      "endSec": 58.03918666666664,
+      "startTick": 44160,
+      "endTick": 47360,
+      "pitch": 45,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 54.117619999999974,
+      "endSec": 58.03918666666664,
+      "startTick": 44160,
+      "endTick": 47360,
+      "pitch": 87,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 54.68747265624997,
+      "endSec": 58.02080432291664,
+      "startTick": 44625,
+      "endTick": 47345,
+      "pitch": 69,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 54.70585499999997,
+      "endSec": 58.03918666666664,
+      "startTick": 44640,
+      "endTick": 47360,
+      "pitch": 40,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 54.70585499999997,
+      "endSec": 58.03918666666664,
+      "startTick": 44640,
+      "endTick": 47360,
+      "pitch": 55,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 54.70585499999997,
+      "endSec": 58.03918666666664,
+      "startTick": 44640,
+      "endTick": 47360,
+      "pitch": 59,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 54.70585499999997,
+      "endSec": 58.03918666666664,
+      "startTick": 44640,
+      "endTick": 47360,
+      "pitch": 61,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 54.85291374999997,
+      "endSec": 58.03918666666664,
+      "startTick": 44760,
+      "endTick": 47360,
+      "pitch": 92,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 56.02938374999997,
+      "endSec": 58.03918666666664,
+      "startTick": 45720,
+      "endTick": 47360,
+      "pitch": 97,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 74.70584499999997,
+      "endSec": 79.1482447395833,
+      "startTick": 60960,
+      "endTick": 64585,
+      "pitch": 73,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 92.35289499999998,
+      "endSec": 95.74014820833331,
+      "startTick": 75360,
+      "endTick": 78124,
+      "pitch": 40,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 93.62740416666664,
+      "endSec": 95.73524624999997,
+      "startTick": 76400,
+      "endTick": 78120,
+      "pitch": 28,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 100.58818499999998,
+      "endSec": 102.35288999999997,
+      "startTick": 82080,
+      "endTick": 83520,
+      "pitch": 60,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 101.02936124999998,
+      "endSec": 103.4313208333333,
+      "startTick": 82440,
+      "endTick": 84400,
+      "pitch": 53,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 101.91171374999998,
+      "endSec": 103.70092854166664,
+      "startTick": 83160,
+      "endTick": 84620,
+      "pitch": 41,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 102.74504666666664,
+      "endSec": 106.47053499999997,
+      "startTick": 83840,
+      "endTick": 86880,
+      "pitch": 60,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 102.79406624999997,
+      "endSec": 103.67641874999997,
+      "startTick": 83880,
+      "endTick": 84600,
+      "pitch": 34,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 103.62739916666663,
+      "endSec": 105.29406499999997,
+      "startTick": 84560,
+      "endTick": 85920,
+      "pitch": 31,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 104.41171249999998,
+      "endSec": 106.47053499999997,
+      "startTick": 85200,
+      "endTick": 86880,
+      "pitch": 70,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 104.41171249999998,
+      "endSec": 108.23523999999998,
+      "startTick": 85200,
+      "endTick": 88320,
+      "pitch": 74,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 104.46073208333331,
+      "endSec": 106.5011722395833,
+      "startTick": 85240,
+      "endTick": 86905,
+      "pitch": 43,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 105.34308458333331,
+      "endSec": 108.16171062499997,
+      "startTick": 85960,
+      "endTick": 88260,
+      "pitch": 25,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 105.44112374999997,
+      "endSec": 106.47053499999997,
+      "startTick": 86040,
+      "endTick": 86880,
+      "pitch": 62,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 106.54406437499996,
+      "endSec": 108.23523999999998,
+      "startTick": 86940,
+      "endTick": 88320,
+      "pitch": 67,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 106.91171124999997,
+      "endSec": 110.29406249999998,
+      "startTick": 87240,
+      "endTick": 90000,
+      "pitch": 69,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 107.30386791666663,
+      "endSec": 111.02935624999999,
+      "startTick": 87560,
+      "endTick": 90600,
+      "pitch": 96,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 107.64700499999996,
+      "endSec": 110.66170937499999,
+      "startTick": 87840,
+      "endTick": 90300,
+      "pitch": 79,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 107.64700499999996,
+      "endSec": 109.62126871874999,
+      "startTick": 87840,
+      "endTick": 89451,
+      "pitch": 81,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 108.08818124999996,
+      "endSec": 109.99994499999998,
+      "startTick": 88200,
+      "endTick": 89760,
+      "pitch": 24,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 108.82347499999997,
+      "endSec": 111.51955208333332,
+      "startTick": 88800,
+      "endTick": 91000,
+      "pitch": 29,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 109.33818062499998,
+      "endSec": 111.52935599999999,
+      "startTick": 89220,
+      "endTick": 91008,
+      "pitch": 57,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 109.41170999999999,
+      "endSec": 114.68621716666667,
+      "startTick": 89280,
+      "endTick": 93584,
+      "pitch": 72,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 110.93131708333333,
+      "endSec": 114.54528586458333,
+      "startTick": 90520,
+      "endTick": 93469,
+      "pitch": 52,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 111.02935624999999,
+      "endSec": 114.64087405208333,
+      "startTick": 90600,
+      "endTick": 93547,
+      "pitch": 50,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 111.47053249999999,
+      "endSec": 114.64332503125,
+      "startTick": 90960,
+      "endTick": 93549,
+      "pitch": 24,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 111.47053249999999,
+      "endSec": 112.6470025,
+      "startTick": 90960,
+      "endTick": 91920,
+      "pitch": 97,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 111.54038540625,
+      "endSec": 114.60778583333334,
+      "startTick": 91017,
+      "endTick": 93520,
+      "pitch": 61,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 112.20582625,
+      "endSec": 113.014649375,
+      "startTick": 91560,
+      "endTick": 92220,
+      "pitch": 87,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 112.94112,
+      "endSec": 114.705825,
+      "startTick": 92160,
+      "endTick": 93600,
+      "pitch": 97,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 113.52935500000001,
+      "endSec": 114.4117075,
+      "startTick": 92640,
+      "endTick": 93360,
+      "pitch": 87,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 114.55876625,
+      "endSec": 119.03425420833334,
+      "startTick": 93480,
+      "endTick": 97132,
+      "pitch": 25,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 114.85288375,
+      "endSec": 116.7646475,
+      "startTick": 93720,
+      "endTick": 95280,
+      "pitch": 87,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 115.04896208333334,
+      "endSec": 117.647,
+      "startTick": 93880,
+      "endTick": 96000,
+      "pitch": 97,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 115.44111875,
+      "endSec": 120.29405750000001,
+      "startTick": 94200,
+      "endTick": 98160,
+      "pitch": 51,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 116.838176875,
+      "endSec": 120.29405750000001,
+      "startTick": 95340,
+      "endTick": 98160,
+      "pitch": 30,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 117.3528825,
+      "endSec": 120.29405750000001,
+      "startTick": 95760,
+      "endTick": 98160,
+      "pitch": 52,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 117.647,
+      "endSec": 122.0587625,
+      "startTick": 96000,
+      "endTick": 99600,
+      "pitch": 59,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 118.5293525,
+      "endSec": 122.0587625,
+      "startTick": 96720,
+      "endTick": 99600,
+      "pitch": 69,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 120.73523375,
+      "endSec": 124.70582,
+      "startTick": 98520,
+      "endTick": 101760,
+      "pitch": 28,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 121.86268416666667,
+      "endSec": 124.70582,
+      "startTick": 99440,
+      "endTick": 101760,
+      "pitch": 49,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 122.79405625,
+      "endSec": 124.70582,
+      "startTick": 100200,
+      "endTick": 101760,
+      "pitch": 40,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 134.11758,
+      "endSec": 136.47052000000002,
+      "startTick": 109440,
+      "endTick": 111360,
+      "pitch": 50,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 135.14699125,
+      "endSec": 138.235225,
+      "startTick": 110280,
+      "endTick": 112800,
+      "pitch": 60,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 135.88228500000002,
+      "endSec": 139.11757750000004,
+      "startTick": 110880,
+      "endTick": 113520,
+      "pitch": 70,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 136.5685591666667,
+      "endSec": 139.8038516666667,
+      "startTick": 111440,
+      "endTick": 114080,
+      "pitch": 76,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 136.76463750000002,
+      "endSec": 139.99993000000006,
+      "startTick": 111600,
+      "endTick": 114240,
+      "pitch": 77,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 137.132284375,
+      "endSec": 140.36757687500005,
+      "startTick": 111900,
+      "endTick": 114540,
+      "pitch": 84,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 138.67640125000003,
+      "endSec": 140.73522375000005,
+      "startTick": 113160,
+      "endTick": 114840,
+      "pitch": 93,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 139.11757750000004,
+      "endSec": 145.29404500000007,
+      "startTick": 113520,
+      "endTick": 118560,
+      "pitch": 94,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 139.60777333333337,
+      "endSec": 142.69600708333337,
+      "startTick": 113920,
+      "endTick": 116440,
+      "pitch": 62,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 139.95091041666672,
+      "endSec": 145.24502541666672,
+      "startTick": 114200,
+      "endTick": 118520,
+      "pitch": 82,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 140.09796916666673,
+      "endSec": 144.70581000000004,
+      "startTick": 114320,
+      "endTick": 118080,
+      "pitch": 67,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 140.29404750000006,
+      "endSec": 143.52934000000005,
+      "startTick": 114480,
+      "endTick": 117120,
+      "pitch": 37,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 140.73522375000005,
+      "endSec": 145.29404500000007,
+      "startTick": 114840,
+      "endTick": 118560,
+      "pitch": 96,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 147.64698500000006,
+      "endSec": 152.35286500000004,
+      "startTick": 120480,
+      "endTick": 124320,
+      "pitch": 80,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 149.11757250000005,
+      "endSec": 153.82345250000003,
+      "startTick": 121680,
+      "endTick": 125520,
+      "pitch": 84,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 149.99992500000005,
+      "endSec": 156.47051000000002,
+      "startTick": 122400,
+      "endTick": 127680,
+      "pitch": 88,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 158.56609718750002,
+      "endSec": 165.29403500000004,
+      "startTick": 129390,
+      "endTick": 134880,
+      "pitch": 26,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 159.0685479166667,
+      "endSec": 165.30261342708337,
+      "startTick": 129800,
+      "endTick": 134887,
+      "pitch": 38,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 159.48521437500003,
+      "endSec": 165.30261342708337,
+      "startTick": 130140,
+      "endTick": 134887,
+      "pitch": 45,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 169.30261142708338,
+      "endSec": 175.4202554270834,
+      "startTick": 138151,
+      "endTick": 143143,
+      "pitch": 32,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 177.64697000000007,
+      "endSec": 184.7057900000001,
+      "startTick": 144960,
+      "endTick": 150720,
+      "pitch": 73,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 178.08814625000008,
+      "endSec": 186.47049500000008,
+      "startTick": 145320,
+      "endTick": 152160,
+      "pitch": 75,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 178.60285187500008,
+      "endSec": 185.5881425000001,
+      "startTick": 145740,
+      "endTick": 151440,
+      "pitch": 87,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 179.99991000000009,
+      "endSec": 187.6469650000001,
+      "startTick": 146880,
+      "endTick": 153120,
+      "pitch": 78,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 186.47049500000008,
+      "endSec": 188.2352000000001,
+      "startTick": 152160,
+      "endTick": 153600,
+      "pitch": 92,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 187.4999062500001,
+      "endSec": 190.5881400000001,
+      "startTick": 153000,
+      "endTick": 155520,
+      "pitch": 80,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 189.9999050000001,
+      "endSec": 192.79402125000007,
+      "startTick": 155040,
+      "endTick": 157320,
+      "pitch": 73,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 191.1763750000001,
+      "endSec": 192.94108000000008,
+      "startTick": 156000,
+      "endTick": 157440,
+      "pitch": 75,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 192.13225687500008,
+      "endSec": 195.8822550000001,
+      "startTick": 156780,
+      "endTick": 159840,
+      "pitch": 88,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 192.79402125000007,
+      "endSec": 195.29402000000007,
+      "startTick": 157320,
+      "endTick": 159360,
+      "pitch": 74,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 192.94108000000008,
+      "endSec": 195.4410787500001,
+      "startTick": 157440,
+      "endTick": 159480,
+      "pitch": 81,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 196.1763725000001,
+      "endSec": 197.68372468750007,
+      "startTick": 160080,
+      "endTick": 161310,
+      "pitch": 26,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 196.1763725000001,
+      "endSec": 197.72048937500008,
+      "startTick": 160080,
+      "endTick": 161340,
+      "pitch": 38,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 197.4263718750001,
+      "endSec": 198.82343000000012,
+      "startTick": 161100,
+      "endTick": 162240,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 197.7572540625001,
+      "endSec": 201.5060266979168,
+      "startTick": 161370,
+      "endTick": 164429,
+      "pitch": 38,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 197.7940187500001,
+      "endSec": 201.22538958333348,
+      "startTick": 161400,
+      "endTick": 164200,
+      "pitch": 31,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 197.7940187500001,
+      "endSec": 201.70333052083348,
+      "startTick": 161400,
+      "endTick": 164590,
+      "pitch": 50,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 197.94107750000012,
+      "endSec": 199.4116650000001,
+      "startTick": 161520,
+      "endTick": 162720,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 198.23519500000012,
+      "endSec": 199.75480208333346,
+      "startTick": 161760,
+      "endTick": 163000,
+      "pitch": 59,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 198.23519500000012,
+      "endSec": 200.88225250000013,
+      "startTick": 161760,
+      "endTick": 163920,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 199.77931187500013,
+      "endSec": 202.3038204166668,
+      "startTick": 163020,
+      "endTick": 165080,
+      "pitch": 66,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 200.22048812500014,
+      "endSec": 202.8920554166668,
+      "startTick": 163380,
+      "endTick": 165560,
+      "pitch": 71,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 203.08813375000014,
+      "endSec": 205.14695625000013,
+      "startTick": 165720,
+      "endTick": 167400,
+      "pitch": 35,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 203.14695725000013,
+      "endSec": 205.20577975000012,
+      "startTick": 165768,
+      "endTick": 167448,
+      "pitch": 39,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 203.14695725000013,
+      "endSec": 205.20577975000012,
+      "startTick": 165768,
+      "endTick": 167448,
+      "pitch": 51,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 203.23519250000012,
+      "endSec": 205.29401500000012,
+      "startTick": 165840,
+      "endTick": 167520,
+      "pitch": 27,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 203.23519250000012,
+      "endSec": 205.29401500000012,
+      "startTick": 165840,
+      "endTick": 167520,
+      "pitch": 32,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 205.25970129166677,
+      "endSec": 208.63715058333344,
+      "startTick": 167492,
+      "endTick": 170248,
+      "pitch": 43,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 205.25970129166677,
+      "endSec": 208.63715058333344,
+      "startTick": 167492,
+      "endTick": 170248,
+      "pitch": 55,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 205.34793654166677,
+      "endSec": 208.72538583333343,
+      "startTick": 167564,
+      "endTick": 170320,
+      "pitch": 31,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 209.8528362500001,
+      "endSec": 210.99009058333345,
+      "startTick": 171240,
+      "endTick": 172168,
+      "pitch": 26,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 209.8528362500001,
+      "endSec": 210.99009058333345,
+      "startTick": 171240,
+      "endTick": 172168,
+      "pitch": 38,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 209.8528362500001,
+      "endSec": 210.99009058333345,
+      "startTick": 171240,
+      "endTick": 172168,
+      "pitch": 50,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 211.5440118750001,
+      "endSec": 212.3528350000001,
+      "startTick": 172620,
+      "endTick": 173280,
+      "pitch": 31,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 211.5440118750001,
+      "endSec": 212.3920506666668,
+      "startTick": 172620,
+      "endTick": 173312,
+      "pitch": 43,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 211.5440118750001,
+      "endSec": 212.3920506666668,
+      "startTick": 172620,
+      "endTick": 173312,
+      "pitch": 55,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 212.77930537500012,
+      "endSec": 221.17636000000013,
+      "startTick": 173628,
+      "endTick": 180480,
+      "pitch": 56,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 212.79401125000012,
+      "endSec": 221.17636000000013,
+      "startTick": 173640,
+      "endTick": 180480,
+      "pitch": 24,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 212.79401125000012,
+      "endSec": 221.17636000000013,
+      "startTick": 173640,
+      "endTick": 180480,
+      "pitch": 25,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 212.79401125000012,
+      "endSec": 221.17636000000013,
+      "startTick": 173640,
+      "endTick": 180480,
+      "pitch": 32,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 212.79401125000012,
+      "endSec": 221.17636000000013,
+      "startTick": 173640,
+      "endTick": 180480,
+      "pitch": 37,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 212.79401125000012,
+      "endSec": 221.17636000000013,
+      "startTick": 173640,
+      "endTick": 180480,
+      "pitch": 40,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 212.79401125000012,
+      "endSec": 221.17636000000013,
+      "startTick": 173640,
+      "endTick": 180480,
+      "pitch": 52,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 212.79401125000012,
+      "endSec": 221.19106587500013,
+      "startTick": 173640,
+      "endTick": 180492,
+      "pitch": 61,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 212.79401125000012,
+      "endSec": 221.17636000000013,
+      "startTick": 173640,
+      "endTick": 180480,
+      "pitch": 80,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 212.79401125000012,
+      "endSec": 221.17636000000013,
+      "startTick": 173640,
+      "endTick": 180480,
+      "pitch": 92,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 212.80871712500013,
+      "endSec": 221.19106587500013,
+      "startTick": 173652,
+      "endTick": 180492,
+      "pitch": 57,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 273.9704512500001,
+      "endSec": 278.82339000000013,
+      "startTick": 223560,
+      "endTick": 227520,
+      "pitch": 83,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 274.26456875000014,
+      "endSec": 276.91162625000015,
+      "startTick": 223800,
+      "endTick": 225960,
+      "pitch": 88,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 278.23515500000013,
+      "endSec": 286.02926875000014,
+      "startTick": 227040,
+      "endTick": 233400,
+      "pitch": 88,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 278.67633125000015,
+      "endSec": 279.9998600000001,
+      "startTick": 227400,
+      "endTick": 228480,
+      "pitch": 89,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 279.85280125000014,
+      "endSec": 283.3822112500001,
+      "startTick": 228360,
+      "endTick": 231240,
+      "pitch": 77,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 281.9116237500001,
+      "endSec": 286.47044500000015,
+      "startTick": 230040,
+      "endTick": 233760,
+      "pitch": 50,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 282.3528000000001,
+      "endSec": 289.7792668750002,
+      "startTick": 230400,
+      "endTick": 236460,
+      "pitch": 49,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 283.5292700000001,
+      "endSec": 288.08809125000016,
+      "startTick": 231360,
+      "endTick": 235080,
+      "pitch": 30,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 284.5586812500001,
+      "endSec": 288.08809125000016,
+      "startTick": 232200,
+      "endTick": 235080,
+      "pitch": 24,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 290.29397250000017,
+      "endSec": 291.61750125000015,
+      "startTick": 236880,
+      "endTick": 237960,
+      "pitch": 49,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 293.5292650000001,
+      "endSec": 295.58808750000014,
+      "startTick": 239520,
+      "endTick": 241200,
+      "pitch": 49,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 296.17632250000014,
+      "endSec": 298.5292625000002,
+      "startTick": 241680,
+      "endTick": 243600,
+      "pitch": 49,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 297.05867500000016,
+      "endSec": 298.5292625000002,
+      "startTick": 242400,
+      "endTick": 243600,
+      "pitch": 75,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 297.05867500000016,
+      "endSec": 298.5292625000002,
+      "startTick": 242400,
+      "endTick": 243600,
+      "pitch": 87,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 301.9851431250002,
+      "endSec": 311.7645500000002,
+      "startTick": 246420,
+      "endTick": 254400,
+      "pitch": 69,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 309.2645512500002,
+      "endSec": 313.52925500000026,
+      "startTick": 252360,
+      "endTick": 255840,
+      "pitch": 57,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 309.7057275000002,
+      "endSec": 315.4410187500003,
+      "startTick": 252720,
+      "endTick": 257400,
+      "pitch": 58,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 310.8821975000002,
+      "endSec": 314.7057250000003,
+      "startTick": 253680,
+      "endTick": 256800,
+      "pitch": 65,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 311.3233737500002,
+      "endSec": 313.8233725000003,
+      "startTick": 254040,
+      "endTick": 256080,
+      "pitch": 50,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 311.7645500000002,
+      "endSec": 313.20204928125025,
+      "startTick": 254400,
+      "endTick": 255573,
+      "pitch": 34,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 312.2057262500002,
+      "endSec": 313.3821962500003,
+      "startTick": 254760,
+      "endTick": 255720,
+      "pitch": 41,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 313.0390591666669,
+      "endSec": 316.83807687500035,
+      "startTick": 255440,
+      "endTick": 258540,
+      "pitch": 29,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 313.52925500000026,
+      "endSec": 316.83807687500035,
+      "startTick": 255840,
+      "endTick": 258540,
+      "pitch": 24,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 313.52925500000026,
+      "endSec": 314.2020487812503,
+      "startTick": 255840,
+      "endTick": 256389,
+      "pitch": 36,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 313.52925500000026,
+      "endSec": 316.76454750000033,
+      "startTick": 255840,
+      "endTick": 258480,
+      "pitch": 48,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 314.4116075000003,
+      "endSec": 316.76454750000033,
+      "startTick": 256560,
+      "endTick": 258480,
+      "pitch": 56,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 316.2498418750003,
+      "endSec": 318.5782720833337,
+      "startTick": 258060,
+      "endTick": 259960,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 316.6910181250003,
+      "endSec": 317.79395875000034,
+      "startTick": 258420,
+      "endTick": 259320,
+      "pitch": 85,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 316.862586666667,
+      "endSec": 324.4851318750005,
+      "startTick": 258560,
+      "endTick": 264780,
+      "pitch": 25,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 318.23513500000035,
+      "endSec": 319.16650708333367,
+      "startTick": 259680,
+      "endTick": 260440,
+      "pitch": 85,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 318.97042875000034,
+      "endSec": 320.5292515000003,
+      "startTick": 260280,
+      "endTick": 261552,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 319.55866375000033,
+      "endSec": 320.5292515000003,
+      "startTick": 260760,
+      "endTick": 261552,
+      "pitch": 87,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 320.8821925000003,
+      "endSec": 321.85278025000036,
+      "startTick": 261840,
+      "endTick": 262632,
+      "pitch": 94,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 321.17631000000034,
+      "endSec": 322.7351327500004,
+      "startTick": 262080,
+      "endTick": 263352,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 322.20572125000035,
+      "endSec": 323.1763090000004,
+      "startTick": 262920,
+      "endTick": 263712,
+      "pitch": 94,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 322.64689750000036,
+      "endSec": 323.1616031250004,
+      "startTick": 263280,
+      "endTick": 263700,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 323.34665205208375,
+      "endSec": 324.9054748020838,
+      "startTick": 263851,
+      "endTick": 265123,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 323.3821912500004,
+      "endSec": 323.89689687500044,
+      "startTick": 263880,
+      "endTick": 264300,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 323.6027793750004,
+      "endSec": 325.2939550000005,
+      "startTick": 264060,
+      "endTick": 265440,
+      "pitch": 94,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 324.3135633333338,
+      "endSec": 324.8282689583338,
+      "startTick": 264640,
+      "endTick": 265060,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 324.41160250000047,
+      "endSec": 329.11748250000045,
+      "startTick": 264720,
+      "endTick": 268560,
+      "pitch": 28,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 324.41160250000047,
+      "endSec": 329.11748250000045,
+      "startTick": 264720,
+      "endTick": 268560,
+      "pitch": 40,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 324.41160250000047,
+      "endSec": 329.26454125000043,
+      "startTick": 264720,
+      "endTick": 268680,
+      "pitch": 52,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 324.8527787500005,
+      "endSec": 329.55865875000046,
+      "startTick": 265080,
+      "endTick": 268920,
+      "pitch": 60,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 325.09787666666716,
+      "endSec": 325.61258229166714,
+      "startTick": 265280,
+      "endTick": 265700,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 325.2939550000005,
+      "endSec": 330.2939525000005,
+      "startTick": 265440,
+      "endTick": 269520,
+      "pitch": 67,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 325.2939550000005,
+      "endSec": 326.8527777500004,
+      "startTick": 265440,
+      "endTick": 266712,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 325.73513125000045,
+      "endSec": 332.3527750000005,
+      "startTick": 265800,
+      "endTick": 271200,
+      "pitch": 71,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 326.17630750000046,
+      "endSec": 330.5880700000005,
+      "startTick": 266160,
+      "endTick": 269760,
+      "pitch": 79,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 326.32336625000045,
+      "endSec": 327.88218900000044,
+      "startTick": 266280,
+      "endTick": 267552,
+      "pitch": 94,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 326.91160125000044,
+      "endSec": 327.4263068750004,
+      "startTick": 266760,
+      "endTick": 267180,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 327.6468950000004,
+      "endSec": 328.16160062500046,
+      "startTick": 267360,
+      "endTick": 267780,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 328.2351300000005,
+      "endSec": 337.79394875000054,
+      "startTick": 267840,
+      "endTick": 275640,
+      "pitch": 72,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 328.38218875000047,
+      "endSec": 328.89689437500044,
+      "startTick": 267960,
+      "endTick": 268380,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 328.52924750000045,
+      "endSec": 329.0439531250004,
+      "startTick": 268080,
+      "endTick": 268500,
+      "pitch": 94,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 329.11748250000045,
+      "endSec": 334.1174800000005,
+      "startTick": 268560,
+      "endTick": 272640,
+      "pitch": 27,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 329.11748250000045,
+      "endSec": 334.1174800000005,
+      "startTick": 268560,
+      "endTick": 272640,
+      "pitch": 39,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 329.55865875000046,
+      "endSec": 330.2939525000005,
+      "startTick": 268920,
+      "endTick": 269520,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 329.8527762500005,
+      "endSec": 331.61748125000054,
+      "startTick": 269160,
+      "endTick": 270600,
+      "pitch": 94,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 330.7351287500005,
+      "endSec": 333.9704212500005,
+      "startTick": 269880,
+      "endTick": 272520,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 332.3527750000005,
+      "endSec": 333.0880687500005,
+      "startTick": 271200,
+      "endTick": 271800,
+      "pitch": 94,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 334.5586562500005,
+      "endSec": 337.20571375000054,
+      "startTick": 273000,
+      "endTick": 275160,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 336.02924375000055,
+      "endSec": 337.64689000000055,
+      "startTick": 274200,
+      "endTick": 275520,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 336.69100812500056,
+      "endSec": 339.3380656250005,
+      "startTick": 274740,
+      "endTick": 276900,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 337.20571375000054,
+      "endSec": 337.9410075000005,
+      "startTick": 275160,
+      "endTick": 275760,
+      "pitch": 94,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 339.7057125000005,
+      "endSec": 342.35277000000053,
+      "startTick": 277200,
+      "endTick": 279360,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 340.36747687500053,
+      "endSec": 341.61747625000055,
+      "startTick": 277740,
+      "endTick": 278760,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 340.58806500000054,
+      "endSec": 343.82335750000055,
+      "startTick": 277920,
+      "endTick": 280560,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 344.85276875000056,
+      "endSec": 345.7351212500006,
+      "startTick": 281400,
+      "endTick": 282120,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 345.2939450000006,
+      "endSec": 345.7351212500006,
+      "startTick": 281760,
+      "endTick": 282120,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 346.47041500000057,
+      "endSec": 346.9115912500006,
+      "startTick": 282720,
+      "endTick": 283080,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 348.82335500000056,
+      "endSec": 349.2645312500006,
+      "startTick": 284640,
+      "endTick": 285000,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 350.58806000000055,
+      "endSec": 352.35276500000055,
+      "startTick": 286080,
+      "endTick": 287520,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 352.94100000000054,
+      "endSec": 353.38217625000055,
+      "startTick": 288000,
+      "endTick": 288360,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 354.41158750000056,
+      "endSec": 354.7057050000006,
+      "startTick": 289200,
+      "endTick": 289440,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 355.5476163437506,
+      "endSec": 355.8417338437506,
+      "startTick": 290127,
+      "endTick": 290367,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 358.03903666666724,
+      "endSec": 358.9458989583339,
+      "startTick": 292160,
+      "endTick": 292900,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 358.97040875000056,
+      "endSec": 361.76452500000056,
+      "startTick": 292920,
+      "endTick": 295200,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 361.76452500000056,
+      "endSec": 363.2351125000006,
+      "startTick": 295200,
+      "endTick": 296400,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 363.2351125000006,
+      "endSec": 365.2939350000006,
+      "startTick": 296400,
+      "endTick": 298080,
+      "pitch": 97,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 363.5292300000006,
+      "endSec": 365.2939350000006,
+      "startTick": 296640,
+      "endTick": 298080,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 367.2056987500006,
+      "endSec": 369.2645212500006,
+      "startTick": 299640,
+      "endTick": 301320,
+      "pitch": 97,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 368.2351100000006,
+      "endSec": 369.2645212500006,
+      "startTick": 300480,
+      "endTick": 301320,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 370.1468737500006,
+      "endSec": 371.02922625000065,
+      "startTick": 302040,
+      "endTick": 302760,
+      "pitch": 97,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 371.47040250000066,
+      "endSec": 373.3086368750007,
+      "startTick": 303120,
+      "endTick": 304620,
+      "pitch": 97,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 373.5292250000007,
+      "endSec": 375.1468712500007,
+      "startTick": 304800,
+      "endTick": 306120,
+      "pitch": 97,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 374.1174600000007,
+      "endSec": 375.5880475000007,
+      "startTick": 305280,
+      "endTick": 306480,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 375.1468712500007,
+      "endSec": 376.0292237500007,
+      "startTick": 306120,
+      "endTick": 306840,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 377.0586350000007,
+      "endSec": 378.52922250000074,
+      "startTick": 307680,
+      "endTick": 308880,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 379.41157500000077,
+      "endSec": 381.0292212500008,
+      "startTick": 309600,
+      "endTick": 310920,
+      "pitch": 85,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 379.7056925000008,
+      "endSec": 382.20569125000077,
+      "startTick": 309840,
+      "endTick": 311880,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 382.6468675000008,
+      "endSec": 382.9409850000008,
+      "startTick": 312240,
+      "endTick": 312480,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 383.23510250000083,
+      "endSec": 385.29392500000085,
+      "startTick": 312720,
+      "endTick": 314400,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 386.47039500000085,
+      "endSec": 388.23510000000084,
+      "startTick": 315360,
+      "endTick": 316800,
+      "pitch": 86,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 387.05863000000085,
+      "endSec": 390.29392250000086,
+      "startTick": 315840,
+      "endTick": 318480,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 390.5880400000009,
+      "endSec": 392.9409800000009,
+      "startTick": 318720,
+      "endTick": 320640,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 394.1174500000009,
+      "endSec": 400.2939175000009,
+      "startTick": 321600,
+      "endTick": 326640,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 401.1762700000009,
+      "endSec": 403.2350925000009,
+      "startTick": 327360,
+      "endTick": 329040,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 404.11744500000094,
+      "endSec": 408.2350900000009,
+      "startTick": 329760,
+      "endTick": 333120,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 409.9997950000009,
+      "endSec": 411.1762650000009,
+      "startTick": 334560,
+      "endTick": 335520,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 410.7350887500009,
+      "endSec": 411.1762650000009,
+      "startTick": 335160,
+      "endTick": 335520,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 412.3527350000009,
+      "endSec": 413.5292050000009,
+      "startTick": 336480,
+      "endTick": 337440,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 414.7056750000009,
+      "endSec": 416.4703800000009,
+      "startTick": 338400,
+      "endTick": 339840,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 417.0586150000009,
+      "endSec": 417.6468500000009,
+      "startTick": 340320,
+      "endTick": 340800,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 419.2644962500009,
+      "endSec": 419.8527312500009,
+      "startTick": 342120,
+      "endTick": 342600,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 420.34292708333425,
+      "endSec": 427.05861000000107,
+      "startTick": 343000,
+      "endTick": 348480,
+      "pitch": 33,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 420.5880250000009,
+      "endSec": 422.352730000001,
+      "startTick": 343200,
+      "endTick": 344640,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 422.05861250000095,
+      "endSec": 422.646847500001,
+      "startTick": 344400,
+      "endTick": 344880,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 423.529200000001,
+      "endSec": 426.17625750000104,
+      "startTick": 345600,
+      "endTick": 347760,
+      "pitch": 95,
+      "velocity": 80,
+      "channel": 0
+    },
+    {
+      "startSec": 423.82331750000105,
+      "endSec": 424.85272875000106,
+      "startTick": 345840,
+      "endTick": 346680,
+      "pitch": 91,
+      "velocity": 80,
+      "channel": 0
+    }
+  ]
+}

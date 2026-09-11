@@ -1,0 +1,121 @@
+{
+  "contractId": "8d5c7845d8c235df79f336e3bf87f4061d0dae3ee84d34e1fc537085c4183d4f",
+  "endTickExclusive": 2000,
+  "fullDecode": true,
+  "hdrMetadata": [
+    {
+      "side_data_type": "H.26[45] User Data Unregistered SEI message"
+    },
+    {
+      "blue_x": "6550/50000",
+      "blue_y": "2300/50000",
+      "green_x": "8500/50000",
+      "green_y": "39850/50000",
+      "max_luminance": "10000000/10000",
+      "min_luminance": "1/10000",
+      "red_x": "35400/50000",
+      "red_y": "14600/50000",
+      "side_data_type": "Mastering display metadata",
+      "white_point_x": "15635/50000",
+      "white_point_y": "16450/50000"
+    },
+    {
+      "max_average": 400,
+      "max_content": 1000,
+      "side_data_type": "Content light level metadata"
+    }
+  ],
+  "probe": {
+    "format": {
+      "bit_rate": "197862",
+      "duration": "10.000000",
+      "filename": "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Blender/Renders/V36-Expanded-Review-2026-09-09-720p10-HDR-r1/segments/chunk_0019.mp4.partial.mp4",
+      "format_long_name": "QuickTime / MOV",
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "nb_streams": 1,
+      "probe_score": 100,
+      "size": "247328",
+      "start_time": "0.000000",
+      "tags": {
+        "compatible_brands": "isomiso2mp41",
+        "encoder": "Lavf61.7.100",
+        "major_brand": "isom",
+        "minor_version": "512"
+      }
+    },
+    "streams": [
+      {
+        "avg_frame_rate": "10/1",
+        "bit_rate": "194838",
+        "chroma_location": "left",
+        "closed_captions": 0,
+        "codec_long_name": "H.265 / HEVC (High Efficiency Video Coding)",
+        "codec_name": "hevc",
+        "codec_tag": "0x31637668",
+        "codec_tag_string": "hvc1",
+        "codec_type": "video",
+        "coded_height": 720,
+        "coded_width": 1280,
+        "color_primaries": "bt2020",
+        "color_range": "tv",
+        "color_space": "bt2020nc",
+        "color_transfer": "smpte2084",
+        "display_aspect_ratio": "16:9",
+        "disposition": {
+          "attached_pic": 0,
+          "captions": 0,
+          "clean_effects": 0,
+          "comment": 0,
+          "default": 1,
+          "dependent": 0,
+          "descriptions": 0,
+          "dub": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "karaoke": 0,
+          "lyrics": 0,
+          "metadata": 0,
+          "multilayer": 0,
+          "non_diegetic": 0,
+          "original": 0,
+          "still_image": 0,
+          "timed_thumbnails": 0,
+          "visual_impaired": 0
+        },
+        "duration": "10.000000",
+        "duration_ts": 480000,
+        "extradata_size": 2543,
+        "field_order": "progressive",
+        "film_grain": 0,
+        "has_b_frames": 0,
+        "height": 720,
+        "id": "0x1",
+        "index": 0,
+        "level": 93,
+        "nb_frames": "100",
+        "pix_fmt": "yuv420p10le",
+        "profile": "Main 10",
+        "r_frame_rate": "10/1",
+        "refs": 1,
+        "sample_aspect_ratio": "1:1",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "tags": {
+          "encoder": "Lavc61.19.101 libx265",
+          "handler_name": "VideoHandler",
+          "language": "und",
+          "vendor_id": "[0][0][0][0]"
+        },
+        "time_base": "1/48000",
+        "view_ids_available": "",
+        "view_pos_available": "",
+        "width": 1280
+      }
+    ]
+  },
+  "sha256": "a7a607faf603e4177dfb74c23e5b30f504925c47347f23939b40c5b75dbb18bc",
+  "startTick": 1900,
+  "status": "pass"
+}

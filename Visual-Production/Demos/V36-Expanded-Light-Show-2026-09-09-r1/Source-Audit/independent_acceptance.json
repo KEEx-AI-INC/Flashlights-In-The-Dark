@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-expanded-V36-fresh-MusicXML-and-MIDI-acceptance",
+  "verified": true,
+  "sourceHashes": {
+    "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Expanded-Light-Show-2026-09-09-r1/expanded_v36_light_show_states.json": "b3624e4312edbfecc0c820363961455b4abb4799f21bdbb3db07cbe650669995",
+    "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Expanded-Light-Show-2026-09-09-r1/expanded_v36_six_lane_inspection.mid": "f4cf32eb142cc0ba1f0f62d113450fc172f69fe04725599706e6a96e1eed0568",
+    "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Visual-Production/Demos/V36-Expanded-Light-Show-2026-09-09-r1/Source-Audit/FlashlightsInTheDark_v36_FreshFinale_2026-09-09.musicxml": "de177ffe777cb7cc158396b412e0463b200ce68e85db0b2d96ca445bef5704ec",
+    "/Users/JDNelson/KEEx-AI-INC/Flashlights-In-The-Dark/Show-Control/Topology/FlashlightsInTheDark_v36_36PhoneTopology.json": "2251c3e6c8414d9934e2e4228644b4f14d089577ef21013616631bd5ad3b5a9f"
+  },
+  "method": "Independent MusicXML measure/cursor/voice parser, exact rational102/72tempo integration and raw-note interval unions; independent topology membership; mido SMF decode. Does not invoke light-show generator gate/evaluator methods.",
+  "freshScoreNoteheads": 2058,
+  "phoneSampleChecks": 159084,
+  "positiveHeldBinsChecked": 50015,
+  "blackoutBinsChecked": 424,
+  "reservedPhonesChecked": 6,
+  "midiTracks": 6,
+  "midiCC11EventsChecked": 12958,
+  "midiNoteOnSpansChecked": 348,
+  "midiMeasureMarkersChecked": 141,
+  "lateRestingLanesChecked": [
+    "soprano_l2",
+    "alto_l2"
+  ],
+  "maximumAverageActivitySection": {
+    "id": "interlude-fragments",
+    "meanBrightness": 0.36011799000000005,
+    "meanAbsoluteChangePerSecond": 3.0593019,
+    "meanLitPhoneCount": 29.12
+  },
+  "sectionMetrics": [
+    {
+      "id": "first-shimmer",
+      "meanBrightness": 0.1182046909090909,
+      "meanAbsoluteChangePerSecond": 0.2578316767676768,
+      "meanLitPhoneCount": 10.181818181818182
+    },
+    {
+      "id": "robot-swell",
+      "meanBrightness": 0.05657513888888888,
+      "meanAbsoluteChangePerSecond": 0.3936981944444445,
+      "meanLitPhoneCount": 7.583333333333333
+    },
+    {
+      "id": "rocket-accents",
+      "meanBrightness": 0.11230439716312056,
+      "meanAbsoluteChangePerSecond": 0.3959215957446809,
+      "meanLitPhoneCount": 9.72340425531915
+    },
+    {
+      "id": "quiet-breath",
+      "meanBrightness": 0.08394446666666668,
+      "meanAbsoluteChangePerSecond": 0.10604247619047619,
+      "meanLitPhoneCount": 10.714285714285714
+    },
+    {
+      "id": "clockward",
+      "meanBrightness": 0.01135583190883191,
+      "meanAbsoluteChangePerSecond": 0.04895566951566951,
+      "meanLitPhoneCount": 2.1709401709401708
+    },
+    {
+      "id": "andante-currents",
+      "meanBrightness": 0.06055049500454132,
+      "meanAbsoluteChangePerSecond": 0.0997230336058129,
+      "meanLitPhoneCount": 6.88283378746594
+    },
+    {
+      "id": "interwoven-points",
+      "meanBrightness": 0.08400708244994111,
+      "meanAbsoluteChangePerSecond": 0.1814680094228504,
+      "meanLitPhoneCount": 9.416961130742049
+    },
+    {
+      "id": "reverse-gather",
+      "meanBrightness": 0.10741129333333334,
+      "meanAbsoluteChangePerSecond": 0.2273203111111111,
+      "meanLitPhoneCount": 10.48
+    },
+    {
+      "id": "thinning",
+      "meanBrightness": 0.043410039930555554,
+      "meanAbsoluteChangePerSecond": 0.05867256944444445,
+      "meanLitPhoneCount": 5.53125
+    },
+    {
+      "id": "bass-rebuild",
+      "meanBrightness": 0.04112056466302368,
+      "meanAbsoluteChangePerSecond": 0.09174302367941714,
+      "meanLitPhoneCount": 5.524590163934426
+    },
+    {
+      "id": "strings-gather",
+      "meanBrightness": 0.13897179201101928,
+      "meanAbsoluteChangePerSecond": 0.30659125344352617,
+      "meanLitPhoneCount": 11.962809917355372
+    },
+    {
+      "id": "interlude-waves",
+      "meanBrightness": 0.2495757862318841,
+      "meanAbsoluteChangePerSecond": 0.4522146739130435,
+      "meanLitPhoneCount": 28.42391304347826
+    },
+    {
+      "id": "interlude-responses",
+      "meanBrightness": 0.26378100666666665,
+      "meanAbsoluteChangePerSecond": 0.7948491666666667,
+      "meanLitPhoneCount": 29.78
+    },
+    {
+      "id": "interlude-fragments",
+      "meanBrightness": 0.36011799000000005,
+      "meanAbsoluteChangePerSecond": 3.0593019,
+      "meanLitPhoneCount": 29.12
+    },
+    {
+      "id": "interlude-drain",
+      "meanBrightness": 0.032956727272727276,
+      "meanAbsoluteChangePerSecond": 0.43802656565656567,
+      "meanLitPhoneCount": 7.5
+    },
+    {
+      "id": "tender-return",
+      "meanBrightness": 0.10421956410256411,
+      "meanAbsoluteChangePerSecond": 0.13406555555555558,
+      "meanLitPhoneCount": 12.482905982905983
+    },
+    {
+      "id": "shared-warmth",
+      "meanBrightness": 0.2807096453333333,
+      "meanAbsoluteChangePerSecond": 0.15333094666666666,
+      "meanLitPhoneCount": 20.544
+    },
+    {
+      "id": "retreat",
+      "meanBrightness": 0.13338661000000002,
+      "meanAbsoluteChangePerSecond": 0.1696235,
+      "meanLitPhoneCount": 22.0
+    },
+    {
+      "id": "aleatoric-field",
+      "meanBrightness": 0.09188936545550289,
+      "meanAbsoluteChangePerSecond": 0.1559696998420221,
+      "meanLitPhoneCount": 14.616113744075829
+    },
+    {
+      "id": "chandelier",
+      "meanBrightness": 0.05848352666666666,
+      "meanAbsoluteChangePerSecond": 0.07961224444444444,
+      "meanLitPhoneCount": 16.596666666666668
+    }
+  ],
+  "failures": [],
+  "failureCount": 0,
+  "limits": [
+    "This validates serialized state/MIDI against score and routing; Blender emission-driver/frame/render acceptance is a separate check.",
+    "Audio alignment uncertainty remains50ms for score-to-bounce and10ms onset detector resolution for the isolated strings; no human audition claim."
+  ]
+}

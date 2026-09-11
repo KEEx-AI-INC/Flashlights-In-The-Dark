@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "kind": "video-acceptance-tool-self-checks",
+  "date": "2026-09-09",
+  "verified": true,
+  "finishedVideoAudited": false,
+  "checks": {
+    "pythonCompilation": "pass",
+    "videoCliHelp": "pass",
+    "validHevcPacketPtsReorderingWithMonotonicDts": "pass",
+    "fullLengthInMemoryAudioIdentity": "pass",
+    "tenMillisecondAudioShiftRejected": "pass",
+    "twentyPercentAudioGainChangeRejected": "pass",
+    "ffprobeDecodedFrameEntryOptionsOnExistingReview": "pass"
+  },
+  "sourceMediaChanged": false,
+  "limits": [
+    "These are tool self-checks, not acceptance of the pending full production MP4.",
+    "Numerical audio analysis does not claim human audition."
+  ]
+}

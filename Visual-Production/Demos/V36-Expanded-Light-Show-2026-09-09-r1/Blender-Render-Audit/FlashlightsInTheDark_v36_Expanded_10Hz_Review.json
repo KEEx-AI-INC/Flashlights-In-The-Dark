@@ -1,0 +1,10 @@
+{
+  "contractId": "8d5c7845d8c235df79f336e3bf87f4061d0dae3ee84d34e1fc537085c4183d4f",
+  "frameEnd": 26514,
+  "originalSceneUnchanged": true,
+  "phoneKeyInterpolation": "CONSTANT",
+  "phoneUpdateHz": 10,
+  "runtimeEligible": false,
+  "sha256": "b3b22a4324f0095c26405bfb3e73c61ab490a126d29edcd222e9d3283f0f5de0",
+  "sourceSceneFps": 60
+}
