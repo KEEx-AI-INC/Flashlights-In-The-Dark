@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "v36-expanded-light-choreography-1",
+  "status": "composer-directed-review-authoring",
+  "runtimeEligible": false,
+  "scoreVersion": "V36",
+  "sampleRateHz": 10,
+  "seed": 360909104,
+  "palette": "existing-calibrated-warm-white-phone-light",
+  "gatePolicy": "Each positive held sample must fit completely inside an eligible vocal interval or an explicitly approved exception. Any overlap with a hard blackout forces zero.",
+  "opening": {"anchor": {"measure": 2, "beat": "1"}, "durationSeconds": "6", "sweepSeconds": "4", "emberDecaySeconds": "2", "direction": "audience-left-to-right", "eligible": "all-30-primary-phones"},
+  "electronicException": {"start": {"measure": 80, "beat": "2"}, "end": {"measure": 91, "beat": "1"}, "eligible": "all-30-primary-phones"},
+  "blackouts": [
+    {"id": "opening-silence", "start": {"measure": 2, "beat": "1"}, "end": {"measure": 7, "beat": "1"}},
+    {"id": "middle-silence", "start": {"measure": 21, "beat": "3"}, "end": {"measure": 25, "beat": "3"}},
+    {"id": "after-interlude", "start": {"measure": 91, "beat": "1"}, "end": {"measure": 97, "beat": "1"}},
+    {"id": "m104-route-handoff", "start": {"measure": 104, "quarterInMeasure": "0"}, "end": {"measure": 104, "quarterInMeasure": "1"}}
+  ],
+  "inspectionLaneOrder": ["soprano_l1", "soprano_l2", "alto_l1", "alto_l2", "tenor_l", "bass_l"],
+  "inspectionLaneLabels": {"soprano_l1": "Sop L1", "soprano_l2": "Sop L2", "alto_l1": "Alto L1", "alto_l2": "Alto L2", "tenor_l": "Ten L1", "bass_l": "Bass L2"},
+  "shadowInspectionMapping": {"soprano_s": "soprano_l1", "alto_s": "alto_l1", "baritone_s": "bass_l"},
+  "laneGestures": {
+    "soprano_l1": {"id":"crest-sparks","description":"Narrow bright crests with quick release; a fine leading edge."},
+    "soprano_l2": {"id":"echo-bells","description":"Soft delayed double echoes following each broader gesture."},
+    "alto_l1": {"id":"silk-ribbons","description":"Broad overlapping ribbons with few hard edges."},
+    "alto_l2": {"id":"broken-reflections","description":"Unequal doublets and small broken reflections."},
+    "tenor_l": {"id":"long-arcs","description":"Long asymmetric rising arcs that settle gently."},
+    "bass_l": {"id":"ember-pulses","description":"Grounded, rounded pulses with a low residual glow."}
+  },
+  "stringsWindows": [
+    {"id":"robot-rocket-strings","start":{"measure":14,"beat":"1"},"end":{"measure":18,"beat":"1"},"attackSeconds":0.3,"releaseSeconds":0.6,"weight":0.8,"purpose":"Actual dense strings add internal detail to the authored mechanical swell and rising rocket contour.","measuredAccumulation":{"startSeconds":43.7,"endSeconds":49.5,"peakSeconds":44.4,"maxOverlappingNotes":10,"registerSpanSemitones":62}},
+    {"id":"strings-first-approach","start":{"measure":71,"beat":"3"},"end":{"measure":73,"beat":"3"},"attackSeconds":0.3,"releaseSeconds":0.4,"weight":0.70,"purpose":"First selected accumulation broadens the gathering field.","measuredAccumulation":{"startSeconds":197.6,"endSeconds":200.9,"peakSeconds":198.2,"maxOverlappingNotes":7,"registerSpanSemitones":64}},
+    {"id":"strings-answering-approach","start":{"measure":74,"beat":"1"},"end":{"measure":76,"beat":"1"},"attackSeconds":0.3,"releaseSeconds":0.4,"weight":0.75,"purpose":"A shorter and narrower answering accumulation creates another layer.","measuredAccumulation":{"startSeconds":203.0,"endSeconds":205.8,"peakSeconds":203.6,"maxOverlappingNotes":6,"registerSpanSemitones":28}},
+    {"id":"strings-build-to-release","start":{"measure":77,"beat":"4"},"end":{"measure":80,"beat":"2"},"attackSeconds":0.3,"releaseSeconds":0.2,"weight":0.85,"purpose":"The largest selected approach intensifies the vocal sustain. Lighting influence ends at the vocal release, handing over to the independently authored electronic interlude; the measured string tail continues briefly beyond this gate.","measuredAccumulation":{"startSeconds":212.7,"endSeconds":221.0,"peakSeconds":213.2,"maxOverlappingNotes":11,"registerSpanSemitones":68}}
+  ],
+  "textSnapshot": {"path":"Visual-Production/Source-Text/FlashlightsInTheDark_TwinPoem_CurrentText_2026-09-04.json","sha256":"f040d74fa360834bce72add07b48aa287e102eb4653b928bcfa3ba540e1d083d","designation":"Current twin-poem page supplied by the composer on 2026-09-04","policy":"Selected images are explicit thematic choreography associations, not substituted lyrics or claimed new score timings."},
+  "selectedTextImages": [
+    {"phrase":"Here now, awake with no light,","sections":["opening-sweep"],"interpretation":"An initially dark field briefly wakes as one continuous sweep."},
+    {"phrase":"What a world! Tides will start to turn.","sections":["andante-currents"],"interpretation":"Gently reversing currents and exchanged brightness contours."},
+    {"phrase":"New rains fall on dreary dawns;","sections":["andante-currents","interwoven-points"],"interpretation":"Small reflective points nested inside longer vocal phrases."},
+    {"phrase":"Shining, singing, this will bloom.","sections":["interwoven-points","reverse-gather"],"interpretation":"Overlapping growth rather than simultaneous full brightness."},
+    {"phrase":"We carry on with flashlights in darkness;","sections":["bass-rebuild","strings-gather"],"interpretation":"Independent lanes progressively gather into a shared field."},
+    {"phrase":"Warm breath,","sections":["tender-return","shared-warmth"],"interpretation":"Soft-edged breathing and a tender staggered relighting."},
+    {"phrase":"together we stand.","sections":["shared-warmth"],"interpretation":"A shared large-scale glow with small independent internal motions."},
+    {"phrase":"One light, though dim, with love, can pierce night.","sections":["retreat","aleatoric-field"],"interpretation":"Small distinct lights remain legible inside a quiet field."},
+    {"phrase":"we bring light,","sections":["chandelier"],"interpretation":"A delicate layered afterimage that gently diminishes."}
+  ],
+  "sections": [
+    {"id":"first-shimmer","label":"First shimmer and gathering voices","startMeasure":7,"endMeasure":14,"mode":"shimmer","floor":0.13,"depth":0.56,"flutterHz":1.6,"sparkle":0.10,"inspiration":"Nighttime shimmery jingling; M9 ff and renewed M10-11 crescendo. M7 first entrances remain note-gated."},
+    {"id":"robot-swell","label":"Segmented robot swell","startMeasure":14,"endMeasure":15,"mode":"robot","floor":0.05,"depth":0.62,"flutterHz":2.0,"sparkle":0.08,"inspiration":"M14 swell of robot sounds: segmented mechanical flutter grows within the sounding voices."},
+    {"id":"rocket-accents","label":"Rising rocket accents","startMeasure":15,"endMeasure":19,"mode":"rocket","floor":0.08,"depth":0.64,"flutterHz":2.0,"sparkle":0.13,"inspiration":"M15 rocket sounds: rising and briefly released contours, clipped to active vocal intervals."},
+    {"id":"quiet-breath","label":"Quiet breath before darkness","startMeasure":19,"endMeasure":22,"mode":"breath","floor":0.08,"depth":0.38,"flutterHz":0.8,"sparkle":0.02,"inspiration":"M19 mp; hard darkness takes priority from M21 beat 3."},
+    {"id":"clockward","label":"Thin points toward the clock","startMeasure":25,"endMeasure":30,"mode":"clock","floor":0.05,"depth":0.32,"flutterHz":1.2,"sparkle":0.04,"inspiration":"M25-29 lower-lane return and diminuendo; clock ticking direction at M29 beat 4 remains dark where no Light notes sound."},
+    {"id":"andante-currents","label":"Andante currents and exchanged glows","startMeasure":30,"endMeasure":42,"mode":"flow","floor":0.08,"depth":0.48,"flutterHz":1.1,"sparkle":0.05,"inspiration":"Quarter = 72; phrase exchange and restrained flowing-water memory."},
+    {"id":"interwoven-points","label":"Interwoven points","startMeasure":42,"endMeasure":52,"mode":"shimmer","floor":0.06,"depth":0.52,"flutterHz":1.8,"sparkle":0.08,"inspiration":"Detailed independent lane response with shared long-wave direction."},
+    {"id":"reverse-gather","label":"Gathering reversed-impact contour","startMeasure":52,"endMeasure":58,"mode":"gather","floor":0.10,"depth":0.65,"flutterHz":1.5,"sparkle":0.14,"inspiration":"Authored M52-57 crescendo and reversed-impact contour, encoded at the M55/M56 boundary. The measured strings accumulation peaks earlier in M51, so this section has no assigned strings-feature window."},
+    {"id":"thinning","label":"Diminishing threads","startMeasure":58,"endMeasure":65,"mode":"flow","floor":0.05,"depth":0.43,"flutterHz":1.2,"sparkle":0.04,"inspiration":"M60 mf and M62-65 diminuendo."},
+    {"id":"bass-rebuild","label":"Bass-led rebuilding","startMeasure":65,"endMeasure":71,"mode":"gather","floor":0.06,"depth":0.48,"flutterHz":1.6,"sparkle":0.07,"inspiration":"Independent entries reassemble the field."},
+    {"id":"strings-gather","label":"Accumulating strings and vocal sustain","startMeasure":71,"endMeasure":80,"mode":"gather","floor":0.11,"depth":0.62,"flutterHz":2.0,"sparkle":0.12,"inspiration":"Measured Liquid Strings accumulation may increase inner detail; retain headroom for the full-stage interlude."},
+    {"id":"interlude-waves","label":"Full-stage electronic waves","startMeasure":80,"endMeasure":83,"mode":"interlude-waves","floor":0.02,"depth":0.80,"flutterHz":2.0,"sparkle":0.15,"inspiration":"Retain the shared vocal sustain through M80 beat 1, then let waves unfold after its release."},
+    {"id":"interlude-responses","label":"Overlapping electronic responses","startMeasure":83,"endMeasure":86,"mode":"interlude-responses","floor":0.02,"depth":0.90,"flutterHz":2.8,"sparkle":0.28,"inspiration":"Musique concrete: overlapping spatial answers and independent lane phases."},
+    {"id":"interlude-fragments","label":"Peak fragmentation and shimmering field","startMeasure":86,"endMeasure":89,"mode":"interlude-fragments","floor":0.00,"depth":0.98,"flutterHz":3.5,"sparkle":0.36,"inspiration":"The most active passage: detailed shimmer and flutter, spatial fragments, and three brief shared accents."},
+    {"id":"interlude-drain","label":"Dwindling points into darkness","startMeasure":89,"endMeasure":91,"mode":"interlude-drain","floor":0.00,"depth":0.66,"flutterHz":2.0,"sparkle":0.15,"inspiration":"M89 p; both density and brightness fall to exact darkness at M91."},
+    {"id":"tender-return","label":"Tender staggered return and widening warmth","startMeasure":97,"endMeasure":104,"mode":"return","floor":0.04,"depth":0.66,"flutterHz":0.9,"sparkle":0.04,"inspiration":"Bass M97 beat 2, sopranos beat 3, altos M98 beat 1, tenor M98 beat 2; written crescendos gather toward M103 ff."},
+    {"id":"shared-warmth","label":"Shared warmth after the dark handoff","startMeasure":104,"endMeasure":111,"mode":"shared","floor":0.12,"depth":0.66,"flutterHz":0.7,"sparkle":0.03,"inspiration":"Shared attack one quarter after M104 downbeat; all note gates and the handoff remain exact."},
+    {"id":"retreat","label":"Retreat from shared warmth","startMeasure":111,"endMeasure":114,"mode":"retreat","floor":0.05,"depth":0.42,"flutterHz":0.8,"sparkle":0.02,"inspiration":"The subito mp and diminuendo region; gentle retreat without inventing a new attack at the barline."},
+    {"id":"aleatoric-field","label":"Soft aleatoric field and articulate Light answers","startMeasure":114,"endMeasure":133,"mode":"aleatoric","floor":0.03,"depth":0.38,"flutterHz":1.1,"sparkle":0.05,"inspiration":"M114/M126 free rearticulation directions; sustained Shadow field and shorter Light events remain distinct."},
+    {"id":"chandelier","label":"Delicate polytonal sound chandelier","startMeasure":133,"endMeasure":142,"mode":"chandelier","floor":0.02,"depth":0.36,"flutterHz":0.7,"sparkle":0.10,"inspiration":"M133 beat 4 chandelier; M137-138 modest swell, M139 diminuendo, M140 ppp. Sop L2 and Alto L2 stay dark; ties are continuous."}
+  ],
+  "sharedInterludeAccents": [{"measure":86,"beat":"2"},{"measure":87,"beat":"3"},{"measure":88,"beat":"2"}],
+  "sharedAccentDurationSeconds": "0.2",
+  "midiPolicy": {"tracks":6,"noteNumber":60,"continuousController":11,"aggregation":"mean of currently assigned primary phones; reserves excluded","timing":"absolute playback grid and original score tempo; Score M markers are authoritative because preroll shifts MIDI bar numbering"},
+  "provenancePolicy": "Only verified, hash-identified Liquid Strings features may be described as source influence. Authored score directions are inspiration, never overrides of approved darkness or vocal gates."
+}
