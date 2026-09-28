@@ -9,6 +9,7 @@ import NIOPosix
 //import Network   // auto-discovery removed
 import Darwin           // for POSIXError & EHOSTDOWN
 import OSCKit
+import OSLog
 
 /// Possible device statuses for build/run lifecycle
 public enum DeviceStatus: String, Sendable {
@@ -272,7 +273,7 @@ public final class ConsoleState: ObservableObject, Sendable {
     private var primerPlaybackRevision = 0
     /// Gates new discrete primer attacks, not primers embedded in reference audio.
     /// Already dispatched four-second sounds finish; emergency STOP cancels outputs.
-    @Published public var primerPlaybackEnabled = false {
+    @Published public var primerPlaybackEnabled = true {
         didSet {
             guard oldValue != primerPlaybackEnabled else { return }
             primerPlaybackRevision += 1
@@ -284,7 +285,7 @@ public final class ConsoleState: ObservableObject, Sendable {
             preparationStatus = "Primer playback changed · Prepare again"
         }
     }
-    @Published public var dryPrimerTones = true {
+    @Published public var dryPrimerTones = false {
         didSet {
             if oldValue != dryPrimerTones {
                 prepareTask?.cancel()
@@ -540,8 +541,16 @@ public final class ConsoleState: ObservableObject, Sendable {
         let seat = beatSeat(for: slot)
         guard !seat.isEmpty, beatSeatChoices.contains(where: { $0.id == seat }) else { return "Choose a singer / seat" }
         guard ensembleOnlineSlots.filter({ beatSelectedSlots.contains($0) && beatSeat(for: $0) == seat }).count == 1 else { return "Two phones claim this seat" }
-        guard profile["clockReady"] == "true", let clock = slotSyncCalibrations[slot],
-              EnsembleRecoveryPolicy.clockUsable(age: Date().timeIntervalSince(clock.updatedAt), rtt: clock.rttMs) else { return "Waiting for a fresh stable clock" }
+        guard let clock = slotSyncCalibrations[slot] else {
+            return "Mac waiting for usable clock reply · \(latestClockProbe[slot] ?? "no reply measured")"
+        }
+        let clockAge = Date().timeIntervalSince(clock.updatedAt)
+        guard EnsembleRecoveryPolicy.clockUsable(age: clockAge, rtt: clock.rttMs) else {
+            return "Mac clock expired · last good reply \(Int(max(0, clockAge)))s ago · \(latestClockProbe[slot] ?? "waiting")"
+        }
+        guard profile["clockReady"] == "true" else {
+            return "Phone waiting for stable calibration · Mac RTT \(Int(clock.rttMs))ms"
+        }
         if let output = phoneOutputStatus[slot], output.isFresh(at: Date()), output.stopped { return "Phone STOP latched; start a fresh session" }
         return nil
     }
@@ -595,7 +604,14 @@ public final class ConsoleState: ObservableObject, Sendable {
                 ensemblePhones[slot]?.phase = "Playing"; ensemblePhones[slot]?.reason = "Running locally"
                 continue
             }
-            if same, ensembleAnchor == nil, previous?.phase == "Ready", remote["beatRun"] == run { continue }
+            if same, ensembleAnchor == nil, remote["beatRun"] == run,
+               beatPreparedRequests[slot] == signature {
+                // Admission has passed again; the unchanged native preparation
+                // is still valid. Do not reload audio after a transient probe.
+                ensemblePhones[slot]?.phase = "Ready"
+                ensemblePhones[slot]?.reason = "Assets, outputs and clock checked"
+                continue
+            }
             if same, let retry = previous?.retryAt, retry > Date() { continue }
             let generation = ensembleGeneration, session = showSessionId
             ensemblePhones[slot] = EnsemblePhoneProgress(phase: "Preparing", reason: "Checking local audio and outputs", signature: signature, device: identity, failures: previous?.failures ?? 0)
@@ -1055,6 +1071,8 @@ public final class ConsoleState: ObservableObject, Sendable {
     private let heartbeatProbeSpacing: TimeInterval = 20
     private let conductorHelloInterval: TimeInterval = 1.5
     private let syncInterval: TimeInterval = 1.0
+    private let clockLogger = Logger(subsystem: "KEEx.AI.FlashlightsInTheDark", category: "ClockReadiness")
+    private var latestClockProbe: [Int: String] = [:]
     private let conductorHandshakeTimeout: TimeInterval = 45
     private let eventTriggerAckWaitNs: UInt64 = 35_000_000
     private let eventTriggerResendPasses: Int = 2
@@ -2298,9 +2316,9 @@ extension ConsoleState {
                     self?.tapReceived()
                 }
             }
-            await broadcaster.registerSyncReplyHandler { [weak self] reply, ip in
+            await broadcaster.registerSyncReplyHandler { [weak self] reply, ip, receivedAtMs, filteredOffset in
                 Task { @MainActor in
-                    self?.handleSyncReply(reply, ip: ip)
+                    self?.handleSyncReply(reply, ip: ip, receivedAtMs: receivedAtMs, filteredOffset: filteredOffset)
                 }
             }
             await broadcaster.configureConcert(
@@ -2358,6 +2376,11 @@ extension ConsoleState {
         conductorHelloStartedAt = nil
         syncTimer?.invalidate()
         syncTimer = nil
+        Task { [weak self] in
+            guard let self else { return }
+            let broadcaster = try? await self.broadcasterTask.value
+            await broadcaster?.stopClockProbes()
+        }
         metricsTimer?.invalidate()
         metricsTimer = nil
         discoveryRefreshTimer?.invalidate()
@@ -2450,25 +2473,23 @@ extension ConsoleState {
         conductorHelloTimer?.invalidate()
         conductorHelloStartedAt = Date()
         sendConductorHelloTick()
-        let timer = Timer.scheduledTimer(withTimeInterval: conductorHelloInterval, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: conductorHelloInterval, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.sendConductorHelloTick()
             }
         }
         timer.tolerance = conductorHelloInterval * 0.2
         conductorHelloTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
     }
 
     private func startSyncLoop() {
-        syncTimer?.invalidate()
-        sendSyncTick()
-        let timer = Timer.scheduledTimer(withTimeInterval: syncInterval, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.sendSyncTick()
-            }
+        syncTimer?.invalidate(); syncTimer = nil
+        Task { [weak self] in
+            guard let self else { return }
+            let broadcaster = try? await self.broadcasterTask.value
+            await broadcaster?.startClockProbes()
         }
-        timer.tolerance = syncInterval * 0.2
-        syncTimer = timer
     }
 
     private func sendConductorHelloTick() {
@@ -2495,21 +2516,11 @@ extension ConsoleState {
     }
 
     private func sendSyncTick(referenceMs: Double? = nil) {
-        let timestampMs = Int64((referenceMs ?? (Date().timeIntervalSince1970 * 1000.0)).rounded())
-        let requestId = UUID().uuidString
-        pendingSyncRequests = pendingSyncRequests.filter { timestampMs - $0.value < 5_000 }
-        pendingSyncRequests[requestId] = timestampMs
-        Task.detached { [weak self] in
+        // Clock probes always use actual send time, never a musical reference.
+        Task { [weak self] in
             guard let self else { return }
-            do {
-                let broadcaster = try await self.broadcasterTask.value
-                try await broadcaster.broadcastSync(requestId: requestId, timestampMs: timestampMs)
-            } catch {
-                await self.diagnostics.record(
-                    .sendFailed,
-                    message: "Conductor /sync failed: \(error.localizedDescription)"
-                )
-            }
+            let broadcaster = try? await self.broadcasterTask.value
+            await broadcaster?.sendClockProbe()
         }
     }
 
@@ -2524,47 +2535,34 @@ extension ConsoleState {
         refreshMetricsSnapshot()
     }
 
-    private func handleSyncReply(_ reply: ClientSyncReply, ip: String) {
-        guard pendingSyncRequests[reply.requestId] == reply.conductorSentAtMs else { return }
-        let conductorReceivedAtMs = Date().timeIntervalSince1970 * 1000.0
+    private func handleSyncReply(_ reply: ClientSyncReply, ip: String, receivedAtMs: Double, filteredOffset: Double?) {
+        let conductorReceivedAtMs = receivedAtMs
         let t1 = Double(reply.conductorSentAtMs)
         let t2 = Double(reply.clientReceivedAtMs)
         let t3 = Double(reply.clientSentAtMs)
         let t4 = conductorReceivedAtMs
 
+        let measuredRTT = (t4 - t1) - (t3 - t2)
+        if measuredRTT.isFinite {
+            latestClockProbe[reply.slot] = "latest RTT \(Int(measuredRTT))ms"
+            clockLogger.notice("Clock slot \(reply.slot, privacy: .public): RTT \(measuredRTT, privacy: .public) ms")
+        }
         guard let sample = RehearsalProtocol.calibration(t1: t1, t2: t2, t3: t3, t4: t4) else { return }
         let rttMs = sample.rtt
-        let offsetMs = sample.offset
+        guard let offsetMs = filteredOffset else { return }
+        // Match the installed phone's admission threshold. A noisy rejected
+        // probe must not evict a recent usable calibration or extend its age.
+        guard EnsembleRecoveryPolicy.clockUsable(age: 0, rtt: rttMs) else { return }
 
         slotSyncCalibrations[reply.slot] = SlotSyncCalibration(
             slot: reply.slot,
             offsetMs: offsetMs,
             rttMs: rttMs,
-            updatedAt: Date()
+            updatedAt: Date(timeIntervalSince1970: receivedAtMs / 1000)
         )
         refreshSyncMetrics()
         refreshPreparationStatus()
 
-        Task.detached { [weak self] in
-            guard let self else { return }
-            do {
-                let broadcaster = try await self.broadcasterTask.value
-                try await broadcaster.sendSyncCalibration(
-                    toSlot: reply.slot,
-                    requestId: reply.requestId,
-                    offsetMs: Int64(offsetMs.rounded()),
-                    rttMs: Int64(rttMs.rounded()),
-                    conductorNowMs: Int64(conductorReceivedAtMs.rounded())
-                )
-            } catch {
-                await self.diagnostics.record(
-                    .sendFailed,
-                    slot: reply.slot,
-                    ipAddress: ip,
-                    message: "Sync calibration send failed: \(error.localizedDescription)"
-                )
-            }
-        }
     }
 
     private func refreshMetricsSnapshot() {

@@ -154,9 +154,10 @@ import AVFoundation
         XCTAssertEqual(mixer.gain(kind: "strings", part: ""), 0)
         XCTAssertEqual(mixer.signalLevel(for: "reference"), 0)
     }
-    func testPrimerSwitchDefaultsSafeAndIsIndependentOfBank() async {
+    func testPrimerSwitchDefaultsOnAndIsIndependentOfBank() async {
         let state = ConsoleState(networkingAllowed: false)
-        XCTAssertFalse(state.primerPlaybackEnabled)
+        XCTAssertTrue(state.primerPlaybackEnabled)
+        XCTAssertFalse(state.dryPrimerTones)
         state.dryPrimerTones = true
         state.primerPlaybackEnabled = true
         XCTAssertTrue(state.dryPrimerTones)

@@ -2,6 +2,25 @@ import XCTest
 @testable import FlashlightsInTheDark
 
 final class RehearsalProtocolTests: XCTestCase {
+    func testClockFilterRejectsSlowProbesAndSuppressesIsolatedOffsetSpike() {
+        var filter = ClockOffsetFilter()
+        XCTAssertEqual(filter.accept(offset: 10, rtt: 20, at: 0), 10)
+        XCTAssertEqual(filter.accept(offset: 11, rtt: 25, at: 0.18), 10)
+        XCTAssertEqual(filter.accept(offset: 49, rtt: 90, at: 0.36), 11)
+        XCTAssertNil(filter.accept(offset: 500, rtt: 101, at: 1))
+        XCTAssertEqual(filter.accept(offset: 12, rtt: 30, at: 1.18), 11)
+    }
+
+    func testClockFilterExpiresHistoryAndPropagatesSustainedRealChange() {
+        var filter = ClockOffsetFilter()
+        for time in [0.0, 0.18, 0.36] { _ = filter.accept(offset: 10, rtt: 20, at: time) }
+        for time in [1.0, 1.18, 1.36, 2.0, 2.18] { _ = filter.accept(offset: 100, rtt: 20, at: time) }
+        XCTAssertEqual(filter.accept(offset: 100, rtt: 20, at: 2.36), 100)
+        XCTAssertNil(filter.accept(offset: 0, rtt: 200, at: 6))
+        XCTAssertEqual(filter.accept(offset: -50, rtt: 20, at: 7), -50)
+        XCTAssertNil(filter.accept(offset: .nan, rtt: 20, at: 8))
+    }
+
     func testRecoveryBoundaryUsesTempoMapAndAlwaysLeavesSchedulingLead() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "musical_playback", withExtension: "json"))
         let score = try JSONDecoder().decode(MusicalPlaybackDocument.self, from: Data(contentsOf: url))

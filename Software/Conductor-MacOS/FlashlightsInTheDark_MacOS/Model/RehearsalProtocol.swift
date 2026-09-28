@@ -145,3 +145,17 @@ struct RehearsalShowMetadata: Decodable {
         return digest == value.showHash ? value : nil
     }
 }
+
+/// Filters only genuinely usable recent observations; rejected probes never
+/// refresh an old calibration. A sustained real clock change still propagates.
+struct ClockOffsetFilter {
+    private var samples: [(time: Double, offset: Double)] = []
+    mutating func accept(offset: Double, rtt: Double, at time: Double) -> Double? {
+        guard offset.isFinite, time.isFinite, rtt.isFinite, rtt >= 0, rtt <= 100 else { return nil }
+        samples.removeAll { time - $0.time > 3 || time < $0.time }
+        samples.append((time, offset))
+        samples = Array(samples.suffix(5))
+        let offsets = samples.map(\.offset).sorted()
+        return offsets[(offsets.count - 1) / 2]
+    }
+}

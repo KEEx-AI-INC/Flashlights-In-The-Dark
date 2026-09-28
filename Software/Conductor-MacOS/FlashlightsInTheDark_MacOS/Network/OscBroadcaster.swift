@@ -106,7 +106,46 @@ public actor OscBroadcaster {
     private var readinessHandler: ((ClientReadiness) -> Void)?
     private var outputStatusHandler: ((PhoneOutputStatus) -> Void)?
     private var tapHandler: (() -> Void)?
-    private var syncReplyHandler: ((ClientSyncReply, String) -> Void)?
+    private var syncReplyHandler: ((ClientSyncReply, String, Double, Double?) -> Void)?
+
+    private var clockTask: Task<Void, Never>?
+    private var clockRequests: [String: Int64] = [:]
+    private var clockFilters: [Int: ClockOffsetFilter] = [:]
+
+    func startClockProbes() {
+        clockTask?.cancel()
+        clockRequests.removeAll()
+        clockFilters.removeAll()
+        clockTask = Task { [weak self] in
+            while !Task.isCancelled {
+                for gap: UInt64 in [180_000_000, 180_000_000, 640_000_000] {
+                    guard !Task.isCancelled else { return }
+                    await self?.sendClockProbe()
+                    do { try await Task.sleep(nanoseconds: gap) } catch { return }
+                }
+            }
+        }
+    }
+
+    func stopClockProbes() {
+        clockTask?.cancel(); clockTask = nil
+        clockRequests.removeAll(); clockFilters.removeAll()
+    }
+
+    func sendClockProbe() async {
+        let slots = dynamicIPs.keys.sorted()
+        // Each phone gets a separately timestamped probe so fleet send time is
+        // not counted as that phone's round trip.
+        for slot in slots {
+            guard !Task.isCancelled else { return }
+            let now = Int64((Date().timeIntervalSince1970 * 1000).rounded())
+            clockRequests = clockRequests.filter { now - $0.value < 5_000 }
+            let id = UUID().uuidString
+            clockRequests[id] = now
+            let message = OSCMessage(OSCAddressPattern(OscAddress.sync.rawValue), values: ["request", id, now])
+            try? await sendUnicast(message, toSlot: slot)
+        }
+    }
 
     private var dynamicIPs: [Int: String] = [:]
     private var dynamicDeviceIds: [Int: String] = [:]
@@ -447,7 +486,20 @@ public actor OscBroadcaster {
             OSCAddressPattern(OscAddress.sync.rawValue),
             values: ["request", requestId, timestampMs]
         )
-        try await sendBroadcast(message, cueId: nil, routeLabel: "broadcast-sync")
+        // Once discovered, probe phones directly: some rehearsal access points
+        // buffer broadcast traffic even while unicast discovery replies work.
+        let slots = dynamicIPs.keys.sorted()
+        if slots.isEmpty {
+            try await sendBroadcast(message, cueId: nil, routeLabel: "broadcast-sync")
+        } else {
+            for slot in slots {
+                do { try await sendUnicast(message, toSlot: slot) }
+                catch {
+                    await diagnostics?.record(.sendFailed, slot: slot,
+                        message: "Clock probe failed: \(error.localizedDescription)")
+                }
+            }
+        }
     }
 
     public func sendSyncCalibration(
@@ -667,7 +719,7 @@ public actor OscBroadcaster {
         tapHandler = handler
     }
 
-    public func registerSyncReplyHandler(_ handler: @escaping (ClientSyncReply, String) -> Void) {
+    public func registerSyncReplyHandler(_ handler: @escaping (ClientSyncReply, String, Double, Double?) -> Void) {
         syncReplyHandler = handler
     }
 
@@ -1069,14 +1121,23 @@ public actor OscBroadcaster {
     }
 
     func emitSyncReply(_ reply: ClientSyncReply, ip: String) async {
-        guard dynamicIPs[reply.slot] == ip, dynamicDeviceIds[reply.slot] == reply.deviceId else { return }
-        await diagnostics?.record(
-            .broadcasterInterfaceRefresh,
-            slot: reply.slot,
-            ipAddress: ip,
-            message: "Sync reply \(reply.requestId)"
-        )
-        syncReplyHandler?(reply, ip)
+        let receivedAtMs = Date().timeIntervalSince1970 * 1000.0
+        guard dynamicIPs[reply.slot] == ip, dynamicDeviceIds[reply.slot] == reply.deviceId,
+              clockRequests.removeValue(forKey: reply.requestId) == reply.conductorSentAtMs else { return }
+        let raw = RehearsalProtocol.calibration(t1: Double(reply.conductorSentAtMs),
+            t2: Double(reply.clientReceivedAtMs), t3: Double(reply.clientSentAtMs), t4: receivedAtMs)
+        var filtered: Double?
+        if let raw {
+            filtered = clockFilters[reply.slot, default: ClockOffsetFilter()].accept(
+                offset: raw.offset, rtt: raw.rtt, at: receivedAtMs / 1000)
+            if let filtered {
+                // Calibration delivery never waits for UI/MainActor processing.
+                try? await sendSyncCalibration(toSlot: reply.slot, requestId: reply.requestId,
+                    offsetMs: Int64(filtered.rounded()), rttMs: Int64(raw.rtt.rounded()),
+                    conductorNowMs: Int64(receivedAtMs.rounded()))
+            }
+        }
+        syncReplyHandler?(reply, ip, receivedAtMs, filtered)
     }
 }
 

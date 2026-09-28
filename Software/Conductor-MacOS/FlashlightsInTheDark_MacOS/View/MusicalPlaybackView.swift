@@ -31,8 +31,15 @@ struct MusicalPlaybackView: View {
                             Toggle(state.singerLabel(for:slot),isOn:Binding(get:{state.beatSelectedSlots.contains(slot)},set:{on in
                                 state.setBeatIncluded(slot, included: on)
                             }))
-                            Text(state.ensemblePhones[slot]?.phase ?? "Waiting").font(.caption)
-                                .help(state.ensemblePhones[slot]?.reason ?? "Waiting for discovery")
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(state.ensemblePhones[slot]?.phase ?? "Waiting").font(.caption)
+                                if state.ensemblePhones[slot]?.phase == "Needs attention" {
+                                    Text(state.ensemblePhones[slot]?.reason ?? "Waiting for discovery")
+                                        .font(.caption2).foregroundStyle(.orange)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            .help(state.ensemblePhones[slot]?.reason ?? "Waiting for discovery")
                             Picker("Singer / seat",selection:Binding(get:{state.beatSeat(for:slot)},set:{state.beatSeatOverrides[slot]=$0})) {
                                 Text("Select singer").tag("")
                                 ForEach(state.beatSeatChoices) { seat in Text(seat.name).tag(seat.id) }
