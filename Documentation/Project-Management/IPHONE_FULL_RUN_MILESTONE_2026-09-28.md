@@ -27,3 +27,10 @@ The physical result is the composer's reported one-iPhone test, not a measured
 multi-device synchronization result. Full-ensemble capacity, inter-device drift,
 and a physical Android full-piece run remain separate validation tasks. This Git
 milestone does not establish new App Store or Google Play release availability.
+
+## macOS milestone upload
+
+The controller was archived as version 1.2.0 (19) and successfully uploaded to
+App Store Connect on September 28. Apple reported that the package was processing;
+TestFlight tester availability was not yet verified. This replaces the intended
+milestone labeling of the preceding 1.1.0 (18) upload. No phone update was made.
