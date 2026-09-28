@@ -46,6 +46,33 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             // SAFETY: unwrap self once, then ALWAYS use `self.` inside
             // -------------------------------------------------------------
             guard let self = self else { return event }
+            guard self.state != nil else { return event }
+            if event.keyCode == 53 && event.type == .keyDown {
+                self.state.panicAllStop()
+                return nil
+            }
+            // Editing a roster, search or assignment must never fire musical cues.
+            if NSApp.keyWindow?.firstResponder is NSTextView { return event }
+            if event.type == .keyDown && event.isARepeat { return nil }
+            if let timeline = NSApp.keyWindow?.firstResponder as? PlaybackGestureView,
+               event.modifierFlags.intersection([.command, .control, .option]).isEmpty {
+                if event.keyCode == 49 {
+                    if event.type == .keyDown { timeline.togglePlayback?() }
+                    return nil
+                }
+                if event.type == .keyDown && (event.keyCode == 123 || event.keyCode == 124) {
+                    timeline.stepBeat?(event.keyCode == 123 ? -1 : 1)
+                    return nil
+                }
+            }
+            if event.type == .keyDown && !self.state.isTransportShortcutSuspended &&
+                event.modifierFlags.intersection([.command, .control, .option]).isEmpty {
+                switch event.charactersIgnoringModifiers?.lowercased() {
+                case "p": self.state.prepareCurrentEvent(); return nil
+                case "t": self.state.tapTempo(); return nil
+                default: break
+                }
+            }
             if event.keyCode == 49 && event.type == .keyDown && !self.state.isTransportShortcutSuspended {
                 self.state.triggerCurrentEvent()
                 return nil
@@ -70,7 +97,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     break
                 }
             }
-            if !self.state.isKeyCaptureEnabled {
+            // The historical 54-slot keyboard map is not an approved V36 route.
+            if self.state.hasRehearsalPackage || !self.state.isKeyCaptureEnabled {
                 return event
             }
             if let group = self.fKeyToGroup[event.keyCode], event.type == .keyDown {
@@ -170,11 +198,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    func applicationWillTerminate(_ notification: Notification) {
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard state != nil else { return .terminateNow }
         Task { @MainActor in
-            state.blackoutAll()
-            state.stopAllSounds()
-            state.shutdown()
+            await state.stopForTermination()
+            sender.reply(toApplicationShouldTerminate: true)
         }
+        return .terminateLater
     }
 }

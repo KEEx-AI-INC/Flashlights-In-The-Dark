@@ -13,6 +13,7 @@
 **/Build/
 .build/
 Package.resolved
+!Software/Conductor-MacOS/FlashlightsInTheDark.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 *.moved-aside
 
 # Per-user project + workspace data
@@ -39,7 +40,7 @@ Software/Singer-Client/ios/Flutter/Flutter.framework
 Software/Singer-Client/ios/Runner.xcworkspace/
 Software/Singer-Client/android/.gradle/
 Software/Singer-Client/android/.idea/
-Software/Singer-Client/pubspec.lock
+# Application dependency locks are release inputs; preserve them in source control.
 
 # Mobile bundles
 *.ipa
@@ -55,6 +56,8 @@ Operations/Fastlane/build_logs/
 #  Pro Tools – large binary sessions
 # -------------------------------
 DAW-Production/ProTools-Session*/
+DAW-Production/Logic-Working/*.logicx/
+DAW-Production/Logic-Working/*-provenance.json
 *.ptx
 *.wfm
 

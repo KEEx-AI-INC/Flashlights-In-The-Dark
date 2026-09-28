@@ -1,0 +1,62 @@
+{
+  "reference": {
+    "file": "available-sounds/phone-stems/reference.m4a",
+    "sha256": "8fe4ff9e625b1a225df565157ebf4f03963db26e479874bb2ece64e1356ae833",
+    "offsetSeconds": 0.0
+  },
+  "strings": {
+    "file": "available-sounds/phone-stems/strings.m4a",
+    "sha256": "8fc25bf4343bcf5ed131a8abb113f4dfc45228d0b31679a8707e10919c5722b7",
+    "offsetSeconds": 0.0
+  },
+  "soprano_shadow": {
+    "file": "available-sounds/phone-stems/cantamus-soprano_shadow.m4a",
+    "sha256": "2ed62b332fc57ec711a120fef8ea93053e4713edbb5dc3fabce7d045d10463d3",
+    "offsetSeconds": 8.585171568627452
+  },
+  "alto_shadow": {
+    "file": "available-sounds/phone-stems/cantamus-alto_shadow.m4a",
+    "sha256": "71a0f2ae7a01e544be027b79fbc0e3bfdf0bb15ddc87abe796b7a70afcead074",
+    "offsetSeconds": 8.585171568627452
+  },
+  "baritone_shadow": {
+    "file": "available-sounds/phone-stems/cantamus-baritone_shadow.m4a",
+    "sha256": "e7c1d3af503182e1540a3fa125233de9539ba9eaa8452edd6ed8374005a86d06",
+    "offsetSeconds": 8.585171568627452
+  },
+  "soprano_l1": {
+    "file": "available-sounds/phone-stems/cantamus-soprano_l1.m4a",
+    "sha256": "3b54e68681740be49580c84041a9090fc15f14d21a813b3860be5a24a990d13f",
+    "offsetSeconds": 8.585171568627452
+  },
+  "soprano_l2": {
+    "file": "available-sounds/phone-stems/cantamus-soprano_l2.m4a",
+    "sha256": "588fd82d77d28fc79539e450450b85adb4b19fb01ba1670f82a019fe2427b5a4",
+    "offsetSeconds": 8.585171568627452
+  },
+  "alto_l1": {
+    "file": "available-sounds/phone-stems/cantamus-alto_l1.m4a",
+    "sha256": "eaf1472e03f3b09ff7248d59056beca707ee9a21dae19446697b78025933859e",
+    "offsetSeconds": 8.585171568627452
+  },
+  "alto_l2": {
+    "file": "available-sounds/phone-stems/cantamus-alto_l2.m4a",
+    "sha256": "dbe4e2666353aaaec89c809f9bad4e6f2f98ef078f1d4cb2bb50c2e00e2cb36c",
+    "offsetSeconds": 8.585171568627452
+  },
+  "tenor_l": {
+    "file": "available-sounds/phone-stems/cantamus-tenor_l.m4a",
+    "sha256": "dcb99f05ea9b5dc88334ed8feb967f421649340710c8cff57861e7f9ae4de214",
+    "offsetSeconds": 8.585171568627452
+  },
+  "bass_l": {
+    "file": "available-sounds/phone-stems/cantamus-bass_l.m4a",
+    "sha256": "44af644debb74dec43ae88c03e9e6a1fb50772c39ad5a7138a7668c06b6b1c23",
+    "offsetSeconds": 8.585171568627452
+  },
+  "metronome": {
+    "file": "available-sounds/phone-stems/metronome.m4a",
+    "sha256": "b2583930c51445f07ffec67baa78e479df0d2dc0f89a4e653a3eb9932efb335d",
+    "offsetSeconds": 0
+  }
+}

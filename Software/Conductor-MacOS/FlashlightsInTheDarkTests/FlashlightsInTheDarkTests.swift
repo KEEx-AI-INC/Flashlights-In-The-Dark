@@ -69,7 +69,7 @@ final class OscMessagesTests: XCTestCase {
 @MainActor
 final class ConsoleStateTests: XCTestCase {
     func testDeviceDiscoveryRetainsPhysicalDeviceIdentityAcrossSlotChanges() {
-        let state = ConsoleState()
+        let state = ConsoleState(networkingAllowed: false)
 
         state.deviceDiscovered(slot: 1, ip: "10.0.0.1", deviceId: "device-A")
         XCTAssertEqual(state.devices[0].udid, "device-A")
@@ -86,7 +86,7 @@ final class ConsoleStateTests: XCTestCase {
     }
 
     func testTriggerSlotsUsesAssignedListeningSlot() {
-        let state = ConsoleState()
+        let state = ConsoleState(networkingAllowed: false)
         state.isArmed = true
         state.keyboardTriggerMode = .torch
 

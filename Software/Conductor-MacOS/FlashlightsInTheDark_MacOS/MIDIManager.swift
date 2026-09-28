@@ -18,34 +18,41 @@ final class MIDIManager {
     var noteOffHandler: ((UInt8, UInt8) -> Void)?
     var controlChangeHandler: ((UInt8, UInt8, UInt8) -> Void)?
 
-    init() {
+    init(enabled: Bool = true) {
+        guard enabled else { return }
         MIDIClientCreate("FlashlightsMIDIClient" as CFString, nil, nil, &client)
         MIDIOutputPortCreate(client, "OutPort" as CFString, &outPort)
-        MIDIInputPortCreate(client,
-                           "InPort" as CFString,
-                           MIDIManager.readProc,
-                           UnsafeMutableRawPointer(Unmanaged.passUnretained(self).toOpaque()),
-                           &inPort)
+        MIDIInputPortCreateWithBlock(client, "InPort" as CFString, &inPort) { [weak self] packets, _ in
+            self?.receive(packets)
+        }
         MIDISourceCreate(client, "Flashlights Bridge" as CFString, &virtualSrc)
-        MIDIDestinationCreate(client,
-                              "Flashlights Bridge In" as CFString,
-                              MIDIManager.readProc,
-                              UnsafeMutableRawPointer(Unmanaged.passUnretained(self).toOpaque()),
-                              &virtualDst)
+        MIDIDestinationCreateWithBlock(client, "Flashlights Bridge In" as CFString, &virtualDst) { [weak self] packets, _ in
+            self?.receive(packets)
+        }
         selectedOutput = 0
         selectedInput = 0
         channel = 0
     }
 
+    deinit {
+        if inPort != 0 { MIDIPortDispose(inPort) }
+        if outPort != 0 { MIDIPortDispose(outPort) }
+        if virtualSrc != 0 { MIDIEndpointDispose(virtualSrc) }
+        if virtualDst != 0 { MIDIEndpointDispose(virtualDst) }
+        if client != 0 { MIDIClientDispose(client) }
+    }
+
     // MARK: - Device Enumeration
     var inputNames: [String] {
-        (0..<MIDIGetNumberOfSources()).map { idx in
+        guard client != 0 else { return [] }
+        return (0..<MIDIGetNumberOfSources()).map { idx in
             endpointName(MIDIGetSource(idx))
         }
     }
 
     var outputNames: [String] {
-        (0..<MIDIGetNumberOfDestinations()).map { idx in
+        guard client != 0 else { return [] }
+        return (0..<MIDIGetNumberOfDestinations()).map { idx in
             endpointName(MIDIGetDestination(idx))
         }
     }
@@ -64,6 +71,7 @@ final class MIDIManager {
     }
 
     func connectInput(named name: String) {
+        guard inPort != 0 else { return }
         // Disconnect any previously connected sources
         for src in connectedInputs {
             MIDIPortDisconnectSource(inPort, src)
@@ -82,6 +90,7 @@ final class MIDIManager {
     }
 
     func connectAllInputs() {
+        guard inPort != 0 else { return }
         // Disconnect any previously connected sources
         for src in connectedInputs {
             MIDIPortDisconnectSource(inPort, src)
@@ -90,6 +99,7 @@ final class MIDIManager {
         selectedInput = 0
         for i in 0..<MIDIGetNumberOfSources() {
             let src = MIDIGetSource(i)
+            guard src != virtualSrc else { continue }
             MIDIPortConnectSource(inPort, src, nil)
             connectedInputs.append(src)
         }
@@ -120,6 +130,7 @@ final class MIDIManager {
     }
 
     private func send(status: UInt8, data1: UInt8, data2: UInt8) {
+        guard virtualSrc != 0 else { return }
         var packet = MIDIPacket()
         packet.timeStamp = 0
         packet.length = 3
@@ -135,34 +146,55 @@ final class MIDIManager {
     }
 
     // MARK: - Receiving
-    private static let readProc: MIDIReadProc = { packetList, refCon, _ in
-        guard let refCon = refCon else { return }
-        let manager = Unmanaged<MIDIManager>.fromOpaque(refCon).takeUnretainedValue()
-        var list = packetList.pointee
-        // Use a *mutable* pointer so we can advance it with MIDIPacketNext.
-        var packet: UnsafeMutablePointer<MIDIPacket> =
-            withUnsafeMutablePointer(to: &list.packet) { $0 }
-        for _ in 0..<list.numPackets {
-            let status = packet.pointee.data.0
-            let data1  = packet.pointee.data.1
-            let data2  = packet.pointee.data.2
-            let messageType = status & 0xF0
-            let channel = status & 0x0F
-            switch messageType {
-            case 0x90:
-                if data2 > 0 {
-                    manager.noteOnHandler?(data1, data2, channel)
-                } else {
-                    manager.noteOffHandler?(data1, channel)
+    private func receive(_ packetList: UnsafePointer<MIDIPacketList>) {
+        // Traverse CoreMIDI's original variable-sized list; copying its first
+        // packet to the stack makes MIDIPacketNext walk beyond that copy.
+        guard let packetOffset = MemoryLayout<MIDIPacketList>.offset(of: \.packet),
+              let dataOffset = MemoryLayout<MIDIPacket>.offset(of: \.data) else { return }
+        var packet = UnsafeMutablePointer(mutating: UnsafeRawPointer(packetList)
+            .advanced(by: packetOffset).assumingMemoryBound(to: MIDIPacket.self))
+        for _ in 0..<packetList.pointee.numPackets {
+            let bytes = UnsafeRawPointer(packet).advanced(by: dataOffset).assumingMemoryBound(to: UInt8.self)
+            let messages = Self.channelMessages(Array(UnsafeBufferPointer(start: bytes, count: Int(packet.pointee.length))))
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                for (status, data1, data2) in messages {
+                    let channel = status & 0x0F
+                    switch status & 0xF0 {
+                    case 0x90:
+                        if data2 > 0 { self.noteOnHandler?(data1, data2, channel) }
+                        else { self.noteOffHandler?(data1, channel) }
+                    case 0x80: self.noteOffHandler?(data1, channel)
+                    case 0xB0: self.controlChangeHandler?(data1, data2, channel)
+                    default: break
+                    }
                 }
-            case 0x80:
-                manager.noteOffHandler?(data1, channel)
-            case 0xB0:
-                manager.controlChangeHandler?(data1, data2, channel)
-            default:
-                break
             }
             packet = MIDIPacketNext(packet)
         }
+    }
+
+    /// Complete channel messages only. Running status is local to a packet;
+    /// truncated or system-exclusive data never becomes a spurious note.
+    static func channelMessages(_ bytes: [UInt8]) -> [(UInt8, UInt8, UInt8)] {
+        var result: [(UInt8, UInt8, UInt8)] = []
+        var status: UInt8?
+        var data: [UInt8] = []
+        for byte in bytes {
+            if byte >= 0xF8 { continue } // interleaved real-time clock
+            if byte >= 0x80 {
+                status = byte < 0xF0 ? byte : nil
+                data.removeAll(keepingCapacity: true)
+                continue
+            }
+            guard let status else { continue }
+            data.append(byte)
+            let length = (status & 0xF0 == 0xC0 || status & 0xF0 == 0xD0) ? 1 : 2
+            if data.count == length {
+                if length == 2 { result.append((status, data[0], data[1])) }
+                data.removeAll(keepingCapacity: true)
+            }
+        }
+        return result
     }
 }

@@ -100,6 +100,7 @@ public struct EventLighting: Decodable {
     public let designTags: [String]
     public let durationMs: Double?
     public let parts: [LightStaff: EventLightPartPlan]
+    public let slotParts: [Int: EventLightPartPlan]
 
     enum CodingKeys: String, CodingKey {
         case summary
@@ -118,14 +119,20 @@ public struct EventLighting: Decodable {
 
         if let rawParts = try container.decodeIfPresent([String: EventLightPartPlan].self, forKey: .parts) {
             var mapped: [LightStaff: EventLightPartPlan] = [:]
+            var slots: [Int: EventLightPartPlan] = [:]
             for (key, value) in rawParts {
+                if key.hasPrefix("slot_"), let slot = Int(key.dropFirst(5)), (1...36).contains(slot) {
+                    slots[slot] = value
+                }
                 if let staff = LightStaff(rawValue: key) {
                     mapped[staff] = value
                 }
             }
             parts = mapped
+            slotParts = slots
         } else {
             parts = [:]
+            slotParts = [:]
         }
     }
 }

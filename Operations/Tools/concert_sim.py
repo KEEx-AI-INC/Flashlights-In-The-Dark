@@ -596,7 +596,7 @@ class ConcertSimulation:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Concert protocol stress simulator")
-    parser.add_argument("--clients", type=int, default=28, help="number of simulated clients")
+    parser.add_argument("--clients", type=int, default=36, help="number of simulated clients (transport model, not physical V36 acceptance)")
     parser.add_argument("--duration-sec", type=int, default=120, help="simulated show duration in seconds")
     parser.add_argument("--loss-pct", type=float, default=1.0, help="packet loss percentage")
     parser.add_argument("--jitter-ms", type=int, default=20, help="max jitter in milliseconds")

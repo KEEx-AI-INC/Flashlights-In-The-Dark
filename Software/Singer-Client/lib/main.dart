@@ -19,8 +19,10 @@ import 'color_theme.dart';
 import 'version.dart';
 import 'model/client_state.dart';
 import 'model/event_recipe.dart';
+import 'model/runtime_package.dart';
 // Removed PrimerToneLibrary; native audio handles asset lookup.
 import 'native_audio.dart';
+import 'performer_view.dart';
 
 const MethodChannel _clientChannel = MethodChannel(
   'ai.keex.flashlights/client',
@@ -132,9 +134,10 @@ class _HeaderSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return ValueListenableBuilder<int>(
-      valueListenable: client.myIndex,
-      builder: (context, myIndex, _) {
+    return AnimatedBuilder(
+      animation: Listenable.merge([client.myIndex, client.runtimePackage]),
+      builder: (context, _) {
+        final myIndex = client.myIndex.value;
         final slotColor = kSlotOutlineColors[myIndex] ?? Colors.white70;
         final seat = client.seatForSlot(myIndex);
         final singerLabel =
@@ -314,12 +317,165 @@ class _HeaderSection extends StatelessWidget {
                   );
                 },
               ),
+              ValueListenableBuilder<PreparationState>(
+                // TEST is a separate operator-selected mode, never production readiness.
+                valueListenable: client.preparation,
+                builder:
+                    (context, preparation, _) => TextButton.icon(
+                      key: const Key('phoneReadinessButton'),
+                      onPressed: () => _showPhoneReadiness(context),
+                      icon: Icon(
+                        preparation.status == 'ready'
+                            ? Icons.verified
+                            : Icons.checklist,
+                      ),
+                      label: Text(
+                        preparation.status == 'ready'
+                            ? 'Prepared · Section ${preparation.eventId} · Phone checks'
+                            : 'Not prepared · Phone checks',
+                      ),
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: client.testMode,
+                builder:
+                    (context, testing, _) =>
+                        testing
+                            ? const Text(
+                              'TEST MODE · selected phone only · production disabled',
+                              style: TextStyle(
+                                color: Colors.orange,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            )
+                            : const SizedBox.shrink(),
+              ),
             ],
           ),
         );
       },
     );
   }
+}
+
+Future<void> _showPhoneReadiness(BuildContext context) async {
+  await showDialog<void>(
+    context: context,
+    builder:
+        (dialogContext) => AlertDialog(
+          title: const Text('Phone checks'),
+          content: SingleChildScrollView(
+            child: AnimatedBuilder(
+              animation: Listenable.merge([
+                client.preparation,
+                client.buildLabel,
+                client.stopped,
+                client.testMode,
+              ]),
+              builder: (context, _) {
+                final state = client.preparation.value;
+                final hash = state.showHash;
+                Future<void> runCheck(Future<void> Function() action) async {
+                  try {
+                    await action();
+                  } catch (error) {
+                    if (dialogContext.mounted) {
+                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                        SnackBar(content: Text('Phone check failed: $error')),
+                      );
+                    }
+                  }
+                }
+
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Build: ${client.buildLabel.value}'),
+                    Text(
+                      'Package: ${hash.isEmpty ? 'not verified' : hash.substring(0, 12)}',
+                    ),
+                    Text(
+                      'Prepared section: ${state.status == 'ready' ? state.eventId : 'none'}',
+                    ),
+                    Text(
+                      'Speaker: ${state.audioRoute} · media volume ${(state.outputVolume * 100).round()}%',
+                    ),
+                    Text(
+                      'Camera: ${state.cameraPermission ? 'allowed' : 'check permission'} · '
+                      'Torch: ${state.torchAvailable ? 'available' : 'unavailable'}',
+                    ),
+                    if (state.issue != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(state.issue!),
+                      ),
+                    if (client.stopped.value)
+                      const Text(
+                        'Stopped. Ask the operator to start a new session.',
+                      ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Use the phone speaker. Disconnect headphones and Bluetooth audio. '
+                      'Use the phone volume buttons to set a comfortable media volume.',
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        TextButton(
+                          onPressed:
+                              () => runCheck(
+                                () =>
+                                    flosc.OscListener.instance
+                                        .refreshPreparationDiagnostics(),
+                              ),
+                          child: const Text('Check again'),
+                        ),
+                        TextButton(
+                          onPressed:
+                              client.stopped.value || client.testMode.value
+                                  ? null
+                                  : () => runCheck(
+                                    flosc.OscListener.instance.testTorch,
+                                  ),
+                          child: const Text('Test light'),
+                        ),
+                        TextButton(
+                          onPressed:
+                              client.stopped.value || client.testMode.value
+                                  ? null
+                                  : () => runCheck(
+                                    flosc.OscListener.instance.testSpeaker,
+                                  ),
+                          child: const Text('Test speaker'),
+                        ),
+                        TextButton(
+                          onPressed:
+                              () => runCheck(
+                                () => flosc.OscListener.instance.stopOutputs(
+                                  reason: 'local stop',
+                                ),
+                              ),
+                          child: const Text('Stop tests'),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Done'),
+            ),
+          ],
+        ),
+  );
 }
 
 class _SlotSelectorPill extends StatelessWidget {
@@ -636,6 +792,7 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final deviceId = await _ensurePersistentDeviceId(prefs);
   client.setDeviceId(deviceId);
+  await client.restorePerformerIdentity(prefs);
   final savedSlot = prefs.getInt('lastSlot');
   if (savedSlot != null && client.isAvailableSlot(savedSlot)) {
     client.myIndex.value = savedSlot;
@@ -645,7 +802,8 @@ Future<void> main() async {
 }
 
 class FlashlightsApp extends StatelessWidget {
-  const FlashlightsApp({super.key});
+  const FlashlightsApp({super.key, this.startNetwork = true});
+  final bool startNetwork;
 
   @override
   Widget build(BuildContext context) {
@@ -673,13 +831,14 @@ class FlashlightsApp extends StatelessWidget {
           trackHeight: 4.5,
         ),
       ),
-      home: const Bootstrap(),
+      home: Bootstrap(startNetwork: startNetwork),
     );
   }
 }
 
 class Bootstrap extends StatefulWidget {
-  const Bootstrap({super.key});
+  const Bootstrap({super.key, this.startNetwork = true});
+  final bool startNetwork;
 
   @override
   State<Bootstrap> createState() => _BootstrapState();
@@ -691,12 +850,15 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   int _titleTapCount = 0;
   Timer? _tapResetTimer;
   bool _refreshingConnection = false;
+  bool _showSetup = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    flosc.OscListener.instance.start();
+    if (widget.startNetwork) {
+      unawaited(flosc.OscListener.instance.start());
+    }
     unawaited(client.ensureEventRecipesLoaded());
     unawaited(client.ensureShowProfilesLoaded());
     unawaited(_setAppScreenToMaximum());
@@ -709,7 +871,9 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    unawaited(flosc.OscListener.instance.stop());
+    if (widget.startNetwork) {
+      unawaited(flosc.OscListener.instance.stop());
+    }
     _tapResetTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _keyboardFocusNode.dispose();
@@ -727,16 +891,6 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
       setState(() {
         _showDebugOverlay = !_showDebugOverlay;
       });
-    }
-  }
-
-  void _handleKeyEvent(KeyEvent event) {
-    if (event is! KeyDownEvent) return;
-    final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.audioVolumeUp) {
-      unawaited(_updateBrightness(0.1));
-    } else if (key == LogicalKeyboardKey.audioVolumeDown) {
-      unawaited(_updateBrightness(-0.1));
     }
   }
 
@@ -774,7 +928,15 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
       unawaited(_handleAppResumed());
     } else if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused) {
-      client.audioPlaying.value = false;
+      unawaited(
+        flosc.OscListener.instance.stopOutputs(reason: 'app left foreground'),
+      );
+      client.preparation.value = PreparationState(
+        status: 'failed',
+        showHash: client.runtimePackage.value?.showHash ?? '',
+        issue:
+            'App interrupted. Return to this screen and prepare again on the Mac.',
+      );
     }
   }
 
@@ -799,22 +961,13 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
   }
 
   Future<void> _setBrightness(double target) async {
-    final current = client.brightness.value;
     final clamped = target.clamp(0.0, 1.0).toDouble();
-    if ((clamped - current).abs() < 0.001) {
-      return;
-    }
-    client.brightness.value = clamped;
     try {
       await flosc.OscListener.instance.setTorchLevel(clamped);
     } catch (e) {
       debugPrint('[UI] Torch level set failed: $e');
+      if (!client.flashOn.value) client.brightness.value = 0;
     }
-  }
-
-  Future<void> _updateBrightness(double delta) {
-    final target = (client.brightness.value + delta).clamp(0.0, 1.0).toDouble();
-    return _setBrightness(target);
   }
 
   Future<void> _handleSeatSelected(LightChorusSeat seat) async {
@@ -832,6 +985,62 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    if (!_showSetup) {
+      return PerformerView(
+        state: client,
+        refreshing: _refreshingConnection,
+        onSetup:
+            () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder:
+                  (context) => SafeArea(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ListTile(
+                          leading: const Icon(Icons.person_outline),
+                          title: const Text('My name & phone'),
+                          onTap: () {
+                            Navigator.pop(context);
+                            showModalBottomSheet<void>(
+                              context: this.context,
+                              isScrollControlled: true,
+                              builder:
+                                  (_) => SingerIdentitySheet(
+                                    state: client,
+                                    onSave:
+                                        () =>
+                                            flosc.OscListener.instance
+                                                .announcePresence(),
+                                  ),
+                            );
+                          },
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.build_outlined),
+                          title: const Text('Connection & phone checks'),
+                          onTap: () {
+                            Navigator.pop(context);
+                            setState(() => _showSetup = true);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+            ),
+        onReconnect: () => unawaited(_refreshConnection()),
+        onStop: () async {
+          var confirmed = false;
+          await flosc.OscListener.instance.stopOutputs(
+            latch: true,
+            reason: 'singer requested stop',
+            report: (value) => confirmed = value,
+          );
+          if (!confirmed) throw StateError('Native output stop not confirmed');
+        },
+      );
+    }
     final platform =
         Platform.isIOS
             ? 'iOS'
@@ -841,8 +1050,15 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
     return KeyboardListener(
       focusNode: _keyboardFocusNode,
       autofocus: true,
-      onKeyEvent: _handleKeyEvent,
       child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Help & setup'),
+          leading: IconButton(
+            tooltip: 'Back to performance',
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => setState(() => _showSetup = false),
+          ),
+        ),
         body: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -998,14 +1214,19 @@ class _BootstrapState extends State<Bootstrap> with WidgetsBindingObserver {
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                           ),
-                                          const Spacer(),
-                                          Text(
-                                            '${(brightness * 100).round()}% torch · screen 100%',
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.bodySmall?.copyWith(
-                                              fontSize: dense ? 11 : null,
-                                              color: Colors.white70,
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              '${(brightness * 100).round()}% torch · screen 100%',
+                                              textAlign: TextAlign.end,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.bodySmall?.copyWith(
+                                                fontSize: dense ? 11 : null,
+                                                color: Colors.white70,
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -1141,6 +1362,7 @@ class _PracticeEventStripState extends State<PracticeEventStrip> {
   }
 
   Future<void> _handlePlayRequest(List<EventRecipe> events, int index) async {
+    if (client.testMode.value || client.stopped.value) return;
     if (events.isEmpty) return;
     final clampedIndex = index.clamp(0, events.length - 1);
     if (client.practiceEventIndex.value != clampedIndex) {
@@ -1189,7 +1411,7 @@ class _PracticeEventStripState extends State<PracticeEventStrip> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
                 SizedBox(width: 12),
-                Text('Loading trigger points…'),
+                Expanded(child: Text('Loading trigger points…', maxLines: 2)),
               ],
             ),
           );

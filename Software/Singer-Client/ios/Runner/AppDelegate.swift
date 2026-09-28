@@ -1,12 +1,14 @@
 import Flutter
 import UIKit
 import AVFoundation
+import CryptoKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
   private weak var flutterController: FlutterViewController?
   private let primerAudio = PrimerAudioEngine()
   private let electronicsAudio = ElectronicsClipEngine()
+  private let speakerTest = SpeakerTestTone()
 
   override func application(
     _ application: UIApplication,
@@ -19,6 +21,8 @@ import AVFoundation
     }
     flutterController = controller
     electronicsAudio.attachFlutterController(controller)
+    NotificationCenter.default.addObserver(self, selector: #selector(audioOutputChanged),
+      name: AVAudioSession.routeChangeNotification, object: nil)
 
     let torchChannel = FlutterMethodChannel(
       name: "ai.keex.flashlights/torch",
@@ -32,8 +36,12 @@ import AVFoundation
       }
       if call.method == "setTorchLevel" {
         if let level = call.arguments as? Double {
-          self.setTorchLevel(level: level)
-          result(nil)
+          do {
+            try self.setTorchLevel(level: level)
+            result(nil)
+          } catch {
+            result(FlutterError(code: "TORCH_ERROR", message: error.localizedDescription, details: nil))
+          }
         } else {
           result(FlutterError(code: "BAD_ARGS", message: nil, details: nil))
         }
@@ -70,8 +78,12 @@ import AVFoundation
       }
       switch call.method {
       case "forceSpeaker":
-        self.forceSpeaker()
-        result(nil)
+        do {
+          try PerformanceAudioOutput.configure()
+          result(PerformanceAudioOutput.diagnostics())
+        } catch {
+          result(FlutterError(code: "OUTPUT_UNAVAILABLE", message: error.localizedDescription, details: nil))
+        }
       case "resetAudio":
         self.resetAudio()
         result(nil)
@@ -110,7 +122,7 @@ import AVFoundation
         self.primerAudio.initialize(with: controller, manifest: manifest) { initResult in
           switch initResult {
           case .success(let payload):
-            result(payload)
+            result(payload.merging(PerformanceAudioOutput.diagnostics()) { _, new in new })
           case .failure(let error):
             result(FlutterError(code: "INIT_FAILED", message: error.localizedDescription, details: nil))
           }
@@ -124,14 +136,39 @@ import AVFoundation
           return
         }
 
-        self.electronicsAudio.initialize(with: controller, assetKeys: assets) { initResult in
+        self.electronicsAudio.initialize(with: controller, assetKeys: assets,
+          hashes: args["hashes"] as? [String: String] ?? args["assetHashes"] as? [String: String] ?? [:]) { initResult in
           switch initResult {
           case .success(let payload):
-            result(payload)
+            result(payload.merging(PerformanceAudioOutput.diagnostics()) { _, new in new })
           case .failure(let error):
             result(FlutterError(code: "INIT_FAILED", message: error.localizedDescription, details: nil))
           }
         }
+      case "prepareElectronicsWindow":
+        guard let args = call.arguments as? [String: Any], let assets = args["assets"] as? [String] else {
+          result(FlutterError(code: "INVALID_ARGUMENTS", message: "Expected window assets", details: nil))
+          return
+        }
+        self.electronicsAudio.prepareWindow(assets) { payload in
+          result(payload.merging(PerformanceAudioOutput.diagnostics()) { _, new in new })
+        }
+      case "setPerformanceMix":
+        guard let args = call.arguments as? [String: Any],
+              let master = args["master"] as? Double,
+              let electronics = args["electronics"] as? Double,
+              let primers = args["primers"] as? Double,
+              [master, electronics, primers].allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= 1 }) else {
+          result(FlutterError(code: "INVALID_MIX", message: "Invalid mix levels", details: nil)); return
+        }
+        self.primerAudio.setMixGain(master * primers)
+        self.electronicsAudio.setComponentMix([
+          "electronics": master * electronics,
+          "cantamus": master * ((args["cantamus"] as? Double) ?? 0),
+          "metronome": master * ((args["metronome"] as? Double) ?? 0),
+          "strings": master * ((args["strings"] as? Double) ?? 0),
+          "reference": master * ((args["reference"] as? Double) ?? 0)])
+        result(true)
       case "playPrimerTone":
         guard
           let args = call.arguments as? [String: Any],
@@ -141,8 +178,9 @@ import AVFoundation
           return
         }
         let volume = (args["volume"] as? Double) ?? 1.0
-        self.primerAudio.play(canonicalName: fileName, gain: volume)
-        result(nil)
+        self.primerAudio.playAsync(canonicalName: fileName, gain: volume, delay: (args["delaySeconds"] as? Double) ?? 0, offsetSeconds: (args["offsetSeconds"] as? Double) ?? 0) { payload in
+          result(payload)
+        }
       case "playEventClip":
         guard
           let args = call.arguments as? [String: Any],
@@ -154,21 +192,36 @@ import AVFoundation
         let volume = (args["volume"] as? Double) ?? 1.0
         let startDelayMs = (args["startDelayMs"] as? Double) ?? 0
         let requestedStartAtMs = args["requestedStartAtMs"] as? Double
-        let payload = self.electronicsAudio.play(
+        self.electronicsAudio.playAsync(
           assetKey: assetKey,
           gain: volume,
           startDelayMs: startDelayMs,
-          requestedStartAtMs: requestedStartAtMs
-        )
-        result(payload)
+          requestedStartAtMs: requestedStartAtMs,
+          offsetSeconds: (args["offsetSeconds"] as? Double) ?? 0,
+          fadeInSeconds: (args["fadeInSeconds"] as? Double) ?? 0
+        ) { payload in
+          result(payload.merging(PerformanceAudioOutput.diagnostics()) { _, new in new })
+        }
+      case "playTestTone":
+        let args = call.arguments as? [String: Any] ?? [:]
+        result(self.speakerTest.play(volume: args["volume"] as? Double ?? 0.15,
+          durationMs: args["durationMs"] as? Int ?? 500))
       case "stopPrimerTone":
+        self.speakerTest.stop()
         self.primerAudio.stopAll()
         self.electronicsAudio.stopAll()
         result(nil)
+      case "outputDiagnostics":
+        result(PerformanceAudioOutput.diagnostics())
       case "diagnostics":
-        var payload = self.primerAudio.diagnosticsPayload()
-        payload.merge(self.electronicsAudio.diagnosticsPayload()) { _, new in new }
-        result(payload)
+        // A preparing decoder must never block the platform thread that accepts STOP.
+        DispatchQueue.global(qos: .userInitiated).async {
+          var payload = self.primerAudio.diagnosticsPayload()
+          payload.merge(self.electronicsAudio.diagnosticsPayload()) { _, new in new }
+          DispatchQueue.main.async {
+            result(payload.merging(PerformanceAudioOutput.diagnostics()) { _, new in new })
+          }
+        }
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -178,6 +231,8 @@ import AVFoundation
   }
 
   override func applicationWillResignActive(_ application: UIApplication) {
+    speakerTest.stop()
+    try? setTorchLevel(level: 0)
     primerAudio.handleAppWillResignActive()
     electronicsAudio.handleAppWillResignActive()
     super.applicationWillResignActive(application)
@@ -189,33 +244,28 @@ import AVFoundation
     electronicsAudio.handleAppDidBecomeActive()
   }
 
-  private func setTorchLevel(level: Double) {
-    guard let device = AVCaptureDevice.default(for: .video), device.hasTorch else { return }
-    do {
-      try device.lockForConfiguration()
-      if level <= 0 {
-        device.torchMode = .off
-      } else {
-        let clamped = min(max(level, 0.0), 1.0)
-        try device.setTorchModeOn(level: Float(clamped))
-      }
-      device.unlockForConfiguration()
-    } catch {
-      NSLog("Torch error: \(error)")
+  @objc private func audioOutputChanged() {
+    if PerformanceAudioOutput.diagnostics()["outputReady"] as? Bool != true {
+      primerAudio.stopAll()
+      electronicsAudio.stopAll()
+      DispatchQueue.main.async { self.speakerTest.stop() }
     }
   }
 
-  private func forceSpeaker() {
-    let session = AVAudioSession.sharedInstance()
-    do {
-      try session.setCategory(
-        .playback,
-        mode: .default,
-        options: [.mixWithOthers]
-      )
-      try session.setActive(true, options: [])
-    } catch {
-      NSLog("Audio session error: \(error)")
+  private func setTorchLevel(level: Double) throws {
+    guard let device = AVCaptureDevice.default(for: .video), device.hasTorch else {
+      throw PerformanceAudioOutput.failure("This device has no torch")
+    }
+    guard level <= 0 || (device.isTorchAvailable &&
+      AVCaptureDevice.authorizationStatus(for: .video) == .authorized) else {
+      throw PerformanceAudioOutput.failure("Torch permission or availability is missing")
+    }
+    try device.lockForConfiguration()
+    defer { device.unlockForConfiguration() }
+    if level <= 0 {
+      device.torchMode = .off
+    } else {
+      try device.setTorchModeOn(level: min(Float(max(level, 0.01)), AVCaptureDevice.maxAvailableTorchLevel))
     }
   }
 
@@ -248,6 +298,7 @@ import AVFoundation
 }
 
 private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
+  private let playbackBridgeQueue = DispatchQueue(label: "ai.keex.flashlights.primer-bridge", qos: .userInitiated)
   private struct PrimerSound {
     let data: Data
     let duration: TimeInterval
@@ -263,6 +314,17 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
   private var sounds: [String: PrimerSound] = [:]
   private var idlePlayers: [String: [AVAudioPlayer]] = [:]
   private var activePlayers: [ObjectIdentifier: AVAudioPlayer] = [:]
+  private var mixGain: Double = 1
+  private var voiceGains: [ObjectIdentifier: Double] = [:]
+  func setMixGain(_ value: Double) {
+    queue.sync {
+      mixGain = value
+      voiceGains = voiceGains.filter { activePlayers[$0.key] != nil }
+      for (id, player) in activePlayers {
+        player.volume = Float((voiceGains[id] ?? 1) * mixGain)
+      }
+    }
+  }
   private var playerCanonical: [ObjectIdentifier: String] = [:]
   private var currentCanonical: String?
   private var lastCanonical: String?
@@ -272,8 +334,12 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
   private var totalBufferBytes: Int = 0
   private var lastInitialisationMs: Double = 0
   private var requestedAssets: Int = 0
+  private var requestedKeys: [String] = []
+  private var loadedKeys: [String] = []
+  private let generation = PlaybackGeneration()
+  private var lastPlaybackError: String?
   private var lastFailures: [[String: Any]] = []
-  private var currentStatus: String = "not_initialized"
+  private var currentStatus: String = "failed"
   private var sessionConfigured = false
 
   override init() {
@@ -295,8 +361,9 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
     manifest: [(asset: String, canonical: String)],
     completion: @escaping (Result<[String: Any], Error>) -> Void
   ) {
+    let ticket = generation.current
     queue.async {
-      if self.initialised {
+      if self.initialised && self.requestedKeys == manifest.map({ $0.asset }) {
         let payload = self.diagnosticsPayloadLocked()
         DispatchQueue.main.async {
           completion(.success(payload))
@@ -309,6 +376,7 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
       do {
         let startWall = Date()
         try self.configureSession()
+        self.stopActivePlayersLocked()
         self.sounds.removeAll(keepingCapacity: true)
         self.idlePlayers.removeAll(keepingCapacity: true)
         self.activePlayers.removeAll(keepingCapacity: true)
@@ -319,18 +387,23 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
         self.totalBufferDuration = 0
         self.totalBufferBytes = 0
         self.requestedAssets = manifest.count
+        self.requestedKeys = manifest.map { $0.asset }
+        self.loadedKeys = []
         self.lastFailures = []
-        self.currentStatus = "initializing"
-        self.sessionConfigured = false
+        self.currentStatus = "failed"
 
         var loaded = 0
         for entry in manifest {
+          guard ticket == self.generation.current else { break }
           let assetKey = entry.asset
           var canonical = entry.canonical
           if canonical.isEmpty {
             canonical = PrimerAudioEngine.canonicalFileName(from: assetKey)
           }
-          guard !canonical.isEmpty else { continue }
+          guard !canonical.isEmpty else {
+            self.lastFailures.append(["asset": assetKey, "reason": "Empty asset key"])
+            continue
+          }
 
           guard let url = self.locateAssetURL(assetKey: assetKey, canonical: canonical) else {
             self.lastFailures.append([
@@ -350,6 +423,7 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
             let player = try self.makePlayer(for: canonical, sound: sound)
             self.enqueueIdle(player, canonical: canonical)
             loaded += 1
+            self.loadedKeys.append(assetKey)
           } catch {
             self.lastFailures.append([
               "asset": assetKey,
@@ -361,17 +435,23 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
         }
 
         let status: String
-        if manifest.isEmpty {
-          status = "empty"
+        if ticket != self.generation.current {
+          self.stopActivePlayersLocked()
+          self.sounds.removeAll()
+          self.idlePlayers.removeAll()
+          self.loadedKeys = []
+          status = "failed"
+        } else if manifest.isEmpty {
+          status = "ready"
         } else if loaded == 0 {
           status = "failed"
         } else if self.lastFailures.isEmpty {
-          status = "ok"
+          status = "ready"
         } else {
           status = "partial"
         }
 
-        self.initialised = status != "failed"
+        self.initialised = status == "ready"
         self.currentStatus = status
         self.lastInitialisationMs = Date().timeIntervalSince(startWall) * 1000.0
 
@@ -396,6 +476,7 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
   }
 
   func handleAppWillResignActive() {
+    generation.cancel()
     queue.async {
       self.sessionConfigured = false
       self.stopActivePlayersLocked()
@@ -414,45 +495,61 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
     }
   }
 
-  func play(canonicalName: String, gain: Double) {
-    let capped = max(0.0, min(gain, 1.0))
-    queue.async {
+  func playAsync(canonicalName: String, gain: Double, delay: Double = 0, offsetSeconds: Double = 0, completion: @escaping ([String: Any]) -> Void) {
+    let ticket = generation.current
+    let deadline = delay > 0 ? ProcessInfo.processInfo.systemUptime + delay : nil
+    playbackBridgeQueue.async {
+      let payload = self.play(canonicalName: canonicalName, gain: gain, generationTicket: ticket, deadline: deadline, offsetSeconds: offsetSeconds)
+      DispatchQueue.main.async { completion(payload) }
+    }
+  }
+
+  func play(canonicalName: String, gain: Double, generationTicket: Int? = nil, deadline: Double? = nil, offsetSeconds: Double = 0) -> [String: Any] {
+    let ticket = generationTicket ?? generation.current
+    return queue.sync {
       let canonical = PrimerAudioEngine.canonicalFileName(from: canonicalName)
-      guard self.sounds[canonical] != nil else {
-        NSLog("[PrimerAudioEngine] Unknown primer: \(canonicalName)")
-        return
-      }
-
       do {
-        if !self.sessionConfigured {
-          try self.configureSession()
+        guard ticket == generation.current, initialised, sounds[canonical] != nil else {
+          throw PerformanceAudioOutput.failure("Primer library is not ready or playback was cancelled")
         }
-        let player = try self.dequeuePlayer(for: canonical)
+        guard activePlayers.count < 24 else {
+          throw PerformanceAudioOutput.failure("Primer voice limit reached")
+        }
+        try PerformanceAudioOutput.requireSpeaker()
+        let player = try dequeuePlayer(for: canonical)
         let identifier = ObjectIdentifier(player)
-        self.activePlayers[identifier] = player
-        self.playerCanonical[identifier] = canonical
-        self.currentCanonical = canonical
-        self.lastCanonical = canonical
-        self.lastPlaybackStartedAtMs = Date().timeIntervalSince1970 * 1000.0
-
-        DispatchQueue.main.async {
-          player.currentTime = 0
-          player.volume = Float(capped)
-          if !player.isPlaying {
-            player.play()
-          } else {
-            player.stop()
-            player.currentTime = 0
-            player.play()
-          }
+        activePlayers[identifier] = player
+        playerCanonical[identifier] = canonical
+        guard offsetSeconds.isFinite, offsetSeconds >= 0, offsetSeconds < player.duration else {
+          throw PerformanceAudioOutput.failure("Invalid primer sample offset")
         }
+        player.currentTime = offsetSeconds
+        voiceGains[ObjectIdentifier(player)] = max(0, min(gain, 1))
+        player.volume = Float(max(0, min(gain, 1)) * mixGain)
+        let remaining = deadline.map { $0 - ProcessInfo.processInfo.systemUptime }
+        if let remaining, remaining <= 0 {
+          stopActivePlayersLocked()
+          throw PerformanceAudioOutput.failure("Primer scheduling deadline missed")
+        }
+        let started = ticket == generation.current && (remaining.map { player.play(atTime: player.deviceCurrentTime + $0) } ?? player.play())
+        guard started else {
+          stopActivePlayersLocked()
+          throw PerformanceAudioOutput.failure("Primer start failed or was cancelled")
+        }
+        currentCanonical = canonical
+        lastCanonical = canonical
+        lastPlaybackStartedAtMs = Date().timeIntervalSince1970 * 1000
+        lastPlaybackError = nil
+        return ["mode": deadline == nil ? "immediate" : "scheduled", "assetKey": canonical]
       } catch {
-        NSLog("[PrimerAudioEngine] Playback failed for \(canonical): \(error)")
+        lastPlaybackError = error.localizedDescription
+        return ["mode": "failed", "error": error.localizedDescription]
       }
     }
   }
 
   func stopAll() {
+    generation.cancel()
     queue.async {
       self.stopActivePlayersLocked()
       self.lastCanonical = nil
@@ -478,7 +575,7 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
   func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
     queue.async {
       let identifier = ObjectIdentifier(player)
-      self.activePlayers.removeValue(forKey: identifier)
+      guard self.activePlayers.removeValue(forKey: identifier) != nil else { return }
       let canonical = self.playerCanonical[identifier] ?? ""
       player.currentTime = 0
       player.prepareToPlay()
@@ -497,6 +594,9 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
       let canonical = self.playerCanonical[identifier] ?? "unknown"
       self.activePlayers.removeValue(forKey: identifier)
       self.playerCanonical.removeValue(forKey: identifier)
+      self.lastPlaybackError = error?.localizedDescription ?? "Primer decode error"
+      self.initialised = false
+      self.currentStatus = "failed"
       NSLog("[PrimerAudioEngine] Decode error for \(canonical): \(String(describing: error))")
       if self.activePlayers.isEmpty {
         self.currentCanonical = nil
@@ -508,6 +608,13 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
     let idleCount = idlePlayers.values.reduce(0) { $0 + $1.count }
     var payload: [String: Any] = [
       "status": currentStatus,
+      "primerStatus": currentStatus,
+      "assets": loadedKeys.sorted(),
+      "primerAssetKeys": loadedKeys.sorted(),
+      "missing": requestedKeys.filter { !loadedKeys.contains($0) },
+      "primerMissing": requestedKeys.filter { !loadedKeys.contains($0) },
+      "count": loadedKeys.count,
+      "lastPrimerError": lastPlaybackError ?? NSNull(),
       "initialised": initialised,
       "playersActive": activePlayers.count,
       "playersIdle": idleCount,
@@ -528,32 +635,9 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
   }
 
   private func configureSession() throws {
-    let configure: () throws -> Void = {
-      let session = AVAudioSession.sharedInstance()
-      try session.setCategory(
-        .playback,
-        mode: .default,
-        options: [.mixWithOthers]
-      )
-      try session.setActive(true, options: [])
-    }
-
+    // AVAudioSession is thread safe. Never main.sync while Flutter waits on this queue.
     do {
-      if Thread.isMainThread {
-        try configure()
-      } else {
-        var thrownError: Error?
-        DispatchQueue.main.sync {
-          do {
-            try configure()
-          } catch {
-            thrownError = error
-          }
-        }
-        if let thrownError {
-          throw thrownError
-        }
-      }
+      try PerformanceAudioOutput.configure()
       sessionConfigured = true
     } catch {
       sessionConfigured = false
@@ -562,14 +646,10 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
   }
 
   private func preparePlayersLocked() {
-    if idlePlayers.isEmpty { return }
-    let players = idlePlayers.values.flatMap { $0 }
-    DispatchQueue.main.async {
-      for player in players {
-        player.stop()
-        player.currentTime = 0
-        player.prepareToPlay()
-      }
+    for player in idlePlayers.values.flatMap({ $0 }) {
+      player.stop()
+      player.currentTime = 0
+      player.prepareToPlay()
     }
   }
 
@@ -582,6 +662,7 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
 
     switch type {
     case .began:
+      generation.cancel()
       queue.async {
         self.sessionConfigured = false
         self.stopActivePlayersLocked()
@@ -733,439 +814,513 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
   }
 }
 
-private final class ElectronicsClipEngine: NSObject, AVAudioPlayerDelegate {
-  private let queue = DispatchQueue(
-    label: "ai.keex.flashlights.electronics-audio",
-    qos: .userInitiated
-  )
-  private weak var flutterController: FlutterViewController?
-  private var assetURLs: [String: URL] = [:]
-  private var idlePlayers: [String: [AVAudioPlayer]] = [:]
-  private var activePlayers: [ObjectIdentifier: AVAudioPlayer] = [:]
-  private var playerAssets: [ObjectIdentifier: String] = [:]
-  private var initialised = false
-  private var requestedAssets = 0
-  private var totalDurationSec: TimeInterval = 0
-  private var sessionConfigured = false
-  private var currentAssetKey: String?
-  private var lastRequestedAssetKey: String?
-  private var lastResolvedAssetPath: String?
-  private var lastPlaybackError: String?
-  private var lastRequestedStartAtMs: Double = 0
-  private var lastRequestedDelayMs: Double = 0
-  private var lastPlaybackScheduledAtMs: Double = 0
-  private var lastPlaybackStartedAtMs: Double = 0
-  private var lastStartDriftMs: Double = 0
-  private var currentStatus: String = "not_initialized"
-  private var startMarkerWorkItems: [ObjectIdentifier: DispatchWorkItem] = [:]
+private final class SpeakerTestTone {
+  private var player: AVAudioPlayer?
 
-  func attachFlutterController(_ controller: FlutterViewController) {
-    flutterController = controller
+  func play(volume: Double, durationMs: Int) -> [String: Any] {
+    stop()
+    do {
+      try PerformanceAudioOutput.configure()
+      try PerformanceAudioOutput.requireSpeaker()
+      let duration = min(500, max(50, durationMs))
+      let samples = 48 * duration
+      var data = Data()
+      func word(_ value: UInt32, bytes: Int) {
+        for index in 0..<bytes { data.append(UInt8((value >> (index * 8)) & 255)) }
+      }
+      data.append(contentsOf: Array("RIFF".utf8)); word(UInt32(36 + samples * 2), bytes: 4)
+      data.append(contentsOf: Array("WAVEfmt ".utf8)); word(16, bytes: 4)
+      word(1, bytes: 2); word(1, bytes: 2); word(48000, bytes: 4)
+      word(96000, bytes: 4); word(2, bytes: 2); word(16, bytes: 2)
+      data.append(contentsOf: Array("data".utf8)); word(UInt32(samples * 2), bytes: 4)
+      for index in 0..<samples {
+        let fade = min(1, Double(index) / 240, Double(samples - index - 1) / 240)
+        let value = Int16(sin(2 * Double.pi * 440 * Double(index) / 48000) * 32767 * fade)
+        word(UInt32(UInt16(bitPattern: value)), bytes: 2)
+      }
+      let test = try AVAudioPlayer(data: data)
+      player = test
+      test.volume = Float(min(0.2, max(0, volume)))
+      guard test.prepareToPlay(), test.play() else {
+        throw PerformanceAudioOutput.failure("Cannot play speaker test")
+      }
+      return ["mode": "immediate", "durationMs": duration]
+    } catch {
+      stop()
+      return ["mode": "failed", "error": error.localizedDescription]
+    }
   }
+
+  func stop() { player?.stop(); player = nil }
+}
+
+final class PlaybackGeneration {
+  private let lock = NSLock()
+  private var value = 0
+  var current: Int { lock.lock(); defer { lock.unlock() }; return value }
+  @discardableResult func cancel() -> Int {
+    lock.lock(); defer { lock.unlock() }
+    value += 1
+    return value
+  }
+}
+
+private enum PerformanceAudioOutput {
+  static func failure(_ message: String) -> NSError {
+    NSError(domain: "ai.keex.flashlights.audio", code: -1,
+            userInfo: [NSLocalizedDescriptionKey: message])
+  }
+
+  static func configure() throws {
+    let session = AVAudioSession.sharedInstance()
+    try session.setCategory(.playback, mode: .default, options: [])
+    try session.setActive(true, options: [])
+  }
+
+  static func requireSpeaker() throws {
+    guard diagnostics()["outputReady"] as? Bool == true else {
+      throw failure("Built-in speaker output with nonzero volume is required")
+    }
+  }
+
+  static func diagnostics() -> [String: Any] {
+    let session = AVAudioSession.sharedInstance()
+    let outputs = session.currentRoute.outputs
+    let speaker = !outputs.isEmpty && outputs.allSatisfy { $0.portType == .builtInSpeaker }
+    let route = speaker ? "speaker" : (outputs.isEmpty ? "unavailable" : "external")
+    let permission = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+    let device = AVCaptureDevice.default(for: .video)
+    return [
+      "audioRoute": route,
+      "outputRoute": speaker ? "builtInSpeaker" : route,
+      "outputVolume": Double(session.outputVolume),
+      "outputReady": speaker && session.outputVolume > 0,
+      "cameraPermission": permission,
+      "torchAvailable": permission && device?.hasTorch == true && device?.isTorchAvailable == true,
+      "appVersion": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown",
+      "buildNumber": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
+    ]
+  }
+}
+
+final class ElectronicsClipEngine: NSObject, AVAudioPlayerDelegate {
+  private let playbackBridgeQueue = DispatchQueue(label: "ai.keex.flashlights.electronics-bridge", qos: .userInitiated)
+  private let queue = DispatchQueue(label: "ai.keex.flashlights.electronics-audio", qos: .userInitiated)
+  private let generation = PlaybackGeneration()
+  private let windowGeneration = PlaybackGeneration()
+  private weak var flutterController: FlutterViewController?
+  private var idlePlayers: [String: [AVAudioPlayer]] = [:]
+  private var assetURLs: [String: URL] = [:]
+  private var desiredWindow: Set<String> = []
+  private var windowKeys: [String] = []
+  private var windowStatus = "failed"
+  private var activePlayers: [ObjectIdentifier: AVAudioPlayer] = [:]
+  private var componentMix: [String: Double] = ["electronics": 1, "cantamus": 0, "metronome": 0, "reference": 0, "strings": 0]
+  private func componentGain(_ asset: String) -> Double {
+    let component = asset.contains("cantamus-") ? "cantamus" : asset.contains("metronome") ? "metronome" : asset.contains("reference") ? "reference" : asset.contains("strings") ? "strings" : "electronics"
+    return componentMix[component] ?? 0
+  }
+  func setComponentMix(_ values: [String: Double]) {
+    queue.sync {
+      componentMix = values.mapValues { $0.isFinite ? min(1, max(0, $0)) : 0 }
+      for (id, player) in activePlayers {
+        player.volume = Float((voiceGains[id] ?? 1) * componentGain(playerAssets[id] ?? ""))
+      }
+    }
+  }
+  private var mixGain: Double = 1
+  private var voiceGains: [ObjectIdentifier: Double] = [:]
+  func setMixGain(_ value: Double) {
+    queue.sync {
+      mixGain = value
+      voiceGains = voiceGains.filter { activePlayers[$0.key] != nil }
+      for (id, player) in activePlayers {
+        player.volume = Float((voiceGains[id] ?? 1) * mixGain)
+      }
+    }
+  }
+  private var playerAssets: [ObjectIdentifier: String] = [:]
+  private var requestedKeys: [String] = []
+  private var preparedKeys: [String] = []
+  private var failures: [[String: String]] = []
+  private var currentStatus = "failed"
+  private var initialised = false
+  private var lastAsset: String?
+  private var lastError: String?
+  private var requestedStart: Double = 0
+  private var requestedDelay: Double = 0
+  private var scheduledWall: Double = 0
+  private var startedWall: Double = 0
+  private var startDrift: Double = 0
+  private var markers: [ObjectIdentifier: DispatchWorkItem] = [:]
+  private let maxVoices = 5
+
+  override init() {
+    super.init()
+    NotificationCenter.default.addObserver(self, selector: #selector(outputChanged),
+      name: AVAudioSession.routeChangeNotification, object: nil)
+    NotificationCenter.default.addObserver(self, selector: #selector(interrupted(_:)),
+      name: AVAudioSession.interruptionNotification, object: nil)
+  }
+
+  deinit { NotificationCenter.default.removeObserver(self) }
+
+  @objc private func outputChanged() {
+    if PerformanceAudioOutput.diagnostics()["outputReady"] as? Bool != true { stopAll() }
+  }
+
+  @objc private func interrupted(_ notification: Notification) {
+    guard let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+      AVAudioSession.InterruptionType(rawValue: raw) == .began else { return }
+    stopAll()
+  }
+
+  func attachFlutterController(_ controller: FlutterViewController) { flutterController = controller }
 
   func initialize(
     with controller: FlutterViewController,
     assetKeys: [String],
+    hashes: [String: String],
     completion: @escaping (Result<[String: Any], Error>) -> Void
   ) {
+    let ticket = generation.cancel()
+    windowGeneration.cancel()
+    // Flutter lookup runs on its calling thread before entering the audio queue.
+    let lookup = Dictionary(assetKeys.map { ($0, controller.lookupKey(forAsset: $0)) },
+                            uniquingKeysWith: { first, _ in first })
     queue.async {
-      if self.initialised {
-        let payload = self.diagnosticsPayloadLocked()
-        DispatchQueue.main.async {
-          completion(.success(payload))
-        }
-        return
-      }
-
-      self.flutterController = controller
-
+      self.stopActivePlayersLocked()
+      self.idlePlayers.removeAll()
+      self.playerAssets.removeAll()
+      self.assetURLs.removeAll()
+      self.desiredWindow = []
+      self.windowKeys = []
+      self.windowStatus = "failed"
+      self.requestedKeys = Array(Set(assetKeys)).sorted()
+      self.preparedKeys = []
+      self.failures = []
+      self.initialised = false
+      self.currentStatus = "failed"
+      self.lastError = nil
       do {
-        try self.configureSession()
-        self.stopActivePlayersLocked()
-        self.assetURLs.removeAll(keepingCapacity: true)
-        self.idlePlayers.removeAll(keepingCapacity: true)
-        self.playerAssets.removeAll(keepingCapacity: true)
-        self.totalDurationSec = 0
-        self.requestedAssets = assetKeys.count
-        self.currentAssetKey = nil
-        self.lastRequestedAssetKey = nil
-        self.lastResolvedAssetPath = nil
-        self.lastPlaybackError = nil
-        self.lastRequestedStartAtMs = 0
-        self.lastRequestedDelayMs = 0
-        self.lastPlaybackScheduledAtMs = 0
-        self.lastPlaybackStartedAtMs = 0
-        self.lastStartDriftMs = 0
-        self.currentStatus = "initializing"
-
-        var loaded = 0
-        for assetKey in assetKeys {
-          let trimmed = assetKey.trimmingCharacters(in: .whitespacesAndNewlines)
-          guard !trimmed.isEmpty else { continue }
-          guard let url = self.locateAssetURL(assetKey: trimmed) else {
-            continue
-          }
-          self.assetURLs[trimmed] = url
+        try PerformanceAudioOutput.configure()
+        for key in self.requestedKeys {
+          guard ticket == self.generation.current else { break }
           do {
-            let player = try AVAudioPlayer(contentsOf: url)
-            player.delegate = self
-            player.numberOfLoops = 0
-            player.currentTime = 0
-            player.prepareToPlay()
-            self.totalDurationSec += player.duration
-            self.enqueueIdle(player, assetKey: trimmed)
-            loaded += 1
+            guard let expected = hashes[key], expected.count == 64,
+              expected.allSatisfy({ $0.isHexDigit }) else {
+              throw PerformanceAudioOutput.failure("Missing valid SHA-256: \(key)")
+            }
+            guard let url = self.locateAssetURL(key, lookupKey: lookup[key]) else {
+              throw PerformanceAudioOutput.failure("Asset not found: \(key)")
+            }
+            let bytes = try Data(contentsOf: url, options: .mappedIfSafe)
+            let hash = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+            guard hash == expected.lowercased() else {
+              throw PerformanceAudioOutput.failure("Asset SHA-256 mismatch: \(key)")
+            }
+            let probe = try AVAudioPlayer(contentsOf: url)
+            guard probe.prepareToPlay() else {
+              throw PerformanceAudioOutput.failure("Cannot prepare asset: \(key)")
+            }
+            probe.stop()
+            self.assetURLs[key] = url
+            self.preparedKeys.append(key)
           } catch {
-            NSLog("[ElectronicsClipEngine] Failed to warm \(trimmed): \(error)")
+            self.failures.append(["asset": key, "reason": error.localizedDescription])
           }
         }
-
-        if assetKeys.isEmpty {
-          self.currentStatus = "empty"
-        } else if loaded == 0 {
-          self.currentStatus = "failed"
-        } else if loaded == assetKeys.count {
-          self.currentStatus = "ok"
-        } else {
+        if ticket != self.generation.current {
+          self.idlePlayers.removeAll()
+          self.playerAssets.removeAll()
+          self.assetURLs.removeAll()
+          self.preparedKeys = []
+          self.failures.append(["asset": "", "reason": "Preparation cancelled by stop or new generation"])
+        } else if self.preparedKeys.count == self.requestedKeys.count {
+          self.currentStatus = "ready"
+        } else if !self.preparedKeys.isEmpty {
           self.currentStatus = "partial"
         }
-        self.initialised = self.currentStatus != "failed"
+        self.initialised = self.currentStatus == "ready"
+      } catch {
+        self.lastError = error.localizedDescription
+        self.failures.append(["asset": "", "reason": error.localizedDescription])
+      }
+      var payload = self.diagnosticsLocked()
+      payload["status"] = self.currentStatus
+      payload["assets"] = self.preparedKeys
+      payload["missing"] = self.requestedKeys.filter { !self.preparedKeys.contains($0) }
+      payload["count"] = self.preparedKeys.count
+      DispatchQueue.main.async { completion(.success(payload)) }
+    }
+  }
 
-        let payload = self.diagnosticsPayloadLocked()
-        DispatchQueue.main.async {
-          completion(.success(payload))
+  func prepareWindow(_ assetKeys: [String], completion: @escaping ([String: Any]) -> Void) {
+    let ticket = generation.current
+    let windowTicket = windowGeneration.cancel()
+    let keys = Array(Set(assetKeys)).sorted()
+    queue.async {
+      self.windowStatus = "failed"
+      self.windowKeys = []
+      var ready: [String] = []
+      var errors: [[String: String]] = []
+      do {
+        guard keys.count <= 5 else {
+          throw PerformanceAudioOutput.failure("Prepare only current and next section assets")
+        }
+        guard self.initialised, ticket == self.generation.current,
+          windowTicket == self.windowGeneration.current else {
+          throw PerformanceAudioOutput.failure("Electronics inventory is not verified or preparation was cancelled")
+        }
+        self.desiredWindow = Set(keys)
+        // Release evicted idle players. A sounding tail keeps its player until completion.
+        for key in Array(self.idlePlayers.keys) where !self.desiredWindow.contains(key) {
+          for player in self.idlePlayers.removeValue(forKey: key) ?? [] {
+            self.playerAssets.removeValue(forKey: ObjectIdentifier(player))
+          }
+        }
+        for key in keys {
+          guard ticket == self.generation.current, windowTicket == self.windowGeneration.current else { break }
+          do {
+            guard let url = self.assetURLs[key] else {
+              throw PerformanceAudioOutput.failure("Unverified asset: \(key)")
+            }
+            var players = self.idlePlayers[key] ?? []
+            let activeCount = self.activePlayers.keys.filter { self.playerAssets[$0] == key }.count
+            while players.count + activeCount < 2 {
+              let player = try AVAudioPlayer(contentsOf: url)
+              player.delegate = self
+              player.numberOfLoops = 0
+              guard player.prepareToPlay() else {
+                throw PerformanceAudioOutput.failure("Cannot prepare asset: \(key)")
+              }
+              players.append(player)
+              self.playerAssets[ObjectIdentifier(player)] = key
+            }
+            self.idlePlayers[key] = players
+            guard !players.isEmpty else {
+              throw PerformanceAudioOutput.failure("No prepared voice available for \(key)")
+            }
+            ready.append(key)
+          } catch {
+            errors.append(["asset": key, "reason": error.localizedDescription])
+          }
         }
       } catch {
-        self.initialised = false
-        self.currentStatus = "failed"
-        self.sessionConfigured = false
-        DispatchQueue.main.async {
-          completion(.failure(error))
-        }
+        errors.append(["asset": "", "reason": error.localizedDescription])
       }
+      let cancelled = ticket != self.generation.current || windowTicket != self.windowGeneration.current
+      if cancelled { ready = [] }
+      self.windowStatus = !cancelled && errors.isEmpty && ready.count == keys.count ? "ready"
+        : (ready.isEmpty ? "failed" : "partial")
+      self.windowKeys = ready
+      if self.windowStatus == "ready" { self.lastError = nil }
+      let payload: [String: Any] = ["status": self.windowStatus, "assets": ready,
+        "missing": keys.filter { !ready.contains($0) }, "count": ready.count, "failed": errors]
+      DispatchQueue.main.async { completion(payload) }
     }
   }
 
-  func handleAppWillResignActive() {
-    queue.async {
-      self.sessionConfigured = false
-      self.stopActivePlayersLocked()
+  func playAsync(assetKey: String, gain: Double, startDelayMs: Double = 0,
+                 requestedStartAtMs: Double? = nil, offsetSeconds: Double = 0, fadeInSeconds: Double = 0, completion: @escaping ([String: Any]) -> Void) {
+    let ticket = generation.current
+    let deadline = ProcessInfo.processInfo.systemUptime + max(0, startDelayMs) / 1000
+    playbackBridgeQueue.async {
+      let payload = self.play(assetKey: assetKey, gain: gain, startDelayMs: startDelayMs,
+        requestedStartAtMs: requestedStartAtMs, generationTicket: ticket, monotonicDeadline: deadline, offsetSeconds: offsetSeconds, fadeInSeconds: fadeInSeconds)
+      DispatchQueue.main.async { completion(payload) }
     }
   }
 
-  func handleAppDidBecomeActive() {
-    queue.async {
+  func play(assetKey: String, gain: Double, startDelayMs: Double = 0,
+            requestedStartAtMs: Double? = nil, generationTicket: Int? = nil,
+            monotonicDeadline: TimeInterval? = nil, offsetSeconds: Double = 0, fadeInSeconds: Double = 0) -> [String: Any] {
+    let ticket = generationTicket ?? generation.current
+    let deadline = monotonicDeadline ?? (ProcessInfo.processInfo.systemUptime + max(0, startDelayMs) / 1000)
+    let wall = Date().timeIntervalSince1970 * 1000 +
+      (deadline - ProcessInfo.processInfo.systemUptime) * 1000
+    return queue.sync {
+      lastAsset = assetKey
+      requestedStart = requestedStartAtMs ?? 0
+      requestedDelay = max(0, startDelayMs)
+      scheduledWall = wall
+      lastError = nil
       do {
-        try self.configureSession()
-        self.prepareIdlePlayersLocked()
-      } catch {
-        NSLog("[ElectronicsClipEngine] Failed to reactivate audio session: \(error)")
-      }
-    }
-  }
-
-  func play(
-    assetKey: String,
-    gain: Double,
-    startDelayMs: Double = 0,
-    requestedStartAtMs: Double? = nil
-  ) -> [String: Any] {
-    let trimmed = assetKey.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else {
-      return [
-        "mode": "ignored",
-        "error": "Empty asset key"
-      ]
-    }
-    let capped = max(0.0, min(gain, 1.0))
-    var payload: [String: Any] = [:]
-
-    queue.sync {
-      self.lastRequestedAssetKey = trimmed
-      self.lastRequestedStartAtMs = requestedStartAtMs ?? 0
-      self.lastRequestedDelayMs = max(0, startDelayMs)
-      self.lastPlaybackScheduledAtMs = Date().timeIntervalSince1970 * 1000.0 + self.lastRequestedDelayMs
-
-      let url = self.assetURLs[trimmed] ?? self.locateAssetURL(assetKey: trimmed)
-      guard let url else {
-        self.lastResolvedAssetPath = nil
-        self.lastPlaybackError = "Asset not found"
-        NSLog("[ElectronicsClipEngine] Asset not found for \(trimmed)")
-        payload = self.schedulePayloadLocked(mode: "failed")
-        return
-      }
-      self.assetURLs[trimmed] = url
-
-      do {
-        if !self.sessionConfigured {
-          try self.configureSession()
+        guard ticket == generation.current, initialised else {
+          throw PerformanceAudioOutput.failure("Electronics library is not ready or playback was cancelled")
         }
-        let player = try self.dequeuePlayer(for: trimmed)
-        self.lastResolvedAssetPath = url.path
-        player.volume = Float(capped)
-        player.currentTime = 0
-        player.prepareToPlay()
-
+        guard windowStatus == "ready", windowKeys.contains(assetKey) else {
+          throw PerformanceAudioOutput.failure("Current and next section window is not ready")
+        }
+        try PerformanceAudioOutput.requireSpeaker()
+        guard Self.startIsTimely(deadline: deadline, now: ProcessInfo.processInfo.systemUptime) else {
+          throw PerformanceAudioOutput.failure("Stale audio start dropped after native queue delay")
+        }
+        guard activePlayers.count < maxVoices else {
+          throw PerformanceAudioOutput.failure("Electronics overlap limit is \(maxVoices) voices")
+        }
+        guard var players = idlePlayers[assetKey], let player = players.popLast() else {
+          throw PerformanceAudioOutput.failure("Asset is not prepared or all its voices are busy: \(assetKey)")
+        }
+        guard offsetSeconds.isFinite, offsetSeconds >= 0, offsetSeconds < player.duration else {
+          throw PerformanceAudioOutput.failure("Audio offset is outside the prepared recording")
+        }
+        player.currentTime = offsetSeconds
+        idlePlayers[assetKey] = players
         let identifier = ObjectIdentifier(player)
-        self.activePlayers[identifier] = player
-        self.playerAssets[identifier] = trimmed
-        self.currentAssetKey = trimmed
-        self.lastPlaybackError = nil
-
-        if let workItem = self.startMarkerWorkItems[identifier] {
-          workItem.cancel()
+        activePlayers[identifier] = player
+        voiceGains[ObjectIdentifier(player)] = max(0, min(gain, 1))
+        let fade = min(0.2, max(0, fadeInSeconds.isFinite ? fadeInSeconds : 0))
+        player.volume = fade > 0 ? 0 : Float(max(0, min(gain, 1)) * componentGain(assetKey))
+        let remaining = max(0, deadline - ProcessInfo.processInfo.systemUptime)
+        // deviceCurrentTime is a monotonic hardware clock; never reschedule with wall-clock time.
+        let started = remaining > 0.004
+          ? player.play(atTime: player.deviceCurrentTime + remaining)
+          : player.play()
+        guard ticket == generation.current, started else {
+          recycleLocked(player)
+          throw PerformanceAudioOutput.failure("Start failed or playback was cancelled")
         }
-        let scheduledWallClockMs = self.lastPlaybackScheduledAtMs
-        let marker = DispatchWorkItem { [weak self] in
-          guard let self else { return }
-          self.queue.async {
-            self.lastPlaybackStartedAtMs = Date().timeIntervalSince1970 * 1000.0
-            self.lastStartDriftMs = self.lastPlaybackStartedAtMs - scheduledWallClockMs
-            self.startMarkerWorkItems.removeValue(forKey: identifier)
+        if fade > 0 {
+          queue.asyncAfter(deadline: .now() + remaining) { [weak self, weak player] in
+            guard let self, let player, ticket == self.generation.current,
+                  self.activePlayers[identifier] != nil else { return }
+            // Read current gains here, preserving mute/solo changes while waiting.
+            player.setVolume(Float((self.voiceGains[identifier] ?? 0) * self.componentGain(assetKey)), fadeDuration: fade)
           }
         }
-        self.startMarkerWorkItems[identifier] = marker
-
-        let delaySec = self.lastRequestedDelayMs / 1000.0
-        let started: Bool
-        if delaySec > 0.004 {
-          let targetTime = player.deviceCurrentTime + delaySec
-          started = player.play(atTime: targetTime)
-          if started {
-            self.queue.asyncAfter(deadline: .now() + delaySec, execute: marker)
+        if remaining > 0.004 {
+          let marker = DispatchWorkItem { [weak self] in
+            guard let self, ticket == self.generation.current,
+              self.activePlayers[identifier] != nil else { return }
+            // An engine scheduling observation, not a measured acoustic onset.
+            self.startedWall = Date().timeIntervalSince1970 * 1000
+            self.startDrift = (ProcessInfo.processInfo.systemUptime - deadline) * 1000
+            self.markers.removeValue(forKey: identifier)
           }
+          markers[identifier] = marker
+          queue.asyncAfter(deadline: .now() + remaining, execute: marker)
         } else {
-          started = player.play()
-          if started {
-            marker.cancel()
-            self.startMarkerWorkItems.removeValue(forKey: identifier)
-            self.lastPlaybackStartedAtMs = Date().timeIntervalSince1970 * 1000.0
-            self.lastStartDriftMs = self.lastPlaybackStartedAtMs - scheduledWallClockMs
-          }
+          startedWall = Date().timeIntervalSince1970 * 1000
+          startDrift = (ProcessInfo.processInfo.systemUptime - deadline) * 1000
         }
-
-        if !started {
-          throw NSError(
-            domain: "ai.keex.flashlights",
-            code: -11,
-            userInfo: [NSLocalizedDescriptionKey: "AVAudioPlayer failed to start playback"]
-          )
-        }
-        payload = self.schedulePayloadLocked(mode: delaySec > 0.004 ? "scheduled" : "immediate")
+        return schedulePayload(mode: remaining > 0.004 ? "scheduled" : "immediate")
       } catch {
-        self.lastPlaybackError = error.localizedDescription
-        NSLog("[ElectronicsClipEngine] Playback failed for \(trimmed): \(error)")
-        payload = self.schedulePayloadLocked(mode: "failed")
+        lastError = error.localizedDescription
+        windowStatus = "failed"
+        return schedulePayload(mode: "failed")
       }
     }
-
-    return payload
   }
 
   func stopAll() {
+    generation.cancel()
+    windowGeneration.cancel()
+    queue.async { self.stopActivePlayersLocked() }
+  }
+
+  func handleAppWillResignActive() { stopAll() }
+
+  func handleAppDidBecomeActive() {
     queue.async {
-      self.stopActivePlayersLocked()
-      self.currentAssetKey = nil
+      do { try PerformanceAudioOutput.configure() }
+      catch { self.lastError = error.localizedDescription }
+      // Reacquiring the audio session never resumes an interrupted cue.
     }
   }
 
   func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
     queue.async {
-      let identifier = ObjectIdentifier(player)
-      self.activePlayers.removeValue(forKey: identifier)
-      self.startMarkerWorkItems[identifier]?.cancel()
-      self.startMarkerWorkItems.removeValue(forKey: identifier)
-      if let assetKey = self.playerAssets[identifier] {
-        player.currentTime = 0
-        player.prepareToPlay()
-        self.enqueueIdle(player, assetKey: assetKey)
+      if !flag {
+        self.lastError = "Electronics playback did not finish successfully"
+        self.windowStatus = "failed"
       }
-      if self.activePlayers.isEmpty {
-        self.currentAssetKey = nil
-      }
+      self.recycleLocked(player)
     }
   }
 
   func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
     queue.async {
       let identifier = ObjectIdentifier(player)
+      self.markers.removeValue(forKey: identifier)?.cancel()
       self.activePlayers.removeValue(forKey: identifier)
-      self.startMarkerWorkItems[identifier]?.cancel()
-      self.startMarkerWorkItems.removeValue(forKey: identifier)
-      self.lastPlaybackError = error?.localizedDescription ?? "Decode error"
-      NSLog("[ElectronicsClipEngine] Decode error: \(String(describing: error))")
-      if self.activePlayers.isEmpty {
-        self.currentAssetKey = nil
-      }
+      self.playerAssets.removeValue(forKey: identifier)
+      self.lastError = error?.localizedDescription ?? "Electronics decode error"
+      self.currentStatus = "failed"
+      self.initialised = false
+      self.windowStatus = "failed"
     }
   }
 
-  func diagnosticsPayload() -> [String: Any] {
-    var payload: [String: Any] = [:]
-    queue.sync {
-      payload = self.diagnosticsPayloadLocked()
+  func diagnosticsPayload() -> [String: Any] { queue.sync { diagnosticsLocked() } }
+
+  private func recycleLocked(_ player: AVAudioPlayer) {
+    let identifier = ObjectIdentifier(player)
+    guard activePlayers.removeValue(forKey: identifier) != nil else { return }
+    markers.removeValue(forKey: identifier)?.cancel()
+    player.stop()
+    guard let key = playerAssets[identifier], desiredWindow.contains(key) else {
+      playerAssets.removeValue(forKey: identifier)
+      return
     }
-    return payload
+    player.currentTime = 0
+    guard player.prepareToPlay() else {
+      initialised = false
+      currentStatus = "failed"
+      windowStatus = "failed"
+      lastError = "Cannot reprepare electronics player"
+      return
+    }
+    idlePlayers[key, default: []].append(player)
   }
 
   private func stopActivePlayersLocked() {
-    let entries = Array(activePlayers)
-    activePlayers.removeAll(keepingCapacity: true)
-    for (identifier, player) in entries {
-      startMarkerWorkItems[identifier]?.cancel()
-      startMarkerWorkItems.removeValue(forKey: identifier)
-      player.stop()
-      player.currentTime = 0
-      player.prepareToPlay()
-      if let assetKey = playerAssets[identifier] {
-        enqueueIdle(player, assetKey: assetKey)
-      }
-    }
+    markers.values.forEach { $0.cancel() }
+    markers.removeAll()
+    Array(activePlayers.values).forEach { recycleLocked($0) }
   }
 
-  private func diagnosticsPayloadLocked() -> [String: Any] {
-    let idleCount = idlePlayers.values.reduce(0) { $0 + $1.count }
-    return [
+  static func startIsTimely(deadline: TimeInterval, now: TimeInterval) -> Bool {
+    deadline.isFinite && now.isFinite && now - deadline <= 0.250
+  }
+
+  private func diagnosticsLocked() -> [String: Any] {
+    [
       "electronicsStatus": currentStatus,
       "electronicsInitialised": initialised,
+      "electronicsAssets": preparedKeys.count,
+      "electronicsRequested": requestedKeys.count,
+      "electronicsAssetKeys": preparedKeys,
+      "electronicsMissing": requestedKeys.filter { !preparedKeys.contains($0) },
+      "electronicsFailed": failures,
       "electronicsPlayers": activePlayers.count,
-      "electronicsIdlePlayers": idleCount,
-      "electronicsAssets": assetURLs.count,
-      "electronicsRequested": requestedAssets,
-      "electronicsBufferedDurationSec": totalDurationSec,
-      "currentElectronicsAssetKey": currentAssetKey ?? NSNull(),
-      "lastElectronicsAssetKey": lastRequestedAssetKey ?? NSNull(),
-      "lastElectronicsResolvedPath": lastResolvedAssetPath ?? NSNull(),
-      "lastElectronicsError": lastPlaybackError ?? NSNull(),
-      "lastElectronicsRequestedStartAtMs": lastRequestedStartAtMs,
-      "lastElectronicsRequestedDelayMs": lastRequestedDelayMs,
-      "lastElectronicsPlaybackScheduledAtMs": lastPlaybackScheduledAtMs,
-      "lastElectronicsPlaybackStartedAtMs": lastPlaybackStartedAtMs,
-      "lastElectronicsStartDriftMs": lastStartDriftMs
+      "electronicsVoiceLimit": maxVoices,
+      "electronicsGeneration": generation.current,
+      "electronicsWindowStatus": windowStatus,
+      "electronicsWindowAssets": windowKeys,
+      "lastElectronicsAssetKey": lastAsset ?? NSNull(),
+      "lastElectronicsError": lastError ?? NSNull(),
+      "lastElectronicsRequestedStartAtMs": requestedStart,
+      "lastElectronicsRequestedDelayMs": requestedDelay,
+      "lastElectronicsPlaybackScheduledAtMs": scheduledWall,
+      "lastElectronicsPlaybackStartedAtMs": startedWall,
+      "lastElectronicsStartDriftMs": startDrift
     ]
   }
 
-  private func schedulePayloadLocked(mode: String) -> [String: Any] {
-    [
-      "mode": mode,
-      "assetKey": lastRequestedAssetKey ?? NSNull(),
-      "scheduledDelayMs": lastRequestedDelayMs,
-      "requestedStartAtMs": lastRequestedStartAtMs,
-      "scheduledStartAtMs": lastPlaybackScheduledAtMs,
-      "lastKnownStartDriftMs": lastStartDriftMs,
-      "error": lastPlaybackError ?? NSNull()
-    ]
+  private func schedulePayload(mode: String) -> [String: Any] {
+    ["mode": mode, "assetKey": lastAsset ?? NSNull(), "error": lastError ?? NSNull(),
+     "scheduledDelayMs": requestedDelay, "requestedStartAtMs": requestedStart,
+     "scheduledStartAtMs": scheduledWall, "lastKnownStartDriftMs": startDrift]
   }
 
-  private func configureSession() throws {
-    let configure: () throws -> Void = {
-      let session = AVAudioSession.sharedInstance()
-      try session.setCategory(
-        .playback,
-        mode: .default,
-        options: [.mixWithOthers]
-      )
-      try session.setActive(true, options: [])
-    }
-
-    do {
-      if Thread.isMainThread {
-        try configure()
-      } else {
-        var thrownError: Error?
-        DispatchQueue.main.sync {
-          do {
-            try configure()
-          } catch {
-            thrownError = error
-          }
-        }
-        if let thrownError {
-          throw thrownError
-        }
-      }
-      sessionConfigured = true
-    } catch {
-      sessionConfigured = false
-      throw error
-    }
-  }
-
-  private func prepareIdlePlayersLocked() {
-    if idlePlayers.isEmpty { return }
-    let players = idlePlayers.values.flatMap { $0 }
-    DispatchQueue.main.async {
-      for player in players {
-        player.stop()
-        player.currentTime = 0
-        player.prepareToPlay()
-      }
-    }
-  }
-
-  private func dequeuePlayer(for assetKey: String) throws -> AVAudioPlayer {
-    if var players = idlePlayers[assetKey], let player = players.popLast() {
-      idlePlayers[assetKey] = players
-      playerAssets[ObjectIdentifier(player)] = assetKey
-      return player
-    }
-    guard let url = assetURLs[assetKey] ?? locateAssetURL(assetKey: assetKey) else {
-      throw NSError(
-        domain: "ai.keex.flashlights",
-        code: -9,
-        userInfo: [NSLocalizedDescriptionKey: "No electronics asset cached for \(assetKey)"]
-      )
-    }
-    assetURLs[assetKey] = url
-    let player = try AVAudioPlayer(contentsOf: url)
-    player.delegate = self
-    player.numberOfLoops = 0
-    player.currentTime = 0
-    player.prepareToPlay()
-    playerAssets[ObjectIdentifier(player)] = assetKey
-    return player
-  }
-
-  private func enqueueIdle(_ player: AVAudioPlayer, assetKey: String) {
-    playerAssets[ObjectIdentifier(player)] = assetKey
-    var players = idlePlayers[assetKey, default: []]
-    players.append(player)
-    idlePlayers[assetKey] = players
-  }
-
-  private func locateAssetURL(assetKey: String) -> URL? {
+  private func locateAssetURL(_ key: String, lookupKey: String?) -> URL? {
     var candidates: [URL] = []
-    func addCandidate(_ url: URL?) {
-      guard let url else { return }
-      candidates.append(url)
+    if let lookupKey { candidates.append(Bundle.main.bundleURL.appendingPathComponent(lookupKey)) }
+    if let frameworks = Bundle.main.privateFrameworksURL {
+      candidates.append(frameworks.appendingPathComponent("App.framework/flutter_assets").appendingPathComponent(key))
     }
-
-    if let controller = flutterController {
-      let lookupKey = controller.lookupKey(forAsset: assetKey)
-      addCandidate(Bundle.main.bundleURL.appendingPathComponent(lookupKey))
-      if let frameworks = Bundle.main.privateFrameworksURL?
-        .appendingPathComponent("App.framework/flutter_assets") {
-        addCandidate(frameworks.appendingPathComponent(lookupKey))
-      }
-    }
-
-    if let frameworks = Bundle.main.privateFrameworksURL?
-      .appendingPathComponent("App.framework/flutter_assets") {
-      addCandidate(frameworks.appendingPathComponent(assetKey))
-    }
-
-    addCandidate(Bundle.main.bundleURL.appendingPathComponent("flutter_assets/\(assetKey)"))
-
-    let fm = FileManager.default
-    var seen = Set<String>()
-    for url in candidates {
-      let path = url.path
-      if seen.contains(path) { continue }
-      seen.insert(path)
-      if fm.fileExists(atPath: path) {
-        return url
-      }
-    }
-    return nil
+    candidates.append(Bundle.main.bundleURL.appendingPathComponent("flutter_assets").appendingPathComponent(key))
+    return candidates.first { FileManager.default.fileExists(atPath: $0.path) }
   }
 }

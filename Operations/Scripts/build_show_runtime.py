@@ -29,13 +29,13 @@ PROFILE_MANIFEST = {
             "id": "full_version",
             "label": "Full Version",
             "shortLabel": "Full",
-            "runtimeReady": True,
+            "runtimeReady": False,
             "triggerCount": 12,
             "scoreMusicXml": "Engraving/Scores/FlashlightsInTheDark_v26_NewerScoreWithFewerParts.musicxml",
             "triggerPositionSource": "Engraving/Score-Study/full_version_trigger_points.csv",
             "electronicsManifest": "DAW-Production/Audits/electronics_trigger_assets.json",
             "lightShowManifest": "Engraving/Score-Study/twelve_trigger_light_show.json",
-            "notes": "Planned December 2026 runtime profile with twelve macro trigger points and restored middle-section light choreography.",
+            "notes": "Inactive historical V26 reference. Not eligible for the V36 release.",
         },
     ],
 }
@@ -105,8 +105,8 @@ def main() -> int:
     )
     parser.add_argument(
         "--active-profile",
-        default="full_version",
-        choices=["tour_cut", "full_version"],
+        default="v36_rehearsal",
+        choices=["v36_rehearsal", "tour_cut", "full_version"],
         help="Profile to mark as active in the generated manifests.",
     )
     parser.add_argument(
@@ -114,7 +114,23 @@ def main() -> int:
         action="store_true",
         help="Only write show profile metadata and recipe annotations.",
     )
+    parser.add_argument("--audio-manifest", type=Path)
+    parser.add_argument("--check", action="store_true", help="Verify V36 generated copies without writing.")
+    parser.add_argument("--require-ready", action="store_true", help="Fail if the V36 package still lacks audio or acceptance inputs (not physical acceptance).")
+    parser.add_argument("--allow-legacy-runtime-replacement", action="store_true", help="Explicitly replace active copies with INACTIVE historical material for archival testing only.")
     args = parser.parse_args()
+
+    if args.active_profile == "v36_rehearsal":
+        from build_v36_rehearsal_package import generate
+        result = generate(audio_manifest=args.audio_manifest, check=args.check)
+        print(json.dumps({key: result[key] for key in ("showHash", "runtimeReady", "readinessBlockers")}))
+        if args.require_ready and not result["runtimeReady"]:
+            return 1
+        return 0
+    if not args.allow_legacy_runtime_replacement:
+        parser.error("Historical profiles cannot replace V36 without --allow-legacy-runtime-replacement")
+    if args.check or args.audio_manifest or args.require_ready:
+        parser.error("--check, --require-ready and --audio-manifest are V36-only")
 
     sync_profile_manifest(args.active_profile)
 

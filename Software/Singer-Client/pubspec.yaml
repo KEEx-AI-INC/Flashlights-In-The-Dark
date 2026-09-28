@@ -1,7 +1,7 @@
 name: flashlights_client
 description: Remote torch/audio client for Flashlights-in-the-Dark
 publish_to: 'none'
-version: 1.0.5+13
+version: 1.2.0+18
 
 environment:
   # Works with Flutter 3.19 + and Dart 3.7 +
@@ -19,6 +19,7 @@ dependencies:
   # Native audio playback is handled through platform method channels.
   wakelock_plus: ^1.2.5     # Keep the screen awake during performances
   shared_preferences: ^2.5.3  # Persist selected slot between launches
+  crypto: ^3.0.6 # Verify the frozen show package and native audio assets.
 
 dev_dependencies:
   flutter_launcher_icons: ^0.13.1
@@ -29,8 +30,21 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/beat_transport.json
+    - assets/beat_transport_android.json
+    - available-sounds/android-performance/
+    - available-sounds/demon-core/
+    - available-sounds/phone-stems/
+    - available-sounds/primerTones/
     - assets/event_recipes.json
+    - assets/primer_banks.json
     - assets/show_profiles.json
+    - available-sounds/v36-rehearsal/soprano_l1/
+    - available-sounds/v36-rehearsal/soprano_l2/
+    - available-sounds/v36-rehearsal/alto_l1/
+    - available-sounds/v36-rehearsal/alto_l2/
+    - available-sounds/v36-rehearsal/tenor_l/
+    - available-sounds/v36-rehearsal/bass_l/
     - available-sounds/sound-events-LEFT/
     - available-sounds/sound-events-CENTER/
     - available-sounds/sound-events-RIGHT/

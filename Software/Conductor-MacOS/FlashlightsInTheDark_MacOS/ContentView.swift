@@ -10,8 +10,6 @@ struct ContentView: View {
             .onChange(of: phase) { _, newPhase in
                 if newPhase == .active {
                     Task { await state.startNetwork() }
-                } else {
-                    state.shutdown()
                 }
             }
     }

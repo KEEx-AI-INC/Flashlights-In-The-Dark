@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "sourceSHA256": "ead2e90166eab219459ad4db274f6cf25a4ef9d2b46ea92abca0e8988cc0ab5f",
+  "durationSeconds": 441.844458,
+  "assets": {
+    "stereo": {
+      "file": "available-sounds/demon-core/stereo.wav",
+      "sha256": "1e816f597c97cfcec7b47e9add92dc094855de7722148e74fcf94b6f7d7d542b",
+      "truePeakDBTP": -1.0
+    },
+    "left": {
+      "file": "available-sounds/demon-core/left.wav",
+      "sha256": "20502039ddeb9b2236629459d64b304376bc2dff46e0821cb301e0e56b5e6f44",
+      "truePeakDBTP": -1.04
+    },
+    "right": {
+      "file": "available-sounds/demon-core/right.wav",
+      "sha256": "02ca417e29e121575610ff373f216375616d582755353ecbba878869b02e3a3a",
+      "truePeakDBTP": -1.0
+    }
+  },
+  "normalization": "One common stereo normalization before channel split; no per-route trim",
+  "runtimeReady": false
+}

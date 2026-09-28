@@ -4,6 +4,10 @@ struct MenuCommands: Commands {
     let state: ConsoleState
 
     var body: some Commands {
+        CommandGroup(after: .windowArrangement) {
+            Button("Enter / Exit Full Screen") { NSApp.keyWindow?.toggleFullScreen(nil) }
+                .keyboardShortcut("f", modifiers: [.control, .command])
+        }
         CommandGroup(replacing: .saveItem) {
             Button("Save '.flashlights' Session") {
                 state.saveSession()
@@ -23,23 +27,28 @@ struct MenuCommands: Commands {
                 state.triggerCurrentEvent()
             }
             .keyboardShortcut(.space, modifiers: [])
+            .disabled(state.isTransportShortcutSuspended)
             Button("Previous Event") {
                 state.moveToPreviousEvent()
             }
             .keyboardShortcut(.leftArrow, modifiers: [])
+            .disabled(state.isTransportShortcutSuspended)
             Button("Next Event") {
                 state.moveToNextEvent()
             }
             .keyboardShortcut(.rightArrow, modifiers: [])
+            .disabled(state.isTransportShortcutSuspended)
             Divider()
             Button("Jump Back 10 Events") {
                 state.moveEvents(by: -10)
             }
             .keyboardShortcut(.leftArrow, modifiers: [.shift])
+            .disabled(state.isTransportShortcutSuspended)
             Button("Jump Ahead 10 Events") {
                 state.moveEvents(by: 10)
             }
             .keyboardShortcut(.rightArrow, modifiers: [.shift])
+            .disabled(state.isTransportShortcutSuspended)
         }
     }
 }

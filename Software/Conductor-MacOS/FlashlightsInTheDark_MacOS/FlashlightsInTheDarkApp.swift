@@ -16,10 +16,13 @@ struct FlashlightsInTheDarkApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .background(PerformanceWindow().frame(width: 0, height: 0))
                 .onAppear {
                     appDelegate.state = state
                     // Immediately bootstrap network
-                    Task { await state.startNetwork() }
+                    if NSClassFromString("XCTestCase") == nil && ProcessInfo.processInfo.environment["FLASHLIGHTS_DISABLE_NETWORK"] != "1" {
+                        Task { await state.startNetwork() }
+                    }
                 }
         }
         .environmentObject(state)

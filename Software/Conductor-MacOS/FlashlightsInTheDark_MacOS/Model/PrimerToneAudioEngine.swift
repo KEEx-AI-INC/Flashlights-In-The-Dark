@@ -160,6 +160,15 @@ final class PrimerToneAudioEngine {
         }
     }
 
+    func stopAll() {
+        playerQueue.async { [weak self] in
+            guard let self else { return }
+            for node in self.engine.attachedNodes {
+                (node as? AVAudioPlayerNode)?.stop()
+            }
+        }
+    }
+
     private func hostTime(for startAtMs: Double) -> UInt64? {
         let nowMs = Date().timeIntervalSince1970 * 1000.0
         let deltaMs = startAtMs - nowMs

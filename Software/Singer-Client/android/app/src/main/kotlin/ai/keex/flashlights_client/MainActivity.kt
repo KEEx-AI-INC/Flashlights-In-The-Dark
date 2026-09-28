@@ -7,6 +7,9 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.Build
 import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.media.MediaMetadataRetriever
 import android.media.MediaPlayer
 import android.media.SoundPool
@@ -41,13 +44,41 @@ import androidx.core.content.ContextCompat
 class MainActivity : FlutterActivity() {
     private var pendingCameraPermissionResult: MethodChannel.Result? = null
     private var multicastLock: WifiManager.MulticastLock? = null
-    private lateinit var primerAudio: PrimerToneManager
+    private lateinit var primerAudio: ScheduledPrimerEngine
     private lateinit var electronicsAudio: ElectronicsClipManager
+    private lateinit var speakerTest: SpeakerTestTone
+    private val torchCallback = object : CameraManager.TorchCallback() {
+        override fun onTorchModeUnavailable(cameraId: String) {
+            TorchAvailability.cameras[cameraId] = false
+        }
+        override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+            TorchAvailability.cameras[cameraId] = true
+        }
+    }
+    private val outputCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = checkOutputRoute()
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = checkOutputRoute()
+    }
+
+    private fun checkOutputRoute() {
+        if (nativeOutputDiagnostics(applicationContext)["outputReady"] != true) {
+            if (::primerAudio.isInitialized) primerAudio.stopAll()
+            if (::electronicsAudio.isInitialized) electronicsAudio.stopAll()
+            if (::speakerTest.isInitialized) speakerTest.stop()
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        primerAudio = PrimerToneManager(applicationContext)
+        primerAudio = ScheduledPrimerEngine(applicationContext)
         electronicsAudio = ElectronicsClipManager(applicationContext)
+        speakerTest = SpeakerTestTone(applicationContext)
+        runCatching {
+            (getSystemService(Context.CAMERA_SERVICE) as CameraManager)
+                .registerTorchCallback(torchCallback, Handler(Looper.getMainLooper()))
+        }.onFailure { TorchAvailability.lastError = it.message ?: "Torch availability unavailable" }
+        (getSystemService(Context.AUDIO_SERVICE) as AudioManager)
+            .registerAudioDeviceCallback(outputCallback, Handler(Looper.getMainLooper()))
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "ai.keex.flashlights/torch"
@@ -58,6 +89,7 @@ class MainActivity : FlutterActivity() {
                     setTorchLevel(level)
                     result.success(null)
                 } catch (e: Exception) {
+                    TorchAvailability.lastError = e.message ?: "Torch failed"
                     Log.e(TAG, "Torch channel error", e)
                     result.error("TORCH_ERROR", e.message, null)
                 }
@@ -102,9 +134,10 @@ class MainActivity : FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "initializePrimerLibrary" -> {
-                    primerAudio.initialize { outcome ->
+                    val assets = call.argument<List<String>>("assets") ?: emptyList()
+                    primerAudio.initialize(assets) { outcome ->
                         outcome.onSuccess { payload ->
-                            result.success(payload)
+                            result.success(payload + nativeOutputDiagnostics(applicationContext))
                         }.onFailure { error ->
                             result.error("INIT_FAILED", error.message, null)
                         }
@@ -112,12 +145,20 @@ class MainActivity : FlutterActivity() {
                 }
                 "initializeElectronicsLibrary" -> {
                     val assets = call.argument<List<String>>("assets") ?: emptyList()
-                    electronicsAudio.initialize(assets) { outcome ->
+                    val hashes = call.argument<Map<String, String>>("hashes")
+                        ?: call.argument<Map<String, String>>("assetHashes") ?: emptyMap()
+                    electronicsAudio.initialize(assets, hashes) { outcome ->
                         outcome.onSuccess { payload ->
-                            result.success(payload)
+                            result.success(payload + nativeOutputDiagnostics(applicationContext))
                         }.onFailure { error ->
                             result.error("INIT_FAILED", error.message, null)
                         }
+                    }
+                }
+                "prepareElectronicsWindow" -> {
+                    val assets = call.argument<List<String>>("assets") ?: emptyList()
+                    electronicsAudio.prepareWindow(assets) { payload ->
+                        result.success(payload + nativeOutputDiagnostics(applicationContext))
                     }
                 }
                 "playPrimerTone" -> {
@@ -127,10 +168,12 @@ class MainActivity : FlutterActivity() {
                         return@setMethodCallHandler
                     }
                     val volume = (call.argument<Number>("volume") ?: 1.0).toFloat()
-                    primerAudio.play(fileName, volume)
-                    result.success(null)
+                    val delay = (call.argument<Number>("delaySeconds") ?: 0).toDouble()
+                    val offset = (call.argument<Number>("offsetSeconds") ?: 0).toDouble()
+                    primerAudio.play(fileName, volume, delay, offset) { result.success(it) }
                 }
                 "playEventClip" -> {
+                    val offset = (call.argument<Number>("offsetSeconds") ?: 0).toDouble()
                     val assetKey = call.argument<String>("assetKey")
                     if (assetKey == null) {
                         result.error("INVALID_ARGUMENTS", "assetKey missing", null)
@@ -139,24 +182,46 @@ class MainActivity : FlutterActivity() {
                     val volume = (call.argument<Number>("volume") ?: 1.0).toFloat()
                     val startDelayMs = (call.argument<Number>("startDelayMs") ?: 0).toLong()
                     val requestedStartAtMs = call.argument<Number>("requestedStartAtMs")?.toLong()
-                    result.success(
-                        electronicsAudio.play(
+                    electronicsAudio.play(
                             assetKey,
                             volume,
                             startDelayMs,
-                            requestedStartAtMs
-                        )
-                    )
+                            requestedStartAtMs,
+                            offset,
+                            (call.argument<Number>("fadeInSeconds") ?: 0).toDouble()
+                    ) { payload -> result.success(payload + nativeOutputDiagnostics(applicationContext)) }
+                }
+                "setPerformanceMix" -> {
+                    val values = (call.arguments as? Map<*, *>)?.mapNotNull { (k, v) ->
+                        if (k is String && v is Number) k to v.toFloat() else null
+                    }?.toMap() ?: emptyMap()
+                    val required = listOf("master", "electronics", "primers", "cantamus", "metronome", "reference", "strings")
+                    if (required.any { values[it]?.let { v -> !v.isFinite() || v !in 0f..1f } != false }) {
+                        result.error("INVALID_MIX", "Invalid component levels", null)
+                    } else {
+                        val master = values.getValue("master")
+                        primerAudio.setMixGain(master * values.getValue("primers")) {
+                            electronicsAudio.setComponentMix(values.mapValues { master * it.value }) { result.success(true) }
+                        }
+                    }
+                }
+                "playTestTone" -> {
+                    val volume = (call.argument<Number>("volume") ?: 0.15).toFloat()
+                    val duration = (call.argument<Number>("durationMs") ?: 500).toInt()
+                    result.success(speakerTest.play(volume, duration))
                 }
                 "stopPrimerTone" -> {
-                    primerAudio.stopAll()
-                    electronicsAudio.stopAll()
-                    result.success(null)
+                    speakerTest.stop()
+                    var pending = 2
+                    val stopped = { if (--pending == 0) result.success(null) }
+                    primerAudio.stopAll(stopped)
+                    electronicsAudio.stopAll(stopped)
                 }
+                "outputDiagnostics" -> result.success(nativeOutputDiagnostics(applicationContext))
                 "diagnostics" -> {
                     val payload = HashMap(primerAudio.diagnostics())
                     payload.putAll(electronicsAudio.diagnostics())
-                    result.success(payload)
+                    result.success(payload + nativeOutputDiagnostics(applicationContext))
                 }
                 else -> result.notImplemented()
             }
@@ -169,11 +234,18 @@ class MainActivity : FlutterActivity() {
         try {
             val cameraId = cm.cameraIdList.firstOrNull { id ->
                 val chars = cm.getCameraCharacteristics(id)
-                chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-            } ?: throw IllegalStateException("No camera with flash available")
+                chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true &&
+                    (level <= 0 || TorchAvailability.cameras[id] != false)
+            }
+            if (cameraId == null) {
+                // A device without a torch is already dark; STOP must still stop its audio.
+                if (level <= 0) { TorchAvailability.lastError = null; return }
+                throw IllegalStateException("No camera with flash available")
+            }
 
             if (level <= 0.0) {
                 cm.setTorchMode(cameraId, false)
+                TorchAvailability.lastError = null
                 return
             }
 
@@ -185,6 +257,7 @@ class MainActivity : FlutterActivity() {
             } else {
                 cm.setTorchMode(cameraId, true)
             }
+            TorchAvailability.lastError = null
         } catch (e: Exception) {
             Log.e(TAG, "Failed to set torch level to $level", e)
             throw e
@@ -237,11 +310,28 @@ class MainActivity : FlutterActivity() {
 
         val granted = grantResults.isNotEmpty() &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            runCatching {
+                (getSystemService(Context.CAMERA_SERVICE) as CameraManager)
+                    .registerTorchCallback(torchCallback, Handler(Looper.getMainLooper()))
+            }
+        }
         pendingCameraPermissionResult?.success(granted)
         pendingCameraPermissionResult = null
     }
 
+    override fun onPause() {
+        if (::speakerTest.isInitialized) speakerTest.stop()
+        if (::primerAudio.isInitialized) primerAudio.stopAll()
+        if (::electronicsAudio.isInitialized) electronicsAudio.stopAll()
+        runCatching { setTorchLevel(0.0) }
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        (getSystemService(Context.CAMERA_SERVICE) as CameraManager).unregisterTorchCallback(torchCallback)
+        (getSystemService(Context.AUDIO_SERVICE) as AudioManager).unregisterAudioDeviceCallback(outputCallback)
+        if (::speakerTest.isInitialized) speakerTest.stop()
         multicastLock?.let {
             if (it.isHeld) {
                 it.release()
@@ -293,13 +383,17 @@ private class PrimerToneManager(context: Context) {
     private var initialised = false
     private var initialising = false
     private val pendingCallbacks = mutableListOf<(Result<Map<String, Any?>>) -> Unit>()
+    private var requestedAssetKeys: List<String> = emptyList()
+    private var preparedAssetKeys: List<String> = emptyList()
+    private var readinessStatus = "failed"
+    private var lastPlaybackError: String? = null
     private var lastCanonical: String? = null
     private var lastPlaybackStartedAtMs: Long = 0L
 
-    fun initialize(callback: (Result<Map<String, Any?>>) -> Unit) {
+    fun initialize(assetKeys: List<String>, callback: (Result<Map<String, Any?>>) -> Unit) {
         val startInitialisation: Boolean
         synchronized(lock) {
-            if (initialised) {
+            if (initialised && requestedAssetKeys == assetKeys) {
                 callback(Result.success(diagnosticsLocked()))
                 return
             }
@@ -308,17 +402,18 @@ private class PrimerToneManager(context: Context) {
                 return
             }
             initialising = true
+            requestedAssetKeys = assetKeys.distinct()
             startInitialisation = true
         }
 
         if (startInitialisation) {
             executor.execute {
-                val outcome = runCatching { performInitialization() }
+                val outcome = runCatching { performInitialization(assetKeys.distinct()) }
                 val callbacks = mutableListOf<(Result<Map<String, Any?>>) -> Unit>()
                 synchronized(lock) {
                     initialising = false
                     if (outcome.isSuccess) {
-                        initialised = true
+                        initialised = readinessStatus == "ready"
                     }
                     callbacks.addAll(pendingCallbacks)
                     pendingCallbacks.clear()
@@ -330,27 +425,31 @@ private class PrimerToneManager(context: Context) {
         }
     }
 
-    fun play(fileName: String, volume: Float) {
+    fun play(fileName: String, volume: Float): Map<String, Any?> {
         val canonical = canonicalName(fileName)
         val soundId: Int
         val duration: Long
         synchronized(lock) {
             if (!initialised) {
-                Log.w(TAG, "PrimerToneManager play requested before initialisation complete")
-                return
+                lastPlaybackError = "Primer library is not ready"
+                return mapOf("mode" to "failed", "error" to lastPlaybackError)
             }
             soundId = soundIds[canonical] ?: run {
-                Log.w(TAG, "PrimerToneManager missing sound for $fileName")
-                return
+                lastPlaybackError = "Primer asset is not prepared: $fileName"
+                return mapOf("mode" to "failed", "error" to lastPlaybackError)
             }
             duration = durationsMs[canonical] ?: 0L
         }
 
+        if (nativeOutputDiagnostics(appContext)["outputReady"] != true) {
+            lastPlaybackError = "Built-in speaker output with nonzero volume is required"
+            return mapOf("mode" to "failed", "error" to lastPlaybackError)
+        }
         val clamped = volume.coerceIn(0f, 1f)
         val streamId = soundPool.play(soundId, clamped, clamped, /* priority */ 1, /* loop */ 0, /* rate */ 1f)
         if (streamId == 0) {
-            Log.w(TAG, "SoundPool returned streamId=0 for $canonical")
-            return
+            lastPlaybackError = "SoundPool failed to start $canonical"
+            return mapOf("mode" to "failed", "error" to lastPlaybackError)
         }
 
         activeStreams.add(streamId)
@@ -367,6 +466,8 @@ private class PrimerToneManager(context: Context) {
         }
         cleanupTasks[streamId] = cleanup
         handler.postDelayed(cleanup, cleanupDelay)
+        lastPlaybackError = null
+        return mapOf("mode" to "immediate", "assetKey" to canonical)
     }
 
     fun stopAll() {
@@ -403,14 +504,22 @@ private class PrimerToneManager(context: Context) {
         executor.shutdownNow()
     }
 
-    private fun performInitialization(): Map<String, Any?> {
-        val assetKeys = loadPrimerAssetKeys()
+    private fun performInitialization(assetKeys: List<String>): Map<String, Any?> {
+        stopAll()
+        synchronized(lock) {
+            soundIds.values.forEach { soundPool.unload(it) }
+            soundIds.clear()
+            preparedAssetKeys = emptyList()
+            readinessStatus = "failed"
+        }
         if (assetKeys.isEmpty()) {
             synchronized(lock) {
                 soundIds.clear()
                 durationsMs.clear()
                 totalBytes = 0
                 totalDurationMs = 0
+                readinessStatus = "ready"
+                initialised = true
                 activeStreams.clear()
                 cleanupTasks.values.forEach { handler.removeCallbacks(it) }
                 cleanupTasks.clear()
@@ -447,7 +556,7 @@ private class PrimerToneManager(context: Context) {
         }
 
         if (pending.isNotEmpty()) {
-            latch.await()
+            latch.await(15, TimeUnit.SECONDS)
         }
 
         soundPool.setOnLoadCompleteListener(null)
@@ -476,12 +585,21 @@ private class PrimerToneManager(context: Context) {
                     }
                     totalDurationMs += spec.durationMs
                     loadedCount += 1
+                    preparedAssetKeys = preparedAssetKeys + spec.assetKey
                 } else if (spec.soundId != 0) {
                     soundPool.unload(spec.soundId)
                 }
             }
         }
 
+        synchronized(lock) {
+            readinessStatus = when {
+                loadedCount == assetKeys.size -> "ready"
+                loadedCount == 0 -> "failed"
+                else -> "partial"
+            }
+            initialised = readinessStatus == "ready"
+        }
         return diagnostics().toMutableMap().apply {
             this["count"] = loadedCount
         }
@@ -489,6 +607,14 @@ private class PrimerToneManager(context: Context) {
 
     private fun diagnosticsLocked(): HashMap<String, Any?> {
         return hashMapOf(
+            "status" to readinessStatus,
+            "primerStatus" to readinessStatus,
+            "assets" to preparedAssetKeys.sorted(),
+            "primerAssetKeys" to preparedAssetKeys.sorted(),
+            "missing" to requestedAssetKeys.filterNot { it in preparedAssetKeys },
+            "primerMissing" to requestedAssetKeys.filterNot { it in preparedAssetKeys },
+            "count" to preparedAssetKeys.size,
+            "lastPrimerError" to lastPlaybackError,
             "initialised" to initialised,
             "sounds" to soundIds.size,
             "activeStreams" to activeStreams.size,
@@ -501,25 +627,6 @@ private class PrimerToneManager(context: Context) {
         )
     }
 
-    private fun loadPrimerAssetKeys(): List<String> = try {
-        val manifestKey = flutterLoader.getLookupKeyForAsset("AssetManifest.json")
-        val json = assetManager.open(manifestKey).bufferedReader().use { it.readText() }
-        val manifest = JSONObject(json)
-        val keys = mutableListOf<String>()
-        val iterator = manifest.keys()
-        while (iterator.hasNext()) {
-            val key = iterator.next()
-            if (key.startsWith("available-sounds/primerTones/") && key.lowercase().endsWith(".mp3")) {
-                keys.add(key)
-            }
-        }
-        keys.sort()
-        keys
-    } catch (e: Exception) {
-        Log.e(TAG, "Failed to parse AssetManifest for primer tones", e)
-        emptyList()
-    }
-
     private fun preparePendingSounds(assetKeys: List<String>): List<PendingSound> {
         val pending = mutableListOf<PendingSound>()
         for (assetKey in assetKeys) {
@@ -530,12 +637,12 @@ private class PrimerToneManager(context: Context) {
                 val afd = assetManager.openFd(lookupKey)
                 val duration = extractDuration(afd)
                 val bytes = if (afd.length >= 0) afd.length else 0L
-                pending += PendingSound(canonical, afd, null, bytes, duration)
+                pending += PendingSound(assetKey, canonical, afd, null, bytes, duration)
             } catch (openError: IOException) {
                 try {
                     val file = materialiseAsset(lookupKey, canonical)
                     val duration = extractDuration(file)
-                    pending += PendingSound(canonical, null, file, file.length(), duration)
+                    pending += PendingSound(assetKey, canonical, null, file, file.length(), duration)
                 } catch (cacheError: IOException) {
                     Log.e(TAG, "Failed to cache primer $assetKey", cacheError)
                 }
@@ -544,18 +651,8 @@ private class PrimerToneManager(context: Context) {
         return pending
     }
 
-    private fun materialiseAsset(lookupKey: String, canonical: String): File {
-        val target = File(cacheDirectory, canonical)
-        if (target.exists()) {
-            return target
-        }
-        assetManager.open(lookupKey).use { input ->
-            FileOutputStream(target).use { output ->
-                input.copyTo(output)
-            }
-        }
-        return target
-    }
+    private fun materialiseAsset(lookupKey: String, canonical: String): File =
+        verifiedAssetFile(assetManager, cacheDirectory, lookupKey, canonical)
 
     private fun extractDuration(afd: AssetFileDescriptor): Long {
         val retriever = MediaMetadataRetriever()
@@ -599,6 +696,7 @@ private class PrimerToneManager(context: Context) {
     }
 
     private data class PendingSound(
+        val assetKey: String,
         val canonical: String,
         val afd: AssetFileDescriptor?,
         val file: File?,
@@ -613,334 +711,6 @@ private class PrimerToneManager(context: Context) {
         private const val MAX_SOUND_STREAMS = 24
         private const val STREAM_CLEANUP_PADDING_MS = 32L
         private const val DEFAULT_STREAM_DURATION_MS = 4000L
-    }
-}
-
-private class ElectronicsClipManager(context: Context) {
-    private val appContext = context.applicationContext
-    private val assetManager = appContext.assets
-    private val flutterLoader = FlutterInjector.instance().flutterLoader()
-    private val cacheDirectory: File = File(appContext.cacheDir, "electronicsEventClips").apply {
-        if (!exists()) {
-            mkdirs()
-        }
-    }
-    private val executor: ExecutorService = Executors.newCachedThreadPool()
-    private val scheduler: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
-    private val lock = Any()
-    private val activePlayers: MutableMap<Int, MediaPlayer> = mutableMapOf()
-    private val assetFiles: MutableMap<String, File> = mutableMapOf()
-    private val pendingStartTasks: MutableMap<Int, ScheduledFuture<*>> = mutableMapOf()
-    private var nextPlayerId: Int = 1
-    private var initialised = false
-    private var initialising = false
-    private var requestedAssets = 0
-    private val pendingCallbacks = mutableListOf<(Result<Map<String, Any?>>) -> Unit>()
-    private var lastRequestedAssetKey: String? = null
-    private var lastResolvedAssetPath: String? = null
-    private var lastPlaybackError: String? = null
-    private var lastRequestedStartAtMs: Long = 0L
-    private var lastRequestedDelayMs: Long = 0L
-    private var lastPlaybackScheduledAtMs: Long = 0L
-    private var lastPlaybackStartedAtMs: Long = 0L
-    private var lastStartDriftMs: Long = 0L
-
-    fun initialize(assetKeys: List<String>, callback: (Result<Map<String, Any?>>) -> Unit) {
-        val startInitialisation: Boolean
-        synchronized(lock) {
-            if (initialised) {
-                callback(Result.success(diagnosticsLocked()))
-                return
-            }
-            pendingCallbacks.add(callback)
-            if (initialising) {
-                return
-            }
-            initialising = true
-            requestedAssets = assetKeys.size
-            startInitialisation = true
-        }
-
-        if (!startInitialisation) {
-            return
-        }
-
-        executor.execute {
-            val outcome = runCatching { performInitialization(assetKeys) }
-            val callbacks = mutableListOf<(Result<Map<String, Any?>>) -> Unit>()
-            synchronized(lock) {
-                initialising = false
-                if (outcome.isSuccess) {
-                    initialised = true
-                }
-                callbacks.addAll(pendingCallbacks)
-                pendingCallbacks.clear()
-            }
-            callbacks.forEach { cb ->
-                Handler(Looper.getMainLooper()).post { cb(outcome) }
-            }
-        }
-    }
-
-    fun play(
-        assetKey: String,
-        volume: Float,
-        startDelayMs: Long = 0L,
-        requestedStartAtMs: Long? = null
-    ): Map<String, Any?> {
-        val trimmed = assetKey.trim()
-        if (trimmed.isEmpty()) {
-            return hashMapOf(
-                "mode" to "ignored",
-                "error" to "Empty asset key"
-            )
-        }
-        val clamped = volume.coerceIn(0f, 1f)
-        val scheduledDelayMs = startDelayMs.coerceAtLeast(0L)
-        val scheduledStartWallMs = System.currentTimeMillis() + scheduledDelayMs
-        synchronized(lock) {
-            lastRequestedAssetKey = trimmed
-            lastRequestedStartAtMs = requestedStartAtMs ?: 0L
-            lastRequestedDelayMs = scheduledDelayMs
-            lastPlaybackScheduledAtMs = scheduledStartWallMs
-            lastPlaybackError = null
-        }
-        executor.execute {
-            val player = MediaPlayer()
-            val playerId = synchronized(lock) {
-                val id = nextPlayerId++
-                activePlayers[id] = player
-                id
-            }
-
-            try {
-                player.setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .build()
-                )
-
-                val cachedFile = synchronized(lock) { assetFiles[trimmed] }
-                if (cachedFile != null) {
-                    synchronized(lock) {
-                        lastResolvedAssetPath = cachedFile.absolutePath
-                    }
-                    player.setDataSource(cachedFile.absolutePath)
-                } else {
-                    val lookupKey = flutterLoader.getLookupKeyForAsset(trimmed)
-                    try {
-                        assetManager.openFd(lookupKey).use { afd ->
-                            player.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                        }
-                    } catch (openError: IOException) {
-                        val cached = materialiseAsset(lookupKey, trimmed)
-                        synchronized(lock) {
-                            assetFiles[trimmed] = cached
-                            lastResolvedAssetPath = cached.absolutePath
-                        }
-                        player.setDataSource(cached.absolutePath)
-                    }
-                }
-
-                player.setVolume(clamped, clamped)
-                player.setOnCompletionListener { completed ->
-                    removePlayer(playerId, completed)
-                }
-                player.setOnErrorListener { failed, what, extra ->
-                    Log.e(
-                        TAG,
-                        "Electronics clip failed for $trimmed (what=$what, extra=$extra)"
-                    )
-                    removePlayer(playerId, failed)
-                    true
-                }
-                player.prepare()
-                val remainingDelayMs =
-                    (scheduledStartWallMs - System.currentTimeMillis()).coerceAtLeast(0L)
-                val startTask = scheduler.schedule({
-                    val stillActive = synchronized(lock) { activePlayers.containsKey(playerId) }
-                    if (stillActive) {
-                        try {
-                            player.start()
-                            synchronized(lock) {
-                                lastPlaybackStartedAtMs = System.currentTimeMillis()
-                                lastStartDriftMs = lastPlaybackStartedAtMs - scheduledStartWallMs
-                                pendingStartTasks.remove(playerId)
-                            }
-                        } catch (e: Exception) {
-                            synchronized(lock) {
-                                lastPlaybackError = e.message ?: "MediaPlayer failed to start"
-                                pendingStartTasks.remove(playerId)
-                            }
-                            Log.e(TAG, "Failed to start scheduled electronics clip $trimmed", e)
-                            removePlayer(playerId, player)
-                        }
-                    }
-                }, remainingDelayMs, TimeUnit.MILLISECONDS)
-                synchronized(lock) {
-                    pendingStartTasks[playerId] = startTask
-                }
-            } catch (e: Exception) {
-                synchronized(lock) {
-                    lastPlaybackError = e.message ?: "Playback failed"
-                }
-                Log.e(TAG, "Failed to play electronics clip $trimmed", e)
-                removePlayer(playerId, player)
-            }
-        }
-        return synchronized(lock) {
-            schedulePayloadLocked(if (scheduledDelayMs > 4L) "scheduled" else "immediate")
-        }
-    }
-
-    fun stopAll() {
-        val players = synchronized(lock) {
-            val copy = activePlayers.values.toList()
-            pendingStartTasks.values.forEach { it.cancel(false) }
-            pendingStartTasks.clear()
-            activePlayers.clear()
-            copy
-        }
-        players.forEach { player ->
-            try {
-                if (player.isPlaying) {
-                    player.stop()
-                }
-            } catch (_: Exception) {
-            } finally {
-                player.reset()
-                player.release()
-            }
-        }
-    }
-
-    fun activePlayerCount(): Int = synchronized(lock) { activePlayers.size }
-
-    fun diagnostics(): Map<String, Any?> = synchronized(lock) { diagnosticsLocked() }
-
-    fun release() {
-        stopAll()
-        synchronized(lock) {
-            assetFiles.clear()
-            pendingCallbacks.clear()
-            initialised = false
-            initialising = false
-            requestedAssets = 0
-        }
-        executor.shutdownNow()
-        scheduler.shutdownNow()
-    }
-
-    private fun performInitialization(assetKeys: List<String>): Map<String, Any?> {
-        synchronized(lock) {
-            assetFiles.clear()
-        }
-        var warmed = 0
-        for (assetKey in assetKeys) {
-            val trimmed = assetKey.trim()
-            if (trimmed.isEmpty()) {
-                continue
-            }
-            try {
-                val lookupKey = flutterLoader.getLookupKeyForAsset(trimmed)
-                val file = materialiseAsset(lookupKey, trimmed)
-                synchronized(lock) {
-                    assetFiles[trimmed] = file
-                }
-                warmMediaPlayer(file)
-                warmed += 1
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to prewarm electronics clip $trimmed", e)
-            }
-        }
-        val diagnostics = diagnosticsLocked().toMutableMap()
-        diagnostics["count"] = warmed
-        diagnostics["status"] = when {
-            assetKeys.isEmpty() -> "empty"
-            warmed == 0 -> "failed"
-            warmed == assetKeys.size -> "ok"
-            else -> "partial"
-        }
-        return diagnostics
-    }
-
-    private fun diagnosticsLocked(): HashMap<String, Any?> {
-        return hashMapOf(
-            "electronicsInitialised" to initialised,
-            "electronicsAssets" to assetFiles.size,
-            "electronicsRequested" to requestedAssets,
-            "electronicsPlayers" to activePlayers.size,
-            "lastElectronicsAssetKey" to lastRequestedAssetKey,
-            "lastElectronicsResolvedPath" to lastResolvedAssetPath,
-            "lastElectronicsError" to lastPlaybackError,
-            "lastElectronicsRequestedStartAtMs" to lastRequestedStartAtMs,
-            "lastElectronicsRequestedDelayMs" to lastRequestedDelayMs,
-            "lastElectronicsPlaybackScheduledAtMs" to lastPlaybackScheduledAtMs,
-            "lastElectronicsPlaybackStartedAtMs" to lastPlaybackStartedAtMs,
-            "lastElectronicsStartDriftMs" to lastStartDriftMs
-        )
-    }
-
-    private fun removePlayer(playerId: Int, player: MediaPlayer) {
-        synchronized(lock) {
-            activePlayers.remove(playerId)
-            pendingStartTasks.remove(playerId)?.cancel(false)
-        }
-        try {
-            if (player.isPlaying) {
-                player.stop()
-            }
-        } catch (_: Exception) {
-        } finally {
-            player.reset()
-            player.release()
-        }
-    }
-
-    private fun schedulePayloadLocked(mode: String): Map<String, Any?> {
-        return hashMapOf(
-            "mode" to mode,
-            "assetKey" to lastRequestedAssetKey,
-            "scheduledDelayMs" to lastRequestedDelayMs,
-            "requestedStartAtMs" to lastRequestedStartAtMs,
-            "scheduledStartAtMs" to lastPlaybackScheduledAtMs,
-            "lastKnownStartDriftMs" to lastStartDriftMs,
-            "error" to lastPlaybackError
-        )
-    }
-
-    private fun materialiseAsset(lookupKey: String, assetKey: String): File {
-        val target = File(cacheDirectory, assetKey.substringAfterLast("/"))
-        if (target.exists()) {
-            return target
-        }
-        assetManager.open(lookupKey).use { input ->
-            FileOutputStream(target).use { output ->
-                input.copyTo(output)
-            }
-        }
-        return target
-    }
-
-    private fun warmMediaPlayer(file: File) {
-        val player = MediaPlayer()
-        try {
-            player.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build()
-            )
-            player.setDataSource(file.absolutePath)
-            player.prepare()
-        } finally {
-            try {
-                player.reset()
-            } catch (_: Exception) {
-            }
-            player.release()
-        }
     }
 }
 

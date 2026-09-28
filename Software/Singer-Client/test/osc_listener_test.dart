@@ -23,6 +23,14 @@ void main() {
   });
 
   group('resolvePrimerAudioPlayFile', () {
+    test('keeps the selected dry variant and primer playback enabled', () {
+      expect(kPrimerPlaybackEnabled, isTrue);
+      expect(
+        resolvePrimerAudioPlayFile('primerTones/Short3_dry.mp3'),
+        'Short3_dry.mp3',
+      );
+      expect(resolvePrimerAudioPlayFile('Short47_dry.mp3'), 'Short47_dry.mp3');
+    });
     test('normalises short and long primer names', () {
       expect(resolvePrimerAudioPlayFile('short24.mp3'), 'short24.mp3');
       expect(resolvePrimerAudioPlayFile('Long54.mp3'), 'Long54.mp3');
@@ -91,6 +99,8 @@ void main() {
       ];
       expect(interpolateLightLevel(stepped, 500), 0);
       expect(interpolateLightLevel(stepped, 1100), 1);
+      expect(interpolateLightLevel(stepped, 1000), 1);
+      expect(interpolateLightLevel(stepped, 1400), 0);
       expect(interpolateLightLevel(stepped, 1450), 0);
     });
 

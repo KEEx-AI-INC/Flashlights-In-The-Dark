@@ -49,6 +49,7 @@ android {
         targetSdk      = flutter.targetSdkVersion
         versionCode    = flutter.versionCode
         versionName    = flutter.versionName
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     }
 
@@ -83,10 +84,21 @@ kotlin {
 }
 
 dependencies {
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
     implementation(platform("org.jetbrains.kotlin:kotlin-bom:2.2.0"))
 }
 
 flutter {
     // Points the Android build to the Flutter module (two dirs up from /android)
     source = "../.."
+}
+
+// iOS keeps its verified lossless package. Android ships only its AAC derivatives.
+// Flutter's Copy task cleans the merged asset output before each copy.
+tasks.withType<Copy>().configureEach {
+    if (name.startsWith("copyFlutterAssets")) {
+        exclude("flutter_assets/available-sounds/demon-core/**")
+        exclude("flutter_assets/available-sounds/phone-stems/**")
+    }
 }

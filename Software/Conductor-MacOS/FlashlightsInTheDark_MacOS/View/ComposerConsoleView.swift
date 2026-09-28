@@ -13,10 +13,16 @@ private struct StaffModuleDescriptor: Identifiable {
 
 struct ComposerConsoleView: View {
     @EnvironmentObject var state: ConsoleState
+    @StateObject private var participation = ParticipationRegistry()
 
     @State private var showRouting = false
     @State private var strobeOn = false
     @State private var sidebarPinned = true
+    @State private var benchSlotsText = ""
+    @State private var showAdvanced = false
+    @State private var selectedTestSlot = 0
+    @State private var testPrimerIndex = 24
+    @FocusState private var benchSlotsFocused: Bool
 
     private var stageModules: [StaffModuleDescriptor] {
         LightStaff.stageOrder.map { StaffModuleDescriptor(staff: $0) }
@@ -27,7 +33,7 @@ struct ComposerConsoleView: View {
     }
 
     private var preflightLabel: String {
-        "\(state.connectedPerformanceDeviceCount)/\(state.expectedDeviceCount) connected"
+        "\(state.preparedDeviceCount)/\(state.expectedDeviceCount) prepared"
     }
 
     var body: some View {
@@ -43,7 +49,60 @@ struct ComposerConsoleView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 20) {
-                        headerCard
+                        Text("Flashlights in the Dark · Performance Console").font(.title.bold())
+                        MusicalPlaybackView()
+                        PremiereStageView(participation: participation)
+                        ConsoleSectionCard {
+                            Text(state.diagnosticSlot == nil ? "Isolated phone TEST" : "TEST ACTIVE · production arming disabled").font(.headline).foregroundStyle(.orange)
+                            HStack {
+                                Picker("Connected phone", selection: $selectedTestSlot) {
+                                    Text("Select explicitly").tag(0)
+                                    ForEach(state.diagnosticSelectableSlots, id: \.self) { Text(state.singerLabel(for: $0)).tag($0) }
+                                }.frame(width: 230).disabled(state.diagnosticSlot != nil)
+                                Button("Enter TEST") { Task { await state.runDiagnostic(slot: selectedTestSlot, action: "enter") } }
+                                    .disabled(state.isArmed || state.diagnosticSlot != nil || state.diagnosticBusy || selectedTestSlot == 0 || state.panicLatched)
+                                Stepper("MIDI \(testPrimerIndex + 36)", value: $testPrimerIndex, in: 1...47).frame(width: 130)
+                                Button("Audition \(state.dryPrimerTones ? "Dry" : "Normal") · 4 sec") {
+                                    Task { await state.runDiagnostic(slot: selectedTestSlot, action: "primer", file: "Short\(testPrimerIndex)\(state.dryPrimerTones ? "_dry" : "").mp3") }
+                                }.disabled(state.diagnosticSlot == nil || state.diagnosticBusy || !state.primerPlaybackEnabled)
+                                Button("Light · 0.5 sec") { Task { await state.runDiagnostic(slot: selectedTestSlot, action: "light") } }
+                                    .disabled(state.diagnosticSlot == nil || state.diagnosticBusy)
+                                Button("End TEST / STOP") { state.panicAllStop() }.tint(.red)
+                            }
+                            Text(state.diagnosticMessage).font(.caption)
+                        }
+                        ConsoleSectionCard {
+                            HStack {
+                                Picker("Performance network", selection: $state.selectedPerformanceInterface) {
+                                    Text("Automatic (all interfaces)").tag("")
+                                    ForEach(state.performanceInterfaces, id: \.self) { Text($0).tag($0) }
+                                }.frame(width: 330).disabled(state.isArmed)
+                                Button("Apply & start fresh session") { Task { await state.applyPerformanceNetwork() } }
+                                    .disabled(state.isArmed || state.isChangingSession)
+                                Button("Export Network Log") { state.exportNetworkLog() }
+                            }
+                            if !state.latestNetworkFailure.isEmpty {
+                                Text(state.latestNetworkFailure).font(.caption).foregroundStyle(.orange).textSelection(.enabled)
+                                Text("Check the selected network, Local Network permission, and UDP 9000 reachability. Security settings are never changed automatically.").font(.caption)
+                            }
+                        }
+                        ConsoleSectionCard {
+                            HStack {
+                                Text("Primer tones")
+                                Toggle(state.primerPlaybackEnabled ? "Primer triggers ON" : "Primer triggers OFF", isOn: $state.primerPlaybackEnabled)
+                                    .toggleStyle(.switch)
+                                Button(state.dryPrimerTones ? "Dry — switch to Normal" : "Normal — switch to Dry") {
+                                    state.dryPrimerTones.toggle()
+                                }
+                                Text("Selects the TEST primer bank. Production primer scheduling and MIDI routes await the approved V36 audio package.")
+                                    .font(.caption)
+                            }
+                            Text("OFF prevents new discrete primer attacks. Already-triggered tones finish; STOP cancels all outputs. Primers embedded in the full reference mix cannot be muted separately.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        rehearsalTransport
+                        Button(showAdvanced ? "Hide advanced controls" : "Show advanced controls") { showAdvanced.toggle() }
+                        if showAdvanced {
                         summaryGrid(availableWidth: geometry.size.width)
 
                         if wideLayout {
@@ -67,8 +126,30 @@ struct ComposerConsoleView: View {
                         }
 
                         footerCard
+                        }
                     }
                     .padding(24)
+                }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    HStack(spacing: 14) {
+                        Text(state.isArmed ? "ARMED" : "SAFE").font(.headline)
+                        VStack(alignment: .leading) {
+                            Text("Current: \(state.eventRecipes.indices.contains(state.currentEventIndex) ? state.eventRecipes[state.currentEventIndex].scoreLabel ?? "Section \(state.currentEventIndex + 1)" : "—")")
+                            Text("Next: \(state.eventRecipes.indices.contains(state.currentEventIndex + 1) ? state.eventRecipes[state.currentEventIndex + 1].scoreLabel ?? "Section \(state.currentEventIndex + 2)" : "End")").font(.caption)
+                        }.lineLimit(1)
+                        Text("\(state.ensembleOnlineSlots.count) online · \(state.ensembleReadyCount) ready").font(.caption)
+                        Text("Available ensemble").font(.caption.bold())
+                            .help("Use Play phones below. Ready online phones participate independently; legacy section controls are under Advanced.")
+                        Button("STOP") { state.panicAllStop() }.tint(.red)
+                        Button(state.dryPrimerTones ? "Dry" : "Normal") { state.dryPrimerTones.toggle() }
+                        Toggle("Primer triggers", isOn: $state.primerPlaybackEnabled).toggleStyle(.switch)
+                            .help("Enables new discrete primer attacks. Already-triggered tones finish; STOP cancels all output. Does not mute primers baked into reference audio.")
+                        Toggle("Phone-primer monitor", isOn: $state.macAudioMonitoring).toggleStyle(.checkbox)
+                        Spacer()
+                        Button("Exit / Enter Full Screen") { NSApp.keyWindow?.toggleFullScreen(nil) }
+                    }
+                    .padding(12)
+                    .background(Color.deepPurple)
                 }
                 .sheet(isPresented: $showRouting) {
                     RoutingView()
@@ -92,6 +173,18 @@ struct ComposerConsoleView: View {
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
                 )
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Live phones: \(state.ensembleOnlineSlots.count) Online · \(state.ensemblePreparingCount) Preparing · \(state.ensembleReadyCount) Ready · \(state.ensembleAttentionCount) Needs attention")
+                                .font(.caption.bold())
+                            Text(state.panicLatched ? "STOP latched · Fresh session to recover" : "Available ensemble · each phone must pass readiness")
+                                .font(.caption2).foregroundStyle(.secondary)
+                        }.padding(.leading, 18).help(state.ensembleAttentionSummary)
+                        Spacer(minLength: 0)
+                        SuppliedPhonesView(participation: participation)
+                    }.background(Color.deepPurple)
+                }
             }
         }
         .onChange(of: state.strobeActive) { _, _ in
@@ -105,6 +198,9 @@ struct ComposerConsoleView: View {
         }
         .onChange(of: state.slowGlowRampActive) { _, _ in
             updateStrobeAnimation()
+        }
+        .onChange(of: benchSlotsFocused) { _, focused in
+            state.isTransportShortcutSuspended = focused
         }
     }
 
@@ -133,7 +229,7 @@ struct ComposerConsoleView: View {
                     title: "Connected Devices",
                     value: "\(state.connectedPerformanceDeviceCount)",
                     subtitle: "Expected \(state.expectedDeviceCount)",
-                    tint: state.canArmStrict ? .green : .orange,
+                    tint: state.canArmCurrentSession ? .green : .orange,
                     symbol: "dot.radiowaves.left.and.right"
                 )
                 .frame(width: cardWidth)
@@ -185,6 +281,10 @@ struct ComposerConsoleView: View {
 
     private func mainStageColumn(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 20) {
+            if state.hasRehearsalPackage {
+                Text("V36 · 30 primary routes + 6 reserves · Use the private seating editor above to assign positions.")
+                    .font(.caption)
+            } else {
             ConsoleSectionCard {
                 VStack(alignment: .leading, spacing: 16) {
                     sectionHeader(
@@ -259,6 +359,7 @@ struct ComposerConsoleView: View {
                 }
             }
 
+            }
             EventTriggerStrip()
                 .environmentObject(state)
         }
@@ -348,15 +449,70 @@ struct ComposerConsoleView: View {
         return .blue
     }
 
+    private var rehearsalTransport: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("V36 rehearsal · Jon follows Clare").font(.title2.bold())
+            Text(state.sessionScopeLabel).font(.headline).foregroundStyle(state.isBenchSession ? .yellow : .white)
+            Text(state.rehearsalPackageStatus).foregroundStyle(.orange)
+            Text(state.preparationStatus).font(.headline)
+            HStack {
+                Button("Previous") { state.moveToPreviousEvent() }
+                Button("Prepare (P)") { state.prepareCurrentEvent() }.disabled(state.panicLatched || state.isChangingSession)
+                Button("GO (Space)") { state.triggerCurrentEvent() }
+                    .disabled(!state.isArmed || !state.canArmCurrentSession || state.isCueDispatching)
+                    .tint(.green)
+                Button("Next") { state.moveToNextEvent() }
+                Toggle("Hold next preparation", isOn: $state.holdNext).toggleStyle(.checkbox)
+                Spacer()
+                Button("STOP (Esc)") { state.panicAllStop() }.tint(.red)
+                Button("Fresh session") { state.recoverWithFreshSession() }.disabled(state.isArmed || state.isChangingSession)
+            }
+            HStack {
+                Button("Tap tempo (T)") { state.tapTempo() }
+                Text(state.tappedTempoBPM > 0 ? String(format: "%.1f BPM · reference only", state.tappedTempoBPM) : "Tap reference tempo")
+                Text("Next cue light level")
+                Slider(value: $state.intensityScale, in: 0...1).frame(width: 160)
+                Text("\(Int(state.intensityScale * 100))%")
+                Spacer()
+                Text(state.wakeProtectionActive ? "Mac wake protection active" : "Mac wake protection inactive")
+            }
+            Text("Audio sections play at their recorded tempo. Taps are a reference; they do not stretch audio or retime the current section.")
+                .font(.caption).foregroundStyle(.secondary)
+            DisclosureGroup("Physical bench · explicitly select 2 or 6 phones") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Subset testing only. Requires the approved V36 package and the same clock, output and preparation checks. This does not prove 36-phone readiness.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Text("Matching discovered slots: \(state.benchSelectableSlots.map(String.init).joined(separator: ", "))").font(.caption)
+                    HStack {
+                        TextField("Actual slots, comma-separated", text: $benchSlotsText)
+                            .textFieldStyle(.roundedBorder).frame(maxWidth: 280).focused($benchSlotsFocused)
+                        Button("Start new BENCH session") {
+                            benchSlotsFocused = false
+                            Task { await state.startBenchSession(slotList: benchSlotsText) }
+                        }
+                        Button("Return to PRODUCTION 36") {
+                            benchSlotsFocused = false
+                            Task { await state.returnToProductionSession() }
+                        }.disabled(!state.isBenchSession)
+                    }.disabled(state.isArmed || state.isChangingSession)
+                    Text("Changing mode stops the prior session. Bench identities are pinned; other slots receive no section cues. Reserve takeover remains manual.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }.padding(.top, 8)
+            }
+        }
+        .padding(20)
+        .background(.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 16))
+    }
+
     private var headerIdentity: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Flashlights in the Dark")
                 .font(.system(size: 32, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("Conductor Console")
+            Text(state.isBenchSession ? "BENCH ONLY · Physical Subset Test" : "Performance Operator Console")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Color.mintGlow)
-            Text("Six-stage module view with left-to-right seat numbering, trigger navigation, and direct section control.")
+            Text("Prepare the next section, follow Clare, and perform the cues from this Mac.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -366,8 +522,8 @@ struct ComposerConsoleView: View {
         VStack(alignment: alignment, spacing: 10) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
-                    StatusPill(title: state.isArmed ? "ARMED" : "SAFE", value: state.isArmed ? "Concert cues live" : "Cues blocked", tint: state.isArmed ? .red : .orange)
-                    StatusPill(title: "Preflight", value: preflightLabel, tint: state.canArmStrict ? .green : .orange)
+                    StatusPill(title: state.isBenchSession ? "BENCH" : (state.isArmed ? "ARMED" : "SAFE"), value: state.isArmed ? "Selected cues live" : "Cues blocked", tint: state.isArmed ? .red : .orange)
+                    StatusPill(title: "Preflight", value: preflightLabel, tint: state.canArmCurrentSession ? .green : .orange)
                     if let profile = state.activeShowProfile {
                         StatusPill(
                             title: "Profile",
@@ -378,8 +534,8 @@ struct ComposerConsoleView: View {
                 }
 
                 VStack(alignment: alignment, spacing: 8) {
-                    StatusPill(title: state.isArmed ? "ARMED" : "SAFE", value: state.isArmed ? "Concert cues live" : "Cues blocked", tint: state.isArmed ? .red : .orange)
-                    StatusPill(title: "Preflight", value: preflightLabel, tint: state.canArmStrict ? .green : .orange)
+                    StatusPill(title: state.isBenchSession ? "BENCH" : (state.isArmed ? "ARMED" : "SAFE"), value: state.isArmed ? "Selected cues live" : "Cues blocked", tint: state.isArmed ? .red : .orange)
+                    StatusPill(title: "Preflight", value: preflightLabel, tint: state.canArmCurrentSession ? .green : .orange)
                     if let profile = state.activeShowProfile {
                         StatusPill(
                             title: "Profile",
@@ -716,10 +872,10 @@ private struct TransportPanel: View {
                     Stepper(
                         "Cue lead: \(state.eventTriggerLeadTimeMs) ms",
                         value: $state.eventTriggerLeadTimeMs,
-                        in: 0...500,
+                        in: 50...500,
                         step: 10
                     )
-                    Text("How far ahead event triggers are scheduled when you press Space. Higher values trade a bit more fixed delay for tighter device alignment.")
+                    Text("Phones play preloaded sounds at the scheduled time. Keep at least 50 ms of lead; increase it if measured network delay exceeds the current setting.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -767,7 +923,7 @@ private struct TransportPanel: View {
     }
 
     private var armButton: some View {
-        Button(state.isArmed ? "DISARM" : "ARM") {
+        Button(state.isArmed ? "DISARM" : (state.isBenchSession ? "ARM BENCH" : "ARM")) {
             if state.isArmed {
                 state.disarmConcertMode()
             } else {
@@ -775,16 +931,16 @@ private struct TransportPanel: View {
             }
         }
         .buttonStyle(.borderedProminent)
-        .tint(state.isArmed ? .red : (state.canArmStrict ? .green : .orange))
+        .tint(state.isArmed ? .red : (state.canArmCurrentSession ? .green : .orange))
     }
 
     private var armOverrideButton: some View {
-        Button("ARM Override") {
+        Button("Readiness required") {
             _ = state.armConcertMode(override: true)
         }
         .buttonStyle(.bordered)
         .tint(.orange)
-        .disabled(state.isArmed || state.canArmStrict)
+        .disabled(true)
     }
 
     private var panicButton: some View {
@@ -936,15 +1092,10 @@ private struct ValidationPanel: View {
             VStack(alignment: .leading, spacing: 14) {
                 ConsoleSectionHeader(
                     title: "Rehearsal Validation",
-                    subtitle: "Sweep all trigger points, wait for acknowledgements, then export a run report."
+                    subtitle: "Record each deliberately performed section's receipts. Physical sound and light checks remain separate."
                 )
 
-                Stepper(
-                    "Dwell per trigger: \(state.validationDwellMs) ms",
-                    value: $state.validationDwellMs,
-                    in: 500...8000,
-                    step: 100
-                )
+                Text("Prepare → ARM → GO → Record check").font(.caption)
 
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) {
@@ -1005,7 +1156,7 @@ private struct ValidationPanel: View {
     }
 
     private var startStopButton: some View {
-        Button(state.isValidationRunning ? "Stop Validation" : "Run Validation") {
+        Button("Record section check") {
             if state.isValidationRunning {
                 state.stopValidationRun()
             } else {

@@ -7,6 +7,7 @@ public enum OscAddress: String {
     case audioPlay = "/audio/play"
     case audioStop = "/audio/stop"
     case eventTrigger = "/event/trigger"
+    case prepare = "/prepare"
     case panicAllStop = "/panic/all-stop"
     case micRecord = "/mic/record"
     case sync      = "/sync"

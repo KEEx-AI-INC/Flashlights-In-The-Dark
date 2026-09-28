@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import Combine
 import SwiftUI
 import AppKit
@@ -129,9 +130,13 @@ private struct TriggerCueContext {
     let sentAt: Date
     let targetSlots: [Int]
     let failuresBySlot: [Int: String]
+    let identitiesBySlot: [Int: CueIdentity]
+    let startAtMs: Double
+    let intensityScale: Double
 }
 
 public struct TriggerValidationResult: Identifiable {
+    public let sessionScope: String
     public let eventId: Int
     public let measureText: String
     public let beatText: String
@@ -166,13 +171,15 @@ private struct ConsoleSlotInfo: Codable {
 
 @MainActor
 public final class ConsoleState: ObservableObject, Sendable {
+    private let networkingAllowed: Bool
     private let diagnostics = NetworkDiagnostics()
     private lazy var broadcasterTask: Task<OscBroadcaster, Error> = Task {
-        try await OscBroadcaster(diagnostics: diagnostics)
+        guard networkingAllowed else { throw CancellationError() }
+        return try await OscBroadcaster(diagnostics: diagnostics)
     }
     // Track ongoing run processes to monitor connection/state
     private var runProcesses: [Int: Process] = [:]
-    private let midi = MIDIManager()
+    private lazy var midi = MIDIManager(enabled: networkingAllowed)
     private let eventLoader = EventRecipeLoader()
     private let showProfileLoader = ShowProfileLoader()
     private let primerAudioEngine = PrimerToneAudioEngine()
@@ -200,6 +207,98 @@ public final class ConsoleState: ObservableObject, Sendable {
     }
     /// Recent MIDI messages for debugging
     @Published public var midiLog: [String] = []
+    @Published var stageLightEvent: EventRecipe?
+    @Published var stageLightStart: Date?
+    @Published var stageLightIntensity: Double = 1
+    @Published var stageLightTargetSlots: Set<Int> = []
+    @Published var phoneOutputStatus: [Int: PhoneOutputStatus] = [:]
+    @Published var diagnosticSlot: Int?
+    @Published var diagnosticBusy = false
+    @Published var diagnosticMessage = "TEST is isolated from production readiness."
+    private var diagnosticDeviceId: String?
+
+    var beatSelectableSlots: [Int] {
+        clientReadiness.values.filter { $0.sessionId == showSessionId &&
+            Date().timeIntervalSince($0.receivedAt) <= 18 && !conflictingSlots.contains($0.slot)
+        }.map(\.slot).sorted()
+    }
+
+    public var diagnosticSelectableSlots: [Int] {
+        clientReadiness.values.filter {
+            $0.sessionId == showSessionId && $0.diagnosticCapability == "test-output-1" &&
+            !conflictingSlots.contains($0.slot) && phoneOutputStatus[$0.slot]?.isFresh(at: Date()) == true
+        }.map(\.slot).sorted()
+    }
+
+    public func runDiagnostic(slot: Int, action: String, file: String = "") async {
+        guard action != "primer" || primerPlaybackEnabled else {
+            diagnosticMessage = "Primer playback disabled · no new primer attacks"
+            return
+        }
+        let primerRevision = primerPlaybackRevision
+        guard !isArmed, !panicLatched, !diagnosticBusy, !isChangingSession,
+              diagnosticSelectableSlots.contains(slot), let readiness = clientReadiness[slot] else { return }
+        if action == "enter" {
+            guard diagnosticSlot == nil else { return }
+            cancelPerformanceWork()
+            diagnosticSlot = slot
+            diagnosticDeviceId = readiness.deviceId
+        }
+        guard diagnosticSlot == slot, diagnosticDeviceId == readiness.deviceId else { return }
+        diagnosticBusy = true
+        defer { diagnosticBusy = false }
+        let session = showSessionId
+        diagnosticMessage = "TEST phone \(slot) · \(action == "enter" ? "preparing verified primer banks…" : action)"
+        do {
+            let broadcaster = try await broadcasterTask.value
+            guard !panicLatched, diagnosticSlot == slot, session == showSessionId else { return }
+            guard action != "primer" || (primerPlaybackEnabled && primerRevision == primerPlaybackRevision) else { return }
+            let identity = try await broadcaster.sendDiagnostic(slot: slot, deviceId: readiness.deviceId, action: action, file: file)
+            for _ in 0..<300 {
+                guard !panicLatched, session == showSessionId, diagnosticSlot == slot else { return }
+                if let (ack, _) = cueAcknowledgements[identity.cueId] {
+                    guard ack.successful else { throw NSError(domain: "PhoneTEST", code: 1, userInfo: [NSLocalizedDescriptionKey: ack.detail.isEmpty ? "Phone rejected or failed its output operation." : ack.detail]) }
+                    diagnosticMessage = "TEST phone \(slot) · \(action) accepted natively · verify sound/light physically"
+                    return
+                }
+                try await Task.sleep(nanoseconds: 100_000_000)
+            }
+            throw NSError(domain: "PhoneTEST", code: 2, userInfo: [NSLocalizedDescriptionKey: "No successful phone acknowledgment within 30 seconds."])
+        } catch {
+            diagnosticMessage = "TEST failed: \(error.localizedDescription) · STOP latched"
+            panicAllStop()
+        }
+    }
+    private var primerPlaybackRevision = 0
+    /// Gates new discrete primer attacks, not primers embedded in reference audio.
+    /// Already dispatched four-second sounds finish; emergency STOP cancels outputs.
+    @Published public var primerPlaybackEnabled = false {
+        didSet {
+            guard oldValue != primerPlaybackEnabled else { return }
+            primerPlaybackRevision += 1
+            prepareTask?.cancel()
+            prepareTask = nil
+            preparedEventId = nil
+            preparedDeviceCount = 0
+            isArmed = false
+            preparationStatus = "Primer playback changed · Prepare again"
+        }
+    }
+    @Published public var dryPrimerTones = true {
+        didSet {
+            if oldValue != dryPrimerTones {
+                prepareTask?.cancel()
+                prepareTask = nil
+                preparedEventId = nil
+                preparedDeviceCount = 0
+                isArmed = false
+                preparationStatus = "Primer bank changed · Prepare again"
+            }
+        }
+    }
+    @Published public var macAudioMonitoring = false {
+        didSet { if !macAudioMonitoring { primerAudioEngine.stopAll() } }
+    }
 
     // Event timeline & audio routing
     @Published public private(set) var eventRecipes: [EventRecipe] = [] {
@@ -242,6 +341,409 @@ public final class ConsoleState: ObservableObject, Sendable {
         }
     }
 
+    @Published var seatPlaybackConfigurations: [String: SeatPlaybackConfiguration] = {
+        guard let data = UserDefaults.standard.data(forKey: "seatPlaybackConfigurations"),
+              let saved = try? JSONDecoder().decode([String: SeatPlaybackConfiguration].self, from: data) else { return [:] }
+        return saved
+    }()
+
+    func seatPlaybackConfiguration(_ seat: String) -> SeatPlaybackConfiguration {
+        seatPlaybackConfigurations[seat] ?? SeatPlaybackConfiguration()
+    }
+    func saveSeatPlaybackConfiguration(_ seat: String, _ configuration: SeatPlaybackConfiguration) {
+        var configuration = configuration
+        configuration.audioOffsetMs = configuration.audioOffsetMs.isFinite ? min(2000, max(-2000, configuration.audioOffsetMs)) : 0
+        configuration.lightOffsetMs = configuration.lightOffsetMs.isFinite ? min(2000, max(-2000, configuration.lightOffsetMs)) : 0
+        seatPlaybackConfigurations[seat] = configuration
+        if let data = try? JSONEncoder().encode(seatPlaybackConfigurations) {
+            UserDefaults.standard.set(data, forKey: "seatPlaybackConfigurations")
+        }
+        beatPreparedPosition = nil
+        beatTransportStatus = "Seat settings saved · Prepare again for routing, enable and timing changes."
+    }
+    @Published var phoneMutedComponents = Set(UserDefaults.standard.stringArray(forKey: "phoneMutedComponents") ?? [])
+    @Published var phoneSoloedComponents = Set(UserDefaults.standard.stringArray(forKey: "phoneSoloedComponents") ?? [])
+    func togglePhoneMute(_ id: String) {
+        if !phoneMutedComponents.insert(id).inserted { phoneMutedComponents.remove(id) }
+        UserDefaults.standard.set(Array(phoneMutedComponents), forKey: "phoneMutedComponents")
+        phoneMixTask?.cancel(); phoneMixTask = Task { await applyPhoneMix() }
+    }
+    func togglePhoneSolo(_ id: String) {
+        if !phoneSoloedComponents.insert(id).inserted { phoneSoloedComponents.remove(id) }
+        UserDefaults.standard.set(Array(phoneSoloedComponents), forKey: "phoneSoloedComponents")
+        phoneMixTask?.cancel(); phoneMixTask = Task { await applyPhoneMix() }
+    }
+    func phoneComponentLevel(_ id: String, fallback: Double) -> Double {
+        MixerAudibility.allows(id, muted: phoneMutedComponents, soloed: phoneSoloedComponents) ? (phoneMixLevels[id] ?? fallback) : 0
+    }
+    private func phoneMixPayload(for slot: Int) throws -> String {
+        let seat = seatPlaybackConfiguration(beatSeat(for: slot))
+        let values: [String: Any] = ["action": "mix",
+            "master": (phoneMixLevels["master"] ?? 1) * seat.master,
+            "electronics": phoneComponentLevel("electronics", fallback: 1) * seat.electronics * regionGain("electronics", slot: slot),
+            "primers": phoneComponentLevel("primers", fallback: 1) * seat.primers * regionGain("primers", slot: slot),
+            "cantamus": phoneComponentLevel("cantamus", fallback: 0) * regionGain("cantamus", slot: slot),
+            "metronome": phoneComponentLevel("metronome", fallback: 0) * regionGain("metronome", slot: slot),
+            "strings": phoneComponentLevel("strings", fallback: 0) * regionGain("strings", slot: slot),
+            "reference": phoneComponentLevel("reference", fallback: 0) * regionGain("reference", slot: slot)]
+        return String(data: try JSONSerialization.data(withJSONObject: values), encoding: .utf8)!
+    }
+
+    @Published var phoneGroupLevels: [String: Double] = UserDefaults.standard.dictionary(forKey: "phoneGroupLevels") as? [String: Double] ?? [:]
+    func setPhoneGroupLevel(_ key: String, value: Double) {
+        phoneGroupLevels[key] = min(1, max(0, value))
+        UserDefaults.standard.set(phoneGroupLevels, forKey: "phoneGroupLevels")
+        phoneMixTask?.cancel()
+        phoneMixTask = Task {
+            do { try await Task.sleep(nanoseconds: 100_000_000) } catch { return }
+            await applyPhoneMix()
+        }
+    }
+
+    @Published var phoneRegionMutes: [String: Bool] = UserDefaults.standard.dictionary(forKey: "phoneRegionMutes") as? [String: Bool] ?? [:]
+    func togglePhoneRegion(_ component: String, region: String) {
+        let key = component + "." + region
+        phoneRegionMutes[key] = !(phoneRegionMutes[key] ?? false)
+        UserDefaults.standard.set(phoneRegionMutes, forKey: "phoneRegionMutes")
+        phoneMixTask?.cancel()
+        phoneMixTask = Task { await applyPhoneMix() }
+    }
+    private func regionGain(_ component: String, slot: Int) -> Double {
+        guard let seat = beatSeatChoices.first(where: { $0.id == beatSeat(for: slot) }) else { return 0 }
+        let region = seat.column <= 5 ? "L" : seat.column <= 10 ? "C" : "R"
+        return phoneRegionMutes[component + "." + region] == true ? 0 : (phoneGroupLevels["master." + region] ?? 1) * (phoneGroupLevels[component + "." + region] ?? 1)
+    }
+
+    @Published var phoneMixLevels: [String: Double] = UserDefaults.standard.dictionary(forKey: "phoneMixLevels") as? [String: Double] ?? ["master": 1, "electronics": 1, "primers": 1]
+    @Published var phoneMixStatus = "Select rehearsal phones to apply their mix."
+    private var phoneMixTask: Task<Void, Never>?
+
+    func setPhoneMixLevel(_ key: String, value: Double) {
+        guard ["master", "electronics", "primers", "cantamus", "metronome", "reference", "strings"].contains(key), value.isFinite else { return }
+        phoneMixLevels[key] = min(1, max(0, value))
+        UserDefaults.standard.set(phoneMixLevels, forKey: "phoneMixLevels")
+        phoneMixTask?.cancel()
+        phoneMixTask = Task { @MainActor in
+            do { try await Task.sleep(nanoseconds: 100_000_000) } catch { return }
+            await applyPhoneMix()
+        }
+    }
+
+    func applyPhoneMix() async {
+        let slots = beatSelectedSlots.intersection(Set(ensembleOnlineSlots))
+        guard !slots.isEmpty, !panicLatched else { phoneMixStatus = "Mix saved locally; waiting for online phones."; return }
+        var failures: [Int] = []
+        await withTaskGroup(of: Int?.self) { group in
+            for slot in slots.sorted() {
+                guard let ready = clientReadiness[slot], !conflictingSlots.contains(slot),
+                      let payload = try? phoneMixPayload(for: slot) else { failures.append(slot); continue }
+                group.addTask { @MainActor in
+                    do { try await self.beatSend(slot: slot, device: ready.deviceId, payload: payload); return nil }
+                    catch { return slot }
+                }
+            }
+            for await failed in group { if let failed { failures.append(failed) } }
+        }
+        phoneMixStatus = failures.isEmpty ? "Mix acknowledged by \(slots.count) phones." : "Mix acknowledged by \(slots.count - failures.count); \(failures.count) unconfirmed. Saved levels will apply on recovery."
+    }
+
+    @Published var beatSelectedSlots: Set<Int> = []
+    @Published var beatSeatOverrides: [Int: String] = [:]
+    @Published var beatTransportStatus = "Select rehearsal phones, choose their singers, then Prepare at the playhead."
+    @Published var beatTransportBusy = false
+    @Published private(set) var beatPreparedPosition: Double?
+    @Published private(set) var beatScheduledStart: (position: Double, unixMs: Double)?
+    private var beatRunID: String?
+    private var beatPreparedRequests: [Int: String] = [:]
+    private var beatPinnedDevices: [Int: String] = [:]
+
+    var beatSeatChoices: [PremiereSeat] { PremiereRosterStore().draft.seats.filter { !$0.name.isEmpty } }
+    func beatSeat(for slot: Int) -> String {
+        if let override = beatSeatOverrides[slot] { return override }
+        if let assigned = PremiereRosterStore().approved?.seats.first(where: { $0.endpoint == slot }) { return assigned.id }
+        guard let ready = clientReadiness[slot], let data = ready.singerProfile.data(using: .utf8),
+              let profile = try? JSONSerialization.jsonObject(with: data) as? [String: String] else { return "" }
+        return profile["seat"] ?? ""
+    }
+    private func beatRequest(slot: Int, position: Double, run: String, hash: String) throws -> String {
+        guard let seat = beatSeatChoices.first(where: { $0.id == beatSeat(for: slot) }) else {
+            throw NSError(domain: "Rehearsal", code: 1, userInfo: [NSLocalizedDescriptionKey: "Choose a singer for every selected phone."])
+        }
+        let config = seatPlaybackConfiguration(seat.id)
+        let route = config.electronicsRoute == "default"
+            ? (electronicsRouteOverrides[String(slot)] ?? (seat.column <= 5 ? "left" : seat.column <= 10 ? "stereo" : "right")) : config.electronicsRoute
+        let value: [String: Any] = ["action":"prepare", "run":run, "hash":hash, "position":position,
+            "seat":seat.id,"lane":config.smartphoneRole ?? seat.part,"route":route,"primers":primerPlaybackEnabled && config.primersEnabled,"dry":dryPrimerTones,
+            "lights":config.lightsEnabled,"audioOffsetMs":config.audioOffsetMs,"lightOffsetMs":config.lightOffsetMs]
+        return String(data: try JSONSerialization.data(withJSONObject:value,options:[.sortedKeys]),encoding:.utf8)!
+    }
+    struct EnsemblePhoneProgress {
+        var phase: String
+        var reason: String
+        var signature: String = ""
+        var device: String = ""
+        var retryAt = Date.distantPast
+        var failures = 0
+    }
+    @Published var ensemblePhones: [Int: EnsemblePhoneProgress] = [:]
+    @Published var ensembleAutomaticallyIncludesOnline = true
+    private var ensembleExcluded: Set<Int> = []
+    private var ensembleTasks: [Int: Task<Void, Never>] = [:]
+    private var ensembleGeneration = 0
+    private var ensemblePosition = 0.0
+    private var ensembleAnchor: (position: Double, uptime: Double)?
+    private var ensembleTimer: Timer?
+    private lazy var ensembleHash: String? = {
+        guard let url = Bundle.main.url(forResource: "beat_transport", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }()
+    private lazy var ensembleAndroidHash: String? = {
+        guard let url = Bundle.main.url(forResource: "beat_transport_android", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }()
+    private lazy var ensembleScore: MusicalPlaybackDocument? = {
+        guard let url = Bundle.main.url(forResource: "musical_playback", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(MusicalPlaybackDocument.self, from: data)
+    }()
+    var ensembleOnlineSlots: [Int] {
+        clientReadiness.values.filter { $0.sessionId == showSessionId && Date().timeIntervalSince($0.receivedAt) < 6 }.map(\.slot).sorted()
+    }
+    var ensembleReadyCount: Int { ensembleOnlineSlots.filter { ["Ready", "Playing"].contains(ensemblePhones[$0]?.phase ?? "") }.count }
+    var ensemblePreparingCount: Int { ensembleOnlineSlots.filter { ["Preparing", "Joining"].contains(ensemblePhones[$0]?.phase ?? "") }.count }
+    var ensembleAttentionCount: Int { ensembleOnlineSlots.count - ensembleReadyCount - ensemblePreparingCount }
+    var ensembleAttentionSummary: String {
+        ensembleOnlineSlots.filter { ensemblePhones[$0]?.phase == "Needs attention" }.map {
+            "\(singerLabel(for: $0)): \(ensemblePhones[$0]?.reason ?? "Waiting")"
+        }.joined(separator: "\n")
+    }
+    func setBeatIncluded(_ slot: Int, included: Bool) {
+        if included { ensembleExcluded.remove(slot); beatSelectedSlots.insert(slot) }
+        else { ensembleExcluded.insert(slot); beatSelectedSlots.remove(slot) }
+    }
+    private func ensembleProfile(_ slot: Int) -> [String: String] {
+        guard let text = clientReadiness[slot]?.singerProfile,
+              let data = text.data(using: .utf8),
+              let value = try? JSONSerialization.jsonObject(with: data) as? [String: String] else { return [:] }
+        return value
+    }
+    private func ensembleAdmissionIssue(_ slot: Int) -> String? {
+        guard ensembleOnlineSlots.contains(slot), let ready = clientReadiness[slot] else { return "Phone offline" }
+        guard !conflictingSlots.contains(slot) else { return "Duplicate slot; resolve device assignment" }
+        guard !ready.deviceId.isEmpty,
+              ensembleOnlineSlots.filter({ clientReadiness[$0]?.deviceId == ready.deviceId }).count == 1 else { return "Duplicate device identity" }
+        let profile = ensembleProfile(slot)
+        let nativeAudioSupported = profile["platform"] == "iOS" || (profile["platform"] == "Android" && profile["beatAudio"] == "android-native-monotonic-1")
+        guard nativeAudioSupported, profile["resilience"] == "available-ensemble-1" else { return "Install a client with native rehearsal audio support" }
+        let seat = beatSeat(for: slot)
+        guard !seat.isEmpty, beatSeatChoices.contains(where: { $0.id == seat }) else { return "Choose a singer / seat" }
+        guard ensembleOnlineSlots.filter({ beatSelectedSlots.contains($0) && beatSeat(for: $0) == seat }).count == 1 else { return "Two phones claim this seat" }
+        guard profile["clockReady"] == "true", let clock = slotSyncCalibrations[slot],
+              EnsembleRecoveryPolicy.clockUsable(age: Date().timeIntervalSince(clock.updatedAt), rtt: clock.rttMs) else { return "Waiting for a fresh stable clock" }
+        if let output = phoneOutputStatus[slot], output.isFresh(at: Date()), output.stopped { return "Phone STOP latched; start a fresh session" }
+        return nil
+    }
+    private func ensembleSignature(_ slot: Int, run: String) -> String? {
+        guard let hash = (ensembleProfile(slot)["platform"] == "Android" ? ensembleAndroidHash : ensembleHash) else { return nil }
+        // Position is deliberately excluded: a healthy playing phone must never
+        // reload assets every beat. GO supplies the exact future join position.
+        return try? beatRequest(slot: slot, position: 0, run: run, hash: hash)
+    }
+    private func cancelEnsembleWork() {
+        ensembleGeneration += 1
+        for task in ensembleTasks.values { task.cancel() }
+        ensembleTasks.removeAll()
+        ensemblePhones.removeAll()
+        ensembleAnchor = nil
+        beatPreparedRequests.removeAll()
+        beatPinnedDevices.removeAll()
+    }
+    func serviceAvailableEnsemble(position: Double) {
+        guard position.isFinite, position >= 0 else { return }
+        if ensembleAnchor == nil, abs(ensemblePosition - position) > 0.001 {
+            cancelEnsembleWork()
+            beatRunID = nil
+            beatPreparedPosition = nil
+        }
+        ensemblePosition = position
+        if ensembleAutomaticallyIncludesOnline { beatSelectedSlots.formUnion(Set(ensembleOnlineSlots).subtracting(ensembleExcluded)) }
+        guard !panicLatched, !isArmed, isBroadcasting, !isChangingSession, !beatTransportBusy, diagnosticSlot == nil, !diagnosticBusy else { return }
+        if beatRunID == nil { beatRunID = UUID().uuidString }
+        guard let run = beatRunID else { return }
+        if let anchor = ensembleAnchor, let score = ensembleScore,
+           anchor.position + ProcessInfo.processInfo.systemUptime - anchor.uptime >= score.durationSeconds {
+            panicAllStop(); beatTransportStatus = "Piece complete · stopped"; return
+        }
+        for slot in beatSelectedSlots.sorted() {
+            if let issue = ensembleAdmissionIssue(slot) {
+                // Invalidate only this phone, never the healthy ensemble.
+                if ensembleTasks[slot] == nil {
+                    if var previous = ensemblePhones[slot] {
+                        previous.phase = "Needs attention"; previous.reason = issue; ensemblePhones[slot] = previous
+                    } else { ensemblePhones[slot] = EnsemblePhoneProgress(phase: "Needs attention", reason: issue) }
+                }
+                continue
+            }
+            guard ensembleTasks[slot] == nil, let identity = clientReadiness[slot]?.deviceId,
+                  let signature = ensembleSignature(slot, run: run) else { continue }
+            let previous = ensemblePhones[slot]
+            let same = previous?.signature == signature && previous?.device == identity
+            let remote = ensembleProfile(slot)
+            if same, ensembleAnchor != nil, remote["beatRun"] == run, remote["beatStarted"] == "true" {
+                ensemblePhones[slot]?.phase = "Playing"; ensemblePhones[slot]?.reason = "Running locally"
+                continue
+            }
+            if same, ensembleAnchor == nil, previous?.phase == "Ready", remote["beatRun"] == run { continue }
+            if same, let retry = previous?.retryAt, retry > Date() { continue }
+            let generation = ensembleGeneration, session = showSessionId
+            ensemblePhones[slot] = EnsemblePhoneProgress(phase: "Preparing", reason: "Checking local audio and outputs", signature: signature, device: identity, failures: previous?.failures ?? 0)
+            ensembleTasks[slot] = Task { @MainActor [weak self] in
+                guard let self else { return }
+                defer { if self.ensembleGeneration == generation { self.ensembleTasks.removeValue(forKey: slot) } }
+                do {
+                    try await self.beatSend(slot: slot, device: identity, payload: signature, timeout: 20)
+                    try Task.checkCancellation()
+                    guard generation == self.ensembleGeneration, session == self.showSessionId,
+                          self.ensembleSignature(slot, run: run) == signature else { throw CancellationError() }
+                    try await self.beatSend(slot: slot, device: identity, payload: self.phoneMixPayload(for: slot))
+                    guard self.ensembleAdmissionIssue(slot) == nil, generation == self.ensembleGeneration, self.ensembleSignature(slot, run: run) == signature else { throw CancellationError() }
+                    self.beatPinnedDevices[slot] = identity
+                    self.beatPreparedRequests[slot] = signature
+                    self.ensemblePhones[slot]?.phase = "Ready"
+                    self.ensemblePhones[slot]?.reason = "Assets, outputs and clock checked"
+                    self.ensemblePhones[slot]?.failures = 0
+                    self.ensemblePhones[slot]?.retryAt = Date().addingTimeInterval(3)
+                    self.beatPreparedPosition = self.ensemblePosition
+                    if self.ensembleAnchor != nil {
+                        try await self.joinEnsemblePhone(slot, device: identity, run: run, generation: generation)
+                    }
+                } catch is CancellationError { } catch {
+                    guard generation == self.ensembleGeneration, session == self.showSessionId else { return }
+                    let failures = (self.ensemblePhones[slot]?.failures ?? 0) + 1
+                    self.ensemblePhones[slot]?.phase = "Needs attention"
+                    self.ensemblePhones[slot]?.reason = error.localizedDescription
+                    self.ensemblePhones[slot]?.failures = failures
+                    self.ensemblePhones[slot]?.retryAt = Date().addingTimeInterval(EnsembleRecoveryPolicy.retryDelay(failures: failures, slot: slot))
+                }
+            }
+        }
+    }
+    private func beatSend(slot: Int, device: String, payload: String, timeout: Double = 4) async throws {
+        try Task.checkCancellation()
+        let broadcaster = try await broadcasterTask.value
+        let identity = try await broadcaster.sendBeatTransport(slot:slot,deviceId:device,payload:payload)
+        let deadline = ProcessInfo.processInfo.systemUptime + timeout
+        while ProcessInfo.processInfo.systemUptime < deadline {
+            try Task.checkCancellation()
+            guard identity.sessionId == showSessionId, !panicLatched,
+                  clientReadiness[slot]?.deviceId == device else { throw CancellationError() }
+            if let (ack, _) = cueAcknowledgements[identity.cueId], ack.matches(identity), ack.deviceId == device {
+                guard ack.successful else { throw NSError(domain:"Rehearsal",code:2,userInfo:[NSLocalizedDescriptionKey:ack.detail]) }
+                return
+            }
+            try await Task.sleep(nanoseconds:100_000_000)
+        }
+        throw NSError(domain:"Rehearsal",code:3,userInfo:[NSLocalizedDescriptionKey:"Phone acknowledgement timed out; this phone will retry"])
+    }
+    func prepareBeatTransport(position: Double) async {
+        serviceAvailableEnsemble(position: position)
+        // Bounded wait for at least one genuinely ready endpoint. Remaining
+        // phones continue preparing in their independent background tasks.
+        for _ in 0..<80 {
+            if panicLatched || ensembleReadyCount > 0 { break }
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        beatTransportStatus = "\(ensembleReadyCount) ready · \(ensemblePreparingCount) preparing · \(ensembleAttentionCount) need attention"
+    }
+    private func ensembleGoPayload(run: String, position: Double, start: Double, rejoin: Bool) throws -> String {
+        String(data: try JSONSerialization.data(withJSONObject: ["action":"go", "run":run,
+            "position":position, "startAt":start, "rejoin":rejoin]), encoding: .utf8)!
+    }
+    private func joinEnsemblePhone(_ slot: Int, device: String, run: String, generation: Int) async throws {
+        guard let anchor = ensembleAnchor, let score = ensembleScore, !panicLatched,
+              generation == ensembleGeneration, ensembleAdmissionIssue(slot) == nil else { throw CancellationError() }
+        let now = ProcessInfo.processInfo.systemUptime
+        let current = anchor.position + now - anchor.uptime
+        let config = seatPlaybackConfiguration(beatSeat(for: slot))
+        let lead = 1.0 + max(0, -min(config.audioOffsetMs, config.lightOffsetMs)) / 1000
+        guard let boundary = EnsembleRecoveryPolicy.nextBoundary(beats: score.beats.map(\.seconds), after: current, lead: lead) else {
+            throw NSError(domain: "Rehearsal", code: 8, userInfo: [NSLocalizedDescriptionKey:"No future score beat remains"])
+        }
+        let start = Date().timeIntervalSince1970 * 1000 + (boundary - current) * 1000
+        ensemblePhones[slot]?.phase = "Joining"; ensemblePhones[slot]?.reason = "Joining at the next eligible score beat"
+        try await beatSend(slot: slot, device: device, payload: ensembleGoPayload(run: run, position: boundary, start: start, rejoin: true))
+        guard generation == ensembleGeneration, !panicLatched else { throw CancellationError() }
+        ensemblePhones[slot]?.phase = "Playing"; ensemblePhones[slot]?.reason = "Join scheduled; awaiting physical verification"
+        ensemblePhones[slot]?.retryAt = Date().addingTimeInterval((boundary-current) + 3)
+    }
+    func startBeatTransport(position: Double) async {
+        guard !isArmed, !panicLatched, !beatTransportBusy, ensembleAnchor == nil, let run = beatRunID else { return }
+        let slots = beatSelectedSlots.filter { ensemblePhones[$0]?.phase == "Ready" && ensembleAdmissionIssue($0) == nil }
+        guard !slots.isEmpty else { beatTransportStatus = "No phone ready yet · see lower-left status"; return }
+        beatTransportBusy = true
+        defer { beatTransportBusy = false }
+        let generation = ensembleGeneration
+        let advance = slots.map { slot -> Double in
+            let config = seatPlaybackConfiguration(beatSeat(for: slot))
+            return max(0, -min(config.audioOffsetMs, config.lightOffsetMs))
+        }.max() ?? 0
+        let lead = Double(max(1000,eventTriggerLeadTimeMs)) + advance
+        let start = Date().timeIntervalSince1970 * 1000 + lead
+        ensembleAnchor = (position, ProcessInfo.processInfo.systemUptime + lead / 1000)
+        beatScheduledStart = (position,start)
+        await withTaskGroup(of: Void.self) { group in
+            for slot in slots {
+                guard let device = beatPinnedDevices[slot] else { continue }
+                ensemblePhones[slot]?.phase = "Joining"
+                group.addTask { @MainActor in
+                    do {
+                        try await self.beatSend(slot: slot, device: device, payload: self.ensembleGoPayload(run: run, position: position, start: start, rejoin: false))
+                        guard generation == self.ensembleGeneration, !self.panicLatched else { return }
+                        self.ensemblePhones[slot]?.phase = "Playing"
+                        self.ensemblePhones[slot]?.reason = "Scheduled on the shared clock"
+                        self.ensemblePhones[slot]?.retryAt = Date().addingTimeInterval(lead / 1000 + 3)
+                    } catch {
+                        guard generation == self.ensembleGeneration, !self.panicLatched else { return }
+                        self.ensemblePhones[slot]?.phase = "Needs attention"
+                        self.ensemblePhones[slot]?.reason = error.localizedDescription
+                        self.ensemblePhones[slot]?.retryAt = Date().addingTimeInterval(2)
+                    }
+                }
+            }
+        }
+        beatPreparedPosition = nil
+        beatTransportStatus = "Available ensemble running · healthy phones continue independently"
+    }
+    func stopBeatTransport() async {
+        // STOP is global operator intent, unlike a single phone's failure.
+        panicAllStop()
+        beatTransportStatus = "STOP latched · use Fresh session before another Play"
+    }
+
+    @Published var electronicsRouteOverrides: [String: String] = UserDefaults.standard.dictionary(forKey: "electronicsRouteOverrides") as? [String: String] ?? [:]
+
+    func electronicsRoute(for slot: Int) -> String {
+        if let route = electronicsRouteOverrides[String(slot)], ["left", "stereo", "right", "off"].contains(route) { return route }
+        let roster = PremiereRosterStore()
+        let assigned = roster.approved?.seats.first { $0.endpoint == slot }
+        let claimedID: String? = clientReadiness[slot].flatMap { ready in
+            guard let data = ready.singerProfile.data(using: .utf8),
+                  let profile = try? JSONSerialization.jsonObject(with: data) as? [String: String] else { return nil }
+            return profile["seat"]
+        }
+        guard let seat = assigned ?? roster.draft.seats.first(where: { $0.id == claimedID }) else { return "off" }
+        return seat.column <= 5 ? "left" : seat.column <= 10 ? "stereo" : "right"
+    }
+
+    func setElectronicsRoute(_ route: String, for slot: Int) {
+        guard !isArmed, (1...36).contains(slot), ["left", "stereo", "right", "off", "default"].contains(route) else { return }
+        if route == "default" { electronicsRouteOverrides.removeValue(forKey: String(slot)) }
+        else { electronicsRouteOverrides[String(slot)] = route }
+        UserDefaults.standard.set(electronicsRouteOverrides, forKey: "electronicsRouteOverrides")
+    }
+
     /// Default slot-group mapping for the live chorus layout.
     private let defaultGroups: [Int: [Int]] = [
         1: [31, 32, 33, 34],
@@ -255,13 +757,40 @@ public final class ConsoleState: ObservableObject, Sendable {
         9: [29, 30, 35, 36]
     ]
 
-    private let performanceSlots: [Int] = Array(1...36)
-
-    private lazy var canonicalSlots: Set<Int> = {
-        Set(performanceSlots)
-    }()
+    private var performanceSlots: [Int] { benchRoster?.slots ?? Array(1...36) }
+    private let canonicalSlots = Set(1...36)
+    @Published private var benchRoster: BenchRoster?
+    @Published public private(set) var isChangingSession = false
+    public var isBenchSession: Bool { benchRoster != nil }
+    public var sessionScopeLabel: String {
+        if let benchRoster { return "BENCH \(benchRoster.slots.count) PHONES · NOT PRODUCTION · slots \(benchRoster.slots.map(String.init).joined(separator: ", "))" }
+        return "PRODUCTION · all 36 phones required"
+    }
     private var lastTriggerCueContext: TriggerCueContext?
     private var validationTask: Task<Void, Never>?
+    private var cueTask: Task<Void, Never>?
+    private var prepareTask: Task<Void, Never>?
+    private var cueGeneration = 0
+    @Published private(set) var stopGeneration = 0
+    private var wakeActivity: NSObjectProtocol?
+    private var pendingSyncRequests: [String: Int64] = [:]
+    private var cueAcknowledgements: [String: (ClientCueAck, Date)] = [:]
+    private var clientReadiness: [Int: ClientReadiness] = [:]
+    @Published var singerDeviceReports: [String: String] = [:]
+    private var conflictingSlots: Set<Int> = []
+    private var tapTimes: [TimeInterval] = []
+    private var rehearsalShow: RehearsalShowMetadata?
+    @Published public private(set) var panicLatched = false
+    @Published public private(set) var preparedEventId: Int?
+    @Published public private(set) var preparedDeviceCount = 0
+    @Published public private(set) var wakeProtectionActive = false
+    @Published public private(set) var tappedTempoBPM: Double = 0
+    @Published public var holdNext = true
+    @Published public var intensityScale: Double = 1
+    @Published public private(set) var rehearsalPackageStatus = "No verified V36 package"
+    @Published public private(set) var preparationStatus = "Select a section and Prepare"
+    @Published public private(set) var isCueDispatching = false
+    @Published public private(set) var scheduledRehearsalStart: (eventId: Int, unixMs: Double)?
     private var isApplyingGroupSanitization = false
 
     private func resetGroupMembersToDefault() {
@@ -329,9 +858,15 @@ public final class ConsoleState: ObservableObject, Sendable {
                     staff: seat?.staff,
                     seatNumber: seat?.seatNumber,
                     sentAt: context.sentAt,
-                    lastAckAt: lastAckTimes[slot],
+                    lastAckAt: context.identitiesBySlot[slot].flatMap { identity in
+                        guard let (ack, at) = cueAcknowledgements[identity.cueId], ack.matches(identity), ack.successful else { return nil }
+                        return at
+                    },
                     lastHelloAt: lastHello[slot],
-                    failureReason: context.failuresBySlot[slot]
+                    failureReason: context.identitiesBySlot[slot].flatMap { identity in
+                        guard let (ack, _) = cueAcknowledgements[identity.cueId], !ack.successful else { return nil }
+                        return "Client \(ack.status)"
+                    } ?? context.failuresBySlot[slot]
                 )
             }
 
@@ -395,7 +930,9 @@ public final class ConsoleState: ObservableObject, Sendable {
     }
 
     // MARK: – Init
-    public init() {
+    public init(networkingAllowed: Bool = true) {
+        self.networkingAllowed = networkingAllowed && NSClassFromString("XCTestCase") == nil &&
+            ProcessInfo.processInfo.environment["FLASHLIGHTS_DISABLE_NETWORK"] != "1"
         self.devices = Self.normalizedDevices(from: Self.restoreLastSession() ?? ChoirDevice.demo)
 
         // Override MIDI channel assignments from external JSON if present
@@ -441,12 +978,16 @@ public final class ConsoleState: ObservableObject, Sendable {
         resetGroupMembersToDefault()
         loadShowProfiles()
         loadEventRecipes()
+        rehearsalShow = RehearsalShowMetadata.load()
+        rehearsalPackageStatus = rehearsalShow?.canPerform == true
+            ? "V36 package approved · \(rehearsalShow!.showHash.prefix(10))"
+            : "V36 preparation only · audio / transition approval pending"
     }
 
     @Published public private(set) var devices: [ChoirDevice]
     @Published public var statuses: [Int: DeviceStatus] = [:]
     @Published public var lastLog: String = "🎛  Ready – tap a tile"
-    @Published public var isKeyCaptureEnabled: Bool = true
+    @Published public var isKeyCaptureEnabled: Bool = false
     @Published public var isTransportShortcutSuspended: Bool = false
     @Published public var showModeEnabled: Bool = true {
         didSet {
@@ -456,9 +997,11 @@ public final class ConsoleState: ObservableObject, Sendable {
     }
     @Published public private(set) var showSessionId: String = UUID().uuidString
     @Published public private(set) var protocolVersion: Int = Int(ConcertProtocol.version)
-    @Published public var expectedDeviceCount: Int = ConcertProtocol.expectedDeviceCount
+    public var expectedDeviceCount: Int { performanceSlots.count }
     @Published public var isArmed: Bool = false {
         didSet {
+            if (panicLatched || isChangingSession) && isArmed { isArmed = false }
+            if !isBroadcasting { return }
             Task.detached { [weak self] in
                 guard let self else { return }
                 if let broadcaster = try? await self.broadcasterTask.value {
@@ -471,6 +1014,25 @@ public final class ConsoleState: ObservableObject, Sendable {
     @Published public private(set) var unknownSenderEvents: Int = 0
     @Published public private(set) var packetRatePerSecond: Double = 0
     @Published public private(set) var totalSendFailures: Int = 0
+    @Published public var selectedPerformanceInterface = UserDefaults.standard.string(forKey: "performanceNetworkInterface") ?? ""
+    @Published public private(set) var performanceInterfaces: [String] = OscBroadcaster.availablePerformanceInterfaces
+    @Published public private(set) var latestNetworkFailure = ""
+    private var networkDiagnosticSince = Date()
+
+    public func applyPerformanceNetwork() async {
+        guard !isArmed, !isChangingSession else { return }
+        await stopForTermination()
+        do {
+            let broadcaster = try await broadcasterTask.value
+            try await broadcaster.selectPerformanceInterface(selectedPerformanceInterface)
+            networkDiagnosticSince = Date()
+            latestNetworkFailure = ""
+            await startNetwork()
+        } catch {
+            latestNetworkFailure = String(reflecting: error)
+            lastLog = "Network selection failed · STOP remains latched"
+        }
+    }
     @Published public private(set) var interfaceHealthSummary: [NetworkDiagnosticsSnapshot.InterfaceSummary] = []
     @Published public private(set) var averageSyncRttMs: Double = 0
     @Published public private(set) var maxSyncRttMs: Double = 0
@@ -514,6 +1076,7 @@ public final class ConsoleState: ObservableObject, Sendable {
     /// Whether the strobe effect is active.
     @Published public var strobeActive: Bool = false {
         didSet {
+            guard strobeActive != oldValue else { return }
             if strobeActive {
                 slowStrobeActive = false
                 startStrobe()
@@ -525,6 +1088,7 @@ public final class ConsoleState: ObservableObject, Sendable {
     /// Whether the slow strobe effect is active.
     @Published public var slowStrobeActive: Bool = false {
         didSet {
+            guard slowStrobeActive != oldValue else { return }
             if slowStrobeActive {
                 strobeActive = false
                 glowRampActive = false
@@ -537,6 +1101,7 @@ public final class ConsoleState: ObservableObject, Sendable {
     /// Whether the glow ramp effect is active.
     @Published public var glowRampActive: Bool = false {
         didSet {
+            guard glowRampActive != oldValue else { return }
             if glowRampActive {
                 strobeActive = false
                 slowStrobeActive = false
@@ -549,6 +1114,7 @@ public final class ConsoleState: ObservableObject, Sendable {
     /// Whether the slow glow ramp effect is active.
     @Published public var slowGlowRampActive: Bool = false {
         didSet {
+            guard slowGlowRampActive != oldValue else { return }
             if slowGlowRampActive {
                 strobeActive = false
                 slowStrobeActive = false
@@ -592,7 +1158,7 @@ public final class ConsoleState: ObservableObject, Sendable {
     }
 
     private func ensureArmedForCue(_ action: String) -> Bool {
-        guard isArmed else {
+        guard isArmed && !panicLatched else {
             lastLog = "⚠️ SAFE mode: arm before \(action)"
             return false
         }
@@ -600,7 +1166,7 @@ public final class ConsoleState: ObservableObject, Sendable {
     }
 
     private func ensureCueAuthorized(_ action: String, allowWhenDisarmed: Bool) -> Bool {
-        if isArmed || allowWhenDisarmed {
+        if isArmed && !panicLatched {
             return true
         }
         lastLog = "⚠️ SAFE mode: arm before \(action)"
@@ -1049,6 +1615,7 @@ public final class ConsoleState: ObservableObject, Sendable {
 
     /// Stop all audio playback on every device.
     public func stopAllSounds() {
+        primerAudioEngine.stopAll()
         for device in devices where !device.isPlaceholder {
             stopSound(device: device)
         }
@@ -1543,6 +2110,10 @@ public final class ConsoleState: ObservableObject, Sendable {
     /// Assign a new listening slot to a specific device at runtime.
     /// Updates the local model and sends a unicast OSC message to notify the client.
     public func assignSlot(device: ChoirDevice, slot: Int) {
+        guard !isBenchSession, !isChangingSession else {
+            lastLog = "Bench routes are pinned. Return to production SAFE before reassigning a phone."
+            return
+        }
         guard let idx = devices.firstIndex(where: { $0.id == device.id }) else { return }
         devices[idx].listeningSlot = slot
         Task { [diagnostics] in
@@ -1673,10 +2244,25 @@ extension ConsoleState {
     /// Idempotent network bootstrap for `.task {}` in ContentView.
     @MainActor
     public func startNetwork() async {
+        guard networkingAllowed else { return }
         guard !isBroadcasting else { return }
         isBroadcasting = true
         showSessionId = UUID().uuidString
         isArmed = false
+        panicLatched = false
+        preparationStatus = "Select a section and Prepare"
+        preparedEventId = nil
+        clientReadiness.removeAll()
+        phoneOutputStatus.removeAll()
+        conflictingSlots.removeAll()
+        cueAcknowledgements.removeAll()
+        lastHello.removeAll()
+        lastAckTimes.removeAll()
+        pendingSyncRequests.removeAll()
+        if wakeActivity == nil {
+            wakeActivity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled, .idleDisplaySleepDisabled], reason: "Flashlights rehearsal controller")
+            wakeProtectionActive = true
+        }
         preflightWarning = nil
         slotSyncCalibrations.removeAll()
         refreshSyncMetrics()
@@ -1690,11 +2276,21 @@ extension ConsoleState {
                     self?.deviceDiscovered(slot: slot, ip: ip, deviceId: udid)
                 }
             }
-            await broadcaster.registerAckHandler { [weak self] slot in
+            await broadcaster.registerAckHandler { [weak self] ack in
                 Task { @MainActor in
-                    self?.lastLog = "✅ Ack from slot \(slot)"
-                    self?.lastAckTimes[slot] = Date()
-                    self?.rebuildLastTriggerCueSnapshot()
+                    self?.receiveCueAck(ack)
+                }
+            }
+            await broadcaster.registerReadinessHandler { [weak self] readiness in
+                Task { @MainActor in self?.receiveReadiness(readiness) }
+            }
+            await broadcaster.registerOutputStatusHandler { [weak self] status in
+                Task { @MainActor in
+                    guard let self, status.sessionId == self.showSessionId,
+                          !self.conflictingSlots.contains(status.slot),
+                          self.clientReadiness[status.slot]?.deviceId == status.deviceId else { return }
+                    if let previous = self.phoneOutputStatus[status.slot], previous.sequence >= status.sequence { return }
+                    self.phoneOutputStatus[status.slot] = status
                 }
             }
             await broadcaster.registerTapHandler { [weak self] in
@@ -1710,7 +2306,9 @@ extension ConsoleState {
             await broadcaster.configureConcert(
                 showSessionId: showSessionId,
                 protocolVersion: Int32(protocolVersion),
-                expectedDeviceCount: expectedDeviceCount
+                expectedDeviceCount: expectedDeviceCount,
+                showHash: rehearsalShow?.showHash ?? "",
+                benchDeviceIds: benchRoster?.deviceIdsBySlot
             )
             await broadcaster.setArmed(isArmed)
             try await broadcaster.start()
@@ -1724,12 +2322,21 @@ extension ConsoleState {
             startConductorHelloLoop()
             startSyncLoop()
             startMetricsLoop()
-            lastLog = "🛰  Session \(showSessionId.prefix(8)) live · SAFE"
+            ensembleTimer?.invalidate()
+            ensembleTimer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    self.serviceAvailableEnsemble(position: self.ensemblePosition)
+                }
+            }
+            RunLoop.main.add(ensembleTimer!, forMode: .common)
+            lastLog = "🛰  \(sessionScopeLabel) · Session \(showSessionId.prefix(8)) · SAFE"
         } catch let err as POSIXError where err.code == .EHOSTDOWN {
             lastLog = "⚠️ No active network interface"
             isBroadcasting = false
         } catch {
             lastLog = "⚠️ Network start failed: \(error)"
+            latestNetworkFailure = String(reflecting: error)
             isBroadcasting = false
         }
     }
@@ -1737,6 +2344,12 @@ extension ConsoleState {
     /// Gracefully cancel background tasks when the app resigns active.
     @MainActor
     public func shutdown() {
+        cancelPerformanceWork()
+        if let wakeActivity {
+            ProcessInfo.processInfo.endActivity(wakeActivity)
+            self.wakeActivity = nil
+        }
+        wakeProtectionActive = false
         isBroadcasting = false
         heartbeatTimer?.invalidate()
         heartbeatTimer = nil
@@ -1884,6 +2497,8 @@ extension ConsoleState {
     private func sendSyncTick(referenceMs: Double? = nil) {
         let timestampMs = Int64((referenceMs ?? (Date().timeIntervalSince1970 * 1000.0)).rounded())
         let requestId = UUID().uuidString
+        pendingSyncRequests = pendingSyncRequests.filter { timestampMs - $0.value < 5_000 }
+        pendingSyncRequests[requestId] = timestampMs
         Task.detached { [weak self] in
             guard let self else { return }
             do {
@@ -1910,14 +2525,16 @@ extension ConsoleState {
     }
 
     private func handleSyncReply(_ reply: ClientSyncReply, ip: String) {
+        guard pendingSyncRequests[reply.requestId] == reply.conductorSentAtMs else { return }
         let conductorReceivedAtMs = Date().timeIntervalSince1970 * 1000.0
         let t1 = Double(reply.conductorSentAtMs)
         let t2 = Double(reply.clientReceivedAtMs)
         let t3 = Double(reply.clientSentAtMs)
         let t4 = conductorReceivedAtMs
 
-        let rttMs = max(0, (t4 - t1) - (t3 - t2))
-        let offsetMs = ((t2 - t1) + (t3 - t4)) / 2.0
+        guard let sample = RehearsalProtocol.calibration(t1: t1, t2: t2, t3: t3, t4: t4) else { return }
+        let rttMs = sample.rtt
+        let offsetMs = sample.offset
 
         slotSyncCalibrations[reply.slot] = SlotSyncCalibration(
             slot: reply.slot,
@@ -1926,6 +2543,7 @@ extension ConsoleState {
             updatedAt: Date()
         )
         refreshSyncMetrics()
+        refreshPreparationStatus()
 
         Task.detached { [weak self] in
             guard let self else { return }
@@ -1950,6 +2568,11 @@ extension ConsoleState {
     }
 
     private func refreshMetricsSnapshot() {
+        if let slot = diagnosticSlot, phoneOutputStatus[slot]?.isFresh(at: Date()) != true {
+            diagnosticMessage = "TEST stopped · phone feedback disconnected or stale"
+            panicAllStop()
+        }
+        refreshPreparationStatus()
         Task.detached { [weak self] in
             guard let self else { return }
             let diagnosticsSnapshot = await self.diagnostics.snapshot()
@@ -1966,6 +2589,11 @@ extension ConsoleState {
                 self.totalSendFailures = diagnosticsSnapshot.totalSendFailed
                 self.packetRatePerSecond = routeMetrics?.packetsPerSecond ?? diagnosticsSnapshot.packetsPerSecond
                 self.interfaceHealthSummary = diagnosticsSnapshot.interfaceSummaries
+                self.performanceInterfaces = OscBroadcaster.availablePerformanceInterfaces
+                self.latestNetworkFailure = diagnosticsSnapshot.events.last(where: {
+                    $0.timestamp >= self.networkDiagnosticSince &&
+                    (($0.kind == .sendFailed && $0.interfaceName != nil) || $0.kind == .broadcasterInterfaceFailed)
+                })?.message ?? ""
             }
         }
     }
@@ -2216,47 +2844,287 @@ extension ConsoleState {
     }
 
     public var canArmStrict: Bool {
-        connectedPerformanceDeviceCount >= expectedDeviceCount
+        !isBenchSession && canArmCurrentSession && expectedDeviceCount == ConcertProtocol.expectedDeviceCount
+    }
+
+    public var canArmCurrentSession: Bool {
+        diagnosticSlot == nil && !diagnosticBusy && isBroadcasting && !isChangingSession && !panicLatched && rehearsalShow?.canPerform == true &&
+        preparedEventId != nil && preparedDeviceCount == expectedDeviceCount &&
+        (isBenchSession ? [2, 6].contains(expectedDeviceCount) : expectedDeviceCount == ConcertProtocol.expectedDeviceCount)
     }
 
     @discardableResult
     public func armConcertMode(override: Bool = false) -> Bool {
-        if canArmStrict || override {
+        refreshPreparationStatus()
+        if canArmCurrentSession {
             isArmed = true
             preflightWarning = nil
-            lastLog = "🔴 ARMED · Session \(showSessionId.prefix(8))"
+            lastLog = "🔴 ARMED · \(sessionScopeLabel) · Session \(showSessionId.prefix(8))"
             return true
         }
-        preflightWarning = "Preflight incomplete: \(connectedPerformanceDeviceCount)/\(expectedDeviceCount) connected"
-        lastLog = "⚠️ Cannot arm: \(connectedPerformanceDeviceCount)/\(expectedDeviceCount) connected"
+        preflightWarning = "\(preparationStatus) · \(rehearsalPackageStatus)"
+        lastLog = "⚠️ Cannot arm: \(preflightWarning!)"
         isArmed = false
         return false
     }
 
     public func disarmConcertMode() {
         isArmed = false
+        cancelPerformanceWork()
         lastLog = "🟢 SAFE · Cues blocked"
     }
 
     public func panicAllStop() {
+        cancelEnsembleWork()
+        beatRunID=nil; beatPreparedPosition=nil; beatScheduledStart=nil
+        scheduledRehearsalStart = nil
+        diagnosticSlot = nil
+        diagnosticDeviceId = nil
+        stageLightEvent = nil
+        stageLightStart = nil
+        primerAudioEngine.stopAll()
+        stopGeneration += 1
+        let stoppedSession = showSessionId
+        panicLatched = true
+        isArmed = false
+        cancelPerformanceWork()
+        lastLog = "🛑 STOP latched · start a fresh session to recover"
+        guard networkingAllowed else { return }
         Task.detached { [weak self] in
             guard let self else { return }
             do {
                 let broadcaster = try await self.broadcasterTask.value
                 try await broadcaster.broadcastPanicAllStop()
                 await MainActor.run {
+                    guard self.showSessionId == stoppedSession else { return }
                     for idx in self.devices.indices where !self.devices[idx].isPlaceholder {
                         self.devices[idx].torchOn = false
                     }
                     self.updateAnyTorchOn()
-                    self.lastLog = "🛑 Panic all-stop broadcast"
+                    self.lastLog = "🛑 STOP latched · stop sent by broadcast and unicast"
                 }
             } catch {
                 await MainActor.run {
+                    guard self.showSessionId == stoppedSession else { return }
                     self.lastLog = "⚠️ Panic all-stop failed: \(error.localizedDescription)"
                 }
             }
         }
+    }
+
+    private func cancelPerformanceWork() {
+        cueGeneration += 1
+        cueTask?.cancel()
+        cueTask = nil
+        isCueDispatching = false
+        prepareTask?.cancel()
+        prepareTask = nil
+        validationTask?.cancel()
+        validationTask = nil
+        isValidationRunning = false
+        validationCurrentEventID = nil
+        envelopeTask?.cancel()
+        envelopeTask = nil
+        strobeActive = false
+        slowStrobeActive = false
+        glowRampActive = false
+        slowGlowRampActive = false
+        for device in devices { _ = nextTorchGeneration(forDeviceID: device.id) }
+        preparedEventId = nil
+        preparedDeviceCount = 0
+        preparationStatus = panicLatched ? "STOP latched · fresh session required" : "Select a section and Prepare"
+    }
+
+    public func recoverWithFreshSession() {
+        guard !isArmed, !isChangingSession else { return }
+        Task { await restartSession(roster: benchRoster) }
+    }
+
+    public var benchSelectableSlots: [Int] {
+        let now = Date()
+        return clientReadiness.values.filter {
+            !$0.deviceId.isEmpty && $0.sessionId == showSessionId &&
+            $0.showHash == rehearsalShow?.showHash && $0.capability == RehearsalProtocol.capability &&
+            $0.epoch == RehearsalProtocol.epoch && now.timeIntervalSince($0.receivedAt) <= 18 &&
+            !conflictingSlots.contains($0.slot)
+        }.map(\.slot).sorted()
+    }
+
+    public func startBenchSession(slotList: String) async {
+        guard !isArmed, !isChangingSession, !isCueDispatching else { return }
+        let fields = slotList.split(separator: ",", omittingEmptySubsequences: false)
+        let slots = fields.compactMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        guard slots.count == fields.count,
+              let roster = BenchRoster.capture(slots: slots, clients: clientReadiness,
+                  session: showSessionId, hash: rehearsalShow?.showHash ?? "", conflicts: conflictingSlots) else {
+            lastLog = "Bench needs exactly 2 or 6 distinct, currently discovered matching phones. Enter their slot numbers."
+            return
+        }
+        await restartSession(roster: roster)
+    }
+
+    public func returnToProductionSession() async {
+        guard !isArmed, !isChangingSession else { return }
+        await restartSession(roster: nil)
+    }
+
+    private func restartSession(roster: BenchRoster?) async {
+        guard !isChangingSession else { return }
+        let stoppingGeneration = stopGeneration
+        isChangingSession = true
+        defer { isChangingSession = false }
+        // Stop the old session before changing the roster. No missing phones are fabricated.
+        await stopForTermination()
+        guard stoppingGeneration == stopGeneration else {
+            lastLog = "STOP received during session change · restart canceled"
+            return
+        }
+        benchRoster = roster
+        lastTriggerCueContext = nil
+        lastTriggerCueSnapshot = nil
+        lastTriggeredEventID = nil
+        await startNetwork()
+    }
+
+    public func stopForTermination() async {
+        cancelEnsembleWork()
+        ensembleTimer?.invalidate(); ensembleTimer = nil
+        diagnosticSlot = nil
+        diagnosticDeviceId = nil
+        stageLightEvent = nil
+        stageLightStart = nil
+        primerAudioEngine.stopAll()
+        panicLatched = true
+        isArmed = false
+        cancelPerformanceWork()
+        if networkingAllowed, let broadcaster = try? await broadcasterTask.value {
+            try? await broadcaster.broadcastPanicAllStop()
+        }
+        shutdown()
+    }
+
+    private func receiveCueAck(_ ack: ClientCueAck) {
+        guard ack.sessionId == showSessionId, ack.terminal else { return }
+        let now = Date()
+        // Failed ACKs remain failures even if a later duplicate receipt arrives.
+        if let (previous, _) = cueAcknowledgements[ack.cueId], !previous.successful { return }
+        cueAcknowledgements[ack.cueId] = (ack, now)
+        if ack.successful { lastAckTimes[ack.slot] = now }
+        if cueAcknowledgements.count > 8192 {
+            cueAcknowledgements = cueAcknowledgements.filter { now.timeIntervalSince($0.value.1) < 180 }
+        }
+        rebuildLastTriggerCueSnapshot()
+    }
+
+    func singerLabel(for slot: Int) -> String {
+        guard let readiness = clientReadiness[slot],
+              let data = readiness.singerProfile.data(using: .utf8),
+              let profile = try? JSONSerialization.jsonObject(with: data) as? [String: String],
+              let seatID = profile["seat"],
+              let seat = PremiereRosterStore().draft.seats.first(where: { $0.id == seatID }),
+              !seat.name.isEmpty else { return "Phone \(slot)" }
+        return "\(seat.name) · Phone \(slot)"
+    }
+
+    private func receiveReadiness(_ readiness: ClientReadiness) {
+        guard readiness.sessionId == showSessionId, canonicalSlots.contains(readiness.slot) else { return }
+        if let data = readiness.singerProfile.data(using: .utf8),
+           let profile = try? JSONSerialization.jsonObject(with: data) as? [String: String],
+           let seat = profile["seat"], !seat.isEmpty {
+            singerDeviceReports[seat] = "Phone \(readiness.slot) · reported \(profile["platform"] ?? "Unknown") · \(profile["model"] ?? "") · identity claim only"
+        }
+        if let existing = clientReadiness[readiness.slot], existing.deviceId != readiness.deviceId {
+            conflictingSlots.insert(readiness.slot)
+        }
+        for other in clientReadiness.values where other.slot != readiness.slot && other.deviceId == readiness.deviceId {
+            conflictingSlots.formUnion([other.slot, readiness.slot])
+        }
+        clientReadiness[readiness.slot] = readiness
+        if let index = devices.firstIndex(where: { $0.listeningSlot == readiness.slot && $0.udid == readiness.deviceId }),
+           let data = readiness.singerProfile.data(using: .utf8),
+           let profile = try? JSONSerialization.jsonObject(with: data) as? [String: String],
+           let seat = PremiereRosterStore().draft.seats.first(where: { $0.id == profile["seat"] }) {
+            devices[index].name = seat.name
+        }
+        refreshPreparationStatus()
+    }
+
+    private func refreshPreparationStatus() {
+        guard let preparedEventId else { preparedDeviceCount = 0; return }
+        let now = Date()
+        preparedDeviceCount = performanceSlots.filter { slot in
+            guard !conflictingSlots.contains(slot),
+                  let sync = slotSyncCalibrations[slot], now.timeIntervalSince(sync.updatedAt) < 5,
+                  sync.rttMs <= 100,
+                  let ready = clientReadiness[slot] else { return false }
+            if let benchRoster, !benchRoster.contains(slot: slot, deviceId: ready.deviceId) { return false }
+            return ready.isReady(session: showSessionId, hash: rehearsalShow?.showHash ?? "", event: preparedEventId, now: now)
+        }.count
+        preparationStatus = "\(isBenchSession ? "BENCH · " : "")Section \(preparedEventId): \(preparedDeviceCount)/\(expectedDeviceCount) prepared + clock checked"
+        if !conflictingSlots.isEmpty { preparationStatus += " · duplicate route/device; fresh session required" }
+    }
+
+    public var hasRehearsalPackage: Bool { rehearsalShow != nil }
+    public var rehearsalEndpoints: [RehearsalEndpoint] { rehearsalShow?.endpoints ?? [] }
+    public func readinessLabel(for slot: Int) -> String {
+        if let benchRoster, !benchRoster.slots.contains(slot) { return "Outside bench · no cues" }
+        if conflictingSlots.contains(slot) { return "Route conflict" }
+        guard let ready = clientReadiness[slot] else { return "Not checked" }
+        if let benchRoster, !benchRoster.contains(slot: slot, deviceId: ready.deviceId) { return "Bench phone identity changed" }
+        if Date().timeIntervalSince(ready.receivedAt) > 18 { return "Offline" }
+        return "\(ready.status) · cue \(ready.preparedEventId)"
+    }
+
+    public func prepareCurrentEvent() {
+        guard diagnosticSlot == nil, !diagnosticBusy, isBroadcasting, !isChangingSession, !panicLatched, let rehearsalShow, rehearsalShow.valid,
+              eventRecipes.indices.contains(currentEventIndex) else {
+            lastLog = "Prepare requires a valid V36 package and an active, unlatched session"
+            return
+        }
+        let eventId = eventRecipes[currentEventIndex].id
+        preparedEventId = eventId
+        refreshPreparationStatus()
+        prepareTask?.cancel()
+        let session = showSessionId
+        prepareTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let broadcaster = try await broadcasterTask.value
+                let slots = performanceSlots
+                let hash = rehearsalShow.showHash
+                await withTaskGroup(of: (Int, String?).self) { group in
+                    for slot in slots {
+                        group.addTask {
+                            do {
+                                try await broadcaster.sendCue(address: .prepare, slot: Int32(slot),
+                                    payload: [RehearsalProtocol.capability, hash,
+                                              Int32(RehearsalProtocol.epoch), Int32(eventId)], maxAttempts: 3)
+                                return (slot, nil)
+                            } catch is CancellationError { return (slot, nil) }
+                            catch { return (slot, error.localizedDescription) }
+                        }
+                    }
+                    for await (slot, issue) in group {
+                        guard self.showSessionId == session, !self.panicLatched, !Task.isCancelled else {
+                            group.cancelAll()
+                            return
+                        }
+                        if let issue { self.lastLog = "Prepare pending on slot \(slot): \(issue)" }
+                    }
+                }
+            } catch is CancellationError { }
+            catch { lastLog = "Prepare failed: \(error.localizedDescription)" }
+        }
+    }
+
+    public func tapTempo(at uptime: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        if let last = tapTimes.last, uptime - last > 3 { tapTimes.removeAll() }
+        tapTimes.append(uptime)
+        tapTimes = Array(tapTimes.suffix(6))
+        let intervals = zip(tapTimes.dropFirst(), tapTimes).map { $0.0 - $0.1 }.filter { $0 > 0.2 && $0 < 3 }
+        guard !intervals.isEmpty else { return }
+        let sorted = intervals.sorted()
+        tappedTempoBPM = 60 / sorted[sorted.count / 2]
     }
 
     public func triggerCurrentEvent(advanceAfterTrigger: Bool = true) {
@@ -2268,17 +3136,29 @@ extension ConsoleState {
         advanceAfterTrigger: Bool = true
     ) {
         guard ensureArmedForCue("triggering events") else { return }
+        guard !isCueDispatching else { lastLog = "Cue dispatch in progress"; return }
         guard eventRecipes.indices.contains(currentEventIndex) else {
             lastLog = "⚠️ No event selected"
             return
         }
         let event = eventRecipes[currentEventIndex]
-        lastTriggeredEventID = event.id
-        Task { [weak self] in
-            await self?.fire(event: event, componentMode: componentMode)
+        refreshPreparationStatus()
+        guard preparedEventId == event.id, canArmCurrentSession else {
+            lastLog = "GO blocked · Prepare the selected section on every phone first"
+            return
         }
-        if advanceAfterTrigger {
-            moveToNextEvent()
+        lastTriggeredEventID = event.id
+        cueTask?.cancel()
+        isCueDispatching = true
+        cueTask = Task { [weak self] in
+            guard let self else { return }
+            defer { self.isCueDispatching = false }
+            await self.fire(event: event, componentMode: componentMode)
+            guard !Task.isCancelled, !self.panicLatched else { return }
+            if advanceAfterTrigger {
+                self.moveToNextEvent()
+                if !self.holdNext { self.prepareCurrentEvent() }
+            }
         }
     }
 
@@ -2311,152 +3191,49 @@ extension ConsoleState {
         }
     }
 
-    public func resendLastTriggeredCueToPendingSlots() {
-        guard ensureArmedForCue("resending cues") else { return }
-        guard let snapshot = lastTriggerCueSnapshot else {
-            lastLog = "⚠️ No fired trigger to resend"
-            return
-        }
-        let targetSlots = snapshot.slotStatuses
-            .filter { $0.state != .acked }
-            .map(\.slot)
-        guard !targetSlots.isEmpty else {
-            lastLog = "✅ Last trigger already acknowledged on all targeted slots"
-            return
-        }
-        guard let event = eventRecipes.first(where: { $0.id == snapshot.eventId }) else {
-            lastLog = "⚠️ Last trigger recipe is no longer loaded"
-            return
-        }
-        Task { [weak self] in
-            await self?.fire(event: event, componentMode: snapshot.componentMode, targetSlots: targetSlots)
-        }
-    }
+    public func resendLastTriggeredCueToPendingSlots() { retryLastCue(staff: nil) }
 
     public func resendLastTriggeredCue(for staff: LightStaff, onlyPending: Bool = true) {
-        guard ensureArmedForCue("resending cues") else { return }
-        guard let snapshot = lastTriggerCueSnapshot else {
-            lastLog = "⚠️ No fired trigger to resend"
-            return
-        }
-        let staffStatuses = snapshot.statuses(for: staff)
-        let targetSlots = staffStatuses
-            .filter { !onlyPending || $0.state != .acked }
-            .map(\.slot)
-        guard !targetSlots.isEmpty else {
-            lastLog = "✅ \(staff.label) is already acknowledged"
-            return
-        }
-        guard let event = eventRecipes.first(where: { $0.id == snapshot.eventId }) else {
-            lastLog = "⚠️ Last trigger recipe is no longer loaded"
-            return
-        }
-        Task { [weak self] in
-            await self?.fire(event: event, componentMode: snapshot.componentMode, targetSlots: targetSlots)
-        }
+        retryLastCue(staff: staff)
     }
 
-    public func resendLastTriggeredAudioToPendingSlots() {
-        guard ensureArmedForCue("resending cues") else { return }
-        guard let snapshot = lastTriggerCueSnapshot else {
-            lastLog = "⚠️ No fired trigger to resend"
-            return
-        }
-        let targetSlots = snapshot.slotStatuses.filter { $0.state != .acked }.map(\.slot)
-        guard !targetSlots.isEmpty else {
-            lastLog = "✅ No missing seats for audio resend"
-            return
-        }
-        guard let event = eventRecipes.first(where: { $0.id == snapshot.eventId }) else {
-            lastLog = "⚠️ Last trigger recipe is no longer loaded"
-            return
-        }
-        Task { [weak self] in
-            await self?.fire(event: event, componentMode: .audioOnly, targetSlots: targetSlots)
-        }
-    }
+    public func resendLastTriggeredAudioToPendingSlots() { retryLastCue(staff: nil) }
+    public func resendLastTriggeredLightingToPendingSlots() { retryLastCue(staff: nil) }
 
-    public func resendLastTriggeredLightingToPendingSlots() {
-        guard ensureArmedForCue("resending cues") else { return }
-        guard let snapshot = lastTriggerCueSnapshot else {
-            lastLog = "⚠️ No fired trigger to resend"
-            return
-        }
-        let targetSlots = snapshot.slotStatuses.filter { $0.state != .acked }.map(\.slot)
-        guard !targetSlots.isEmpty else {
-            lastLog = "✅ No missing seats for lighting resend"
-            return
-        }
-        guard let event = eventRecipes.first(where: { $0.id == snapshot.eventId }) else {
-            lastLog = "⚠️ Last trigger recipe is no longer loaded"
-            return
-        }
-        Task { [weak self] in
-            await self?.fire(event: event, componentMode: .lightingOnly, targetSlots: targetSlots)
+    private func retryLastCue(staff: LightStaff?) {
+        guard ensureArmedForCue("retrying cues"), let context = lastTriggerCueContext,
+              let snapshot = lastTriggerCueSnapshot,
+              let event = eventRecipes.first(where: { $0.id == context.eventId }) else { return }
+        let slots = snapshot.slotStatuses.filter {
+            $0.state == .pending && (staff == nil || $0.staff == staff)
+        }.map(\.slot)
+        guard !slots.isEmpty else { lastLog = "No pending receipts"; return }
+        cueTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let broadcaster = try await broadcasterTask.value
+                var sent: Set<Int> = []
+                _ = await sendEventTriggerWave(broadcaster: broadcaster, event: event,
+                    startAtMs: context.startAtMs, componentMode: context.componentMode,
+                    slots: slots, identities: context.identitiesBySlot,
+                    intensityOverride: context.intensityScale, sentSlots: &sent)
+                lastLog = "Retried original cue; expired cues stay expired. Prepare and GO for a new performance."
+            } catch { lastLog = "Retry failed: \(error.localizedDescription)" }
         }
     }
 
     public func startValidationRun() {
-        guard ensureArmedForCue("running validation") else { return }
-        guard !eventRecipes.isEmpty else {
-            lastLog = "⚠️ No trigger bundle loaded for validation"
+        guard let snapshot = lastTriggerCueSnapshot else {
+            lastLog = "Prepare and GO a section before recording its delivery check"
             return
         }
-
-        validationTask?.cancel()
-        validationResults = []
-        isValidationRunning = true
-        validationCurrentEventID = nil
-        let dwellMs = validationDwellMs
-
-        validationTask = Task { [weak self] in
-            guard let self else { return }
-            for event in await MainActor.run(body: { self.eventRecipes }) {
-                if Task.isCancelled { break }
-
-                await MainActor.run {
-                    self.validationCurrentEventID = event.id
-                    if let idx = self.eventRecipes.firstIndex(where: { $0.id == event.id }) {
-                        self.currentEventIndex = idx
-                    }
-                }
-
-                await self.fire(event: event, componentMode: .all)
-                try? await Task.sleep(nanoseconds: UInt64(max(dwellMs, 250)) * 1_000_000)
-                if Task.isCancelled { break }
-
-                await MainActor.run {
-                    guard let snapshot = self.lastTriggerCueSnapshot,
-                          snapshot.eventId == event.id else {
-                        return
-                    }
-                    self.validationResults.append(
-                        TriggerValidationResult(
-                            eventId: snapshot.eventId,
-                            measureText: snapshot.measureText,
-                            beatText: snapshot.beatText,
-                            componentMode: snapshot.componentMode,
-                            sentAt: snapshot.sentAt,
-                            ackedCount: snapshot.ackedCount,
-                            pendingCount: snapshot.pendingCount,
-                            unavailableCount: snapshot.unavailableCount,
-                            slotStatuses: snapshot.slotStatuses
-                        )
-                    )
-                }
-            }
-
-            await MainActor.run {
-                self.isValidationRunning = false
-                self.validationCurrentEventID = nil
-                self.validationTask = nil
-                if self.validationResults.isEmpty {
-                    self.lastLog = "⚠️ Validation run produced no results"
-                } else {
-                    self.lastLog = "✅ Validation complete: \(self.validationResults.count) triggers checked"
-                }
-            }
-        }
+        validationResults.append(TriggerValidationResult(
+            sessionScope: sessionScopeLabel,
+            eventId: snapshot.eventId, measureText: snapshot.measureText, beatText: snapshot.beatText,
+            componentMode: snapshot.componentMode, sentAt: snapshot.sentAt,
+            ackedCount: snapshot.ackedCount, pendingCount: snapshot.pendingCount,
+            unavailableCount: snapshot.unavailableCount, slotStatuses: snapshot.slotStatuses))
+        lastLog = "Recorded section receipt check; physical audio/light verification remains separate"
     }
 
     public func stopValidationRun() {
@@ -2480,6 +3257,7 @@ extension ConsoleState {
 
         let jsonPayload: [[String: Any]] = validationResults.map { result in
             [
+                "sessionScope": result.sessionScope,
                 "eventId": result.eventId,
                 "measureText": result.measureText,
                 "beatText": result.beatText,
@@ -2505,9 +3283,9 @@ extension ConsoleState {
             let jsonData = try JSONSerialization.data(withJSONObject: jsonPayload, options: [.prettyPrinted, .sortedKeys])
             try jsonData.write(to: jsonURL)
 
-            var csv = "event_id,measure_text,beat_text,component_mode,acked_count,pending_count,unavailable_count\n"
+            var csv = "session_scope,event_id,measure_text,beat_text,component_mode,acked_count,pending_count,unavailable_count\n"
             for result in validationResults {
-                csv += "\(result.eventId),\(result.measureText),\(result.beatText),\(result.componentMode.rawValue),\(result.ackedCount),\(result.pendingCount),\(result.unavailableCount)\n"
+                csv += "\"\(result.sessionScope)\",\(result.eventId),\(result.measureText),\(result.beatText),\(result.componentMode.rawValue),\(result.ackedCount),\(result.pendingCount),\(result.unavailableCount)\n"
             }
             try csv.write(to: csvURL, atomically: true, encoding: .utf8)
             lastLog = "📝 Validation exported to \(jsonURL.lastPathComponent)"
@@ -2521,16 +3299,30 @@ extension ConsoleState {
         componentMode: EventTrigger.ComponentMode = .all,
         targetSlots: [Int]? = nil
     ) async {
+        guard isArmed, !panicLatched, preparedEventId == event.id, !Task.isCancelled else { return }
+        let generation = cueGeneration
         let dispatchMs = Date().timeIntervalSince1970 * 1000.0
         let startAtMs = dispatchMs + Double(eventTriggerLeadTimeMs)
+        scheduledRehearsalStart = (event.id, startAtMs)
+        let cueIntensity = intensityScale
+        let dispatchedSlots = targetSlots ?? performanceSlots
+        if componentMode != .audioOnly {
+            stageLightEvent = event
+            stageLightStart = Date(timeIntervalSince1970: startAtMs / 1000)
+            stageLightIntensity = cueIntensity
+            stageLightTargetSlots = Set(dispatchedSlots)
+        }
         sendSyncTick(referenceMs: dispatchMs)
         await sendEventTriggers(
             for: event,
             dispatchedAt: Date(),
             startAtMs: startAtMs,
             componentMode: componentMode,
-            targetSlots: targetSlots ?? performanceSlots
+            targetSlots: dispatchedSlots,
+            cueIntensity: cueIntensity,
+            generation: generation
         )
+        guard generation == cueGeneration, !Task.isCancelled, !panicLatched else { return }
         let measureText = "M\(measureText(for: event))"
         let beatText = beatText(for: event)
         await MainActor.run {
@@ -2552,10 +3344,15 @@ extension ConsoleState {
         dispatchedAt: Date,
         startAtMs: Double,
         componentMode: EventTrigger.ComponentMode,
-        targetSlots: [Int]
+        targetSlots: [Int],
+        cueIntensity: Double,
+        generation: Int
     ) async {
         do {
             let broadcaster = try await broadcasterTask.value
+            guard generation == cueGeneration, isArmed, !panicLatched, !Task.isCancelled else { return }
+            var identities: [Int: CueIdentity] = [:]
+            for slot in targetSlots { identities[slot] = await broadcaster.reserveCueIdentity(slot: slot) }
             var sentSlots: Set<Int> = []
             var failedSlots = await sendEventTriggerWave(
                 broadcaster: broadcaster,
@@ -2563,8 +3360,11 @@ extension ConsoleState {
                 startAtMs: startAtMs,
                 componentMode: componentMode,
                 slots: targetSlots,
+                identities: identities,
+                intensityOverride: cueIntensity,
                 sentSlots: &sentSlots
             )
+            guard generation == cueGeneration, !Task.isCancelled, !panicLatched else { return }
 
             await MainActor.run {
                 self.lastTriggerCueContext = TriggerCueContext(
@@ -2574,17 +3374,22 @@ extension ConsoleState {
                     componentMode: componentMode,
                     sentAt: dispatchedAt,
                     targetSlots: targetSlots,
-                    failuresBySlot: failedSlots
+                    failuresBySlot: failedSlots,
+                    identitiesBySlot: identities,
+                    startAtMs: startAtMs,
+                    intensityScale: cueIntensity
                 )
                 self.rebuildLastTriggerCueSnapshot()
             }
 
             for _ in 0..<eventTriggerResendPasses {
-                try? await Task.sleep(nanoseconds: eventTriggerAckWaitNs)
+                try await Task.sleep(nanoseconds: eventTriggerAckWaitNs)
+                guard generation == cueGeneration, isArmed, !panicLatched else { return }
                 let pendingSlots = await MainActor.run {
-                    self.lastTriggerCueSnapshot?.slotStatuses
-                        .filter { $0.state == .pending }
-                        .map(\.slot) ?? []
+                    targetSlots.filter { slot in
+                        guard let identity = identities[slot] else { return false }
+                        return self.cueAcknowledgements[identity.cueId] == nil
+                    }
                 }
                 if pendingSlots.isEmpty {
                     break
@@ -2595,9 +3400,12 @@ extension ConsoleState {
                     startAtMs: startAtMs,
                     componentMode: componentMode,
                     slots: pendingSlots,
+                    identities: identities,
+                    intensityOverride: cueIntensity,
                     sentSlots: &sentSlots
                 )
                 failedSlots.merge(resendFailures) { _, newest in newest }
+                guard generation == cueGeneration, !Task.isCancelled, !panicLatched else { return }
                 await MainActor.run {
                     self.lastTriggerCueContext = TriggerCueContext(
                         eventId: event.id,
@@ -2606,7 +3414,10 @@ extension ConsoleState {
                         componentMode: componentMode,
                         sentAt: dispatchedAt,
                         targetSlots: targetSlots,
-                        failuresBySlot: failedSlots
+                        failuresBySlot: failedSlots,
+                        identitiesBySlot: identities,
+                        startAtMs: startAtMs,
+                        intensityScale: cueIntensity
                     )
                     self.rebuildLastTriggerCueSnapshot()
                 }
@@ -2635,19 +3446,21 @@ extension ConsoleState {
         startAtMs: Double,
         componentMode: EventTrigger.ComponentMode,
         slots: [Int],
+        identities: [Int: CueIdentity],
+        intensityOverride: Double? = nil,
         sentSlots: inout Set<Int>
     ) async -> [Int: String] {
-        await withTaskGroup(of: (Int, String?).self) { group in
+        let hash = rehearsalShow?.showHash ?? ""
+        let intensity = Float32(min(1, max(0, intensityOverride ?? intensityScale)))
+        return await withTaskGroup(of: (Int, String?).self) { group in
             for slot in slots {
                 group.addTask {
-                    let message = EventTrigger(
-                        index: Int32(slot),
-                        eventId: Int32(event.id),
-                        startAtMs: startAtMs,
-                        componentMode: componentMode
-                    )
                     do {
-                        try await broadcaster.send(message)
+                        guard let identity = identities[slot] else { throw CancellationError() }
+                        try await broadcaster.sendCue(address: .eventTrigger, slot: Int32(slot),
+                            payload: [Int32(event.id), Float64(startAtMs), componentMode.rawValue,
+                                      RehearsalProtocol.capability, hash, Int32(RehearsalProtocol.epoch), intensity],
+                            maxAttempts: 1, identity: identity)
                         return (slot, nil)
                     } catch {
                         return (slot, error.localizedDescription)
@@ -2681,6 +3494,12 @@ extension ConsoleState {
 // MARK: - MIDI Handling
 extension ConsoleState {
     fileprivate func handleNoteOn(note: UInt8, velocity: UInt8, channel: UInt8) {
+        // Never reinterpret the historical nine-group mapping as V36's six lanes.
+        // External MIDI requires an explicitly approved package routing contract.
+        guard !hasRehearsalPackage else {
+            logMidi("MIDI output blocked: V36 external-MIDI routing is not yet approved")
+            return
+        }
         let ch = Int(channel) + 1
         let val = Int(note)
 
@@ -2715,10 +3534,42 @@ extension ConsoleState {
             return
         }
 
-        // Primer tones are retired in the reduced trigger workflow.
+        // Preserve the existing MIDI group/sample-index protocol. Both legacy
+        // duration banks now trigger the same four-second short samples.
         if (1...9).contains(ch),
            (0...48).contains(val) || (50...98).contains(val) {
-            logMidi("PrimerDisabled \(val) -> Group \(ch)")
+            guard primerPlaybackEnabled else { return }
+            guard ensureCueAuthorized("playing MIDI primer tones", allowWhenDisarmed: false) else { return }
+            let sampleIndex = val >= 50 ? val - 50 : val
+            guard (3...47).contains(sampleIndex),
+                  let color = PrimerColor.allCases.first(where: { $0.groupIndex == ch }) else {
+                logMidi("PrimerUnavailable \(val) -> Group \(ch)")
+                return
+            }
+            let file = "Short\(sampleIndex)\(dryPrimerTones ? "_dry" : "").mp3"
+            let startAtMs = Date().timeIntervalSince1970 * 1000 + 150
+            let primerRevision = primerPlaybackRevision
+            let session = showSessionId
+            if macAudioMonitoring {
+                primerAudioEngine.play(assignments: [color: PrimerAssignment(sample: file, note: nil)], startAt: startAtMs)
+            }
+            let targetSlots = slots(for: color).filter { slot in
+                StageConsoleLayout.seat(for: slot) != nil && devices.contains {
+                    $0.listeningSlot == slot && !$0.isPlaceholder && $0.midiChannels.contains(ch)
+                }
+            }
+            Task { [weak self] in
+                guard let self else { return }
+                do {
+                    let osc = try await broadcasterTask.value
+                    for slot in targetSlots {
+                        guard self.primerPlaybackEnabled, self.primerPlaybackRevision == primerRevision,
+                              self.showSessionId == session, !self.panicLatched, self.isArmed else { return }
+                        try await osc.send(AudioPlay(index: Int32(slot), file: file, gain: 1, startAtMs: startAtMs))
+                    }
+                } catch { self.logMidi("Primer send failed: \(error.localizedDescription)") }
+            }
+            logMidi("\(file) -> Group \(ch)")
             return
         }
 
@@ -2805,6 +3656,7 @@ extension ConsoleState {
     }
 
     fileprivate func handleNoteOff(note: UInt8, channel: UInt8) {
+        guard !hasRehearsalPackage else { return }
         let ch = Int(channel) + 1
         let val = Int(note)
 
@@ -2836,7 +3688,8 @@ extension ConsoleState {
             return
         }
 
-        // Primer-stop traffic is ignored because primer playback is retired.
+        // One-shot primers finish their baked four-second envelope on note-off.
+        // STOP and panic still stop local and remote playback immediately.
         if (1...9).contains(ch),
            (0...48).contains(val) || (50...98).contains(val) {
             logMidi("PrimerStopIgnored \(val) -> Group \(ch)")
@@ -3002,5 +3855,21 @@ extension ConsoleState {
             }
         }
         groupMembers = session.groups
+    }
+}
+
+
+/// Defaults selected from bounded-delay simulations; physical fleet validation
+/// remains required. Score beats are authoritative, not a constant BPM grid.
+enum EnsembleRecoveryPolicy {
+    static func clockUsable(age: Double, rtt: Double) -> Bool {
+        age.isFinite && rtt.isFinite && age >= 0 && age < 5 && rtt >= 0 && rtt <= 100
+    }
+    static func retryDelay(failures: Int, slot: Int) -> Double {
+        min(15, pow(2, Double(min(4, max(1, failures))))) + Double(abs(slot) % 5) * 0.1
+    }
+    static func nextBoundary(beats: [Double], after: Double, lead: Double) -> Double? {
+        guard after.isFinite, lead.isFinite, lead >= 0 else { return nil }
+        return beats.first { $0.isFinite && $0 >= after + lead }
     }
 }

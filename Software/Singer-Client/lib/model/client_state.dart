@@ -1,8 +1,12 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flashlights_client/model/event_recipe.dart';
 import 'package:flashlights_client/model/show_profile.dart';
+import 'package:flashlights_client/model/runtime_package.dart';
 import 'package:flashlights_client/network/osc_packet.dart';
+import 'package:flashlights_client/model/bundled_performer_roster.dart';
 
 class PrimerColorPlacement {
   const PrimerColorPlacement({required this.partLabel, required this.slots});
@@ -16,13 +20,15 @@ class LightChorusSeat {
     required this.part,
     required this.seatNumber,
     required this.slot,
+    this.labelOverride,
   });
 
   final LightChorusPart part;
   final int seatNumber;
   final int slot;
+  final String? labelOverride;
 
-  String get label => '${part.label} · Seat $seatNumber';
+  String get label => labelOverride ?? '${part.label} · Seat $seatNumber';
 }
 
 enum LightChorusPart { sopranoL1, sopranoL2, tenorL, bassL, altoL2, altoL1 }
@@ -147,6 +153,14 @@ const Map<PrimerColor, PrimerColorPlacement> kPrimerColorPlacements = {
 
 /// Global client state, holds the dynamic slot and clock offset.
 class ClientState {
+  final ValueNotifier<List<Map<String, String>>> singerRoster = ValueNotifier(
+    [],
+  );
+  final ValueNotifier<String> singerSeat = ValueNotifier('');
+  final ValueNotifier<String> singerName = ValueNotifier('');
+  final ValueNotifier<String> claimedSeat = ValueNotifier('');
+  final ValueNotifier<String> singerPart = ValueNotifier('');
+  final ValueNotifier<String> phoneModelNote = ValueNotifier('');
   ClientState()
     : myIndex = ValueNotifier<int>(_normalizedInitialSlot),
       myColor = ValueNotifier<PrimerColor?>(
@@ -163,10 +177,69 @@ class ClientState {
       eventRecipes = ValueNotifier<List<EventRecipe>>(<EventRecipe>[]),
       showProfiles = ValueNotifier<ShowProfileManifest?>(null),
       practiceEventIndex = ValueNotifier<int>(0) {
+    resetBundledPerformerRoster();
     myIndex.addListener(() {
       final slot = myIndex.value;
       myColor.value = colorForSlot(slot);
     });
+  }
+
+  /// Restore just the performer-owned fields. SharedPreferences survives normal
+  /// app updates; it is intentionally not treated as an authority over the
+  /// controller's routing or the reviewed seat assignment.
+  Future<void> restorePerformerIdentity(SharedPreferences prefs) async {
+    final cached = prefs.getString('controllerSingerRoster');
+    if (cached != null) {
+      try {
+        singerRoster.value =
+            (jsonDecode(cached) as List)
+                .map((row) => Map<String, String>.from(row as Map))
+                .toList();
+      } catch (_) {
+        resetBundledPerformerRoster();
+      }
+    }
+    final seat = prefs.getString('performerIdentitySeat')?.trim() ?? '';
+    final savedName = prefs.getString('performerIdentityName')?.trim() ?? '';
+    final savedPart = prefs.getString('performerIdentityPart')?.trim() ?? '';
+    singerSeat.value = seat;
+    singerName.value = savedName;
+    singerPart.value = savedPart;
+    phoneModelNote.value =
+        prefs.getString('performerIdentityPhoneModel')?.trim() ?? '';
+    final matching = singerRoster.value.where((row) => row['id'] == seat);
+    if (matching.isNotEmpty) {
+      singerName.value =
+          singerName.value.isEmpty
+              ? matching.first['name'] ?? ''
+              : singerName.value;
+      singerPart.value =
+          singerPart.value.isEmpty
+              ? matching.first['part'] ?? ''
+              : singerPart.value;
+    }
+  }
+
+  Future<void> savePerformerIdentity() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('performerIdentitySeat', singerSeat.value);
+    await prefs.setString('performerIdentityName', singerName.value);
+    await prefs.setString('performerIdentityPart', singerPart.value);
+    await prefs.setString('performerIdentityPhoneModel', phoneModelNote.value);
+  }
+
+  Future<void> cacheSingerRoster() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      'controllerSingerRoster',
+      jsonEncode(singerRoster.value),
+    );
+  }
+
+  void resetBundledPerformerRoster() {
+    singerRoster.value = kBundledPerformerRoster
+        .map((row) => Map<String, String>.from(row))
+        .toList(growable: false);
   }
 
   /// Singer slot (uses the real slot number). Notifier so UI can react to changes at runtime.
@@ -207,6 +280,28 @@ class ClientState {
 
   /// Profile metadata for the currently bundled runtime.
   final ValueNotifier<ShowProfileManifest?> showProfiles;
+
+  final ValueNotifier<RuntimePackage?> runtimePackage = ValueNotifier(null);
+  final ValueNotifier<PreparationState> preparation = ValueNotifier(
+    const PreparationState(),
+  );
+  final ValueNotifier<String> buildLabel = ValueNotifier('Build not verified');
+  final ValueNotifier<bool> stopped = ValueNotifier(false);
+  final ValueNotifier<bool> testMode = ValueNotifier(false);
+  Future<void>? _packageLoading;
+
+  Future<void> ensureRuntimePackageLoaded() {
+    if (runtimePackage.value != null) return Future<void>.value();
+    return _packageLoading ??= () async {
+      try {
+        runtimePackage.value = await RuntimePackage.load();
+        eventRecipes.value =
+            EventRecipeBundle.fromJson(runtimePackage.value!.json).events;
+      } finally {
+        _packageLoading = null;
+      }
+    }();
+  }
 
   /// Current event index highlighted in the practice strip.
   final ValueNotifier<int> practiceEventIndex;
@@ -304,16 +399,60 @@ class ClientState {
 
   /// Public accessor for known seating slots.
   List<int> get availableSlots => _availableSlots;
-  List<LightChorusSeat> get availableSeats => _availableSeats;
+  List<LightChorusSeat> get availableSeats {
+    final package = runtimePackage.value;
+    if (package == null) return _availableSeats;
+    return availableSlots
+        .map(seatForSlot)
+        .whereType<LightChorusSeat>()
+        .toList(growable: false);
+  }
+
   List<LightChorusPart> get availableParts => _availableParts;
 
   PrimerColor? colorForSlot(int slot) => _slotColorMap[slot];
 
-  LightChorusSeat? seatForSlot(int slot) => _seatBySlot[slot];
+  LightChorusSeat? seatForSlot(int slot) {
+    final package = runtimePackage.value;
+    if (package == null) return _seatBySlot[slot];
+    final endpoints =
+        (package.json['endpoints'] as List?)?.whereType<Map>() ?? const <Map>[];
+    for (final endpoint in endpoints) {
+      if (endpoint['slot'] != slot) continue;
+      final lane = endpoint['audioLane'];
+      final part =
+          LightChorusPart.values
+              .where((candidate) => candidate.recipeKey == lane)
+              .firstOrNull;
+      final reserve = endpoint['role'] == 'reserve';
+      if (part == null && !reserve) return null;
+      return LightChorusSeat(
+        part: part ?? LightChorusPart.sopranoL1,
+        seatNumber: slot,
+        slot: slot,
+        labelOverride:
+            reserve
+                ? 'Reserve · Endpoint $slot'
+                : '${part!.label} · Endpoint $slot',
+      );
+    }
+    return null;
+  }
 
   bool isAvailableSlot(int slot) => _seatBySlot.containsKey(slot);
 
   LightChorusPart? partForSlot(int slot) {
+    if (runtimePackage.value != null) {
+      final endpoints =
+          (runtimePackage.value!.json['endpoints'] as List?)
+              ?.whereType<Map>() ??
+          const <Map>[];
+      if (endpoints.any(
+        (endpoint) => endpoint['slot'] == slot && endpoint['role'] == 'reserve',
+      )) {
+        return null;
+      }
+    }
     return seatForSlot(slot)?.part;
   }
 
@@ -383,6 +522,9 @@ class ClientState {
   }
 
   ElectronicsAssignment? electronicsForSlot(EventRecipe event, int slot) {
+    if (runtimePackage.value?.profileId == 'v36_rehearsal') {
+      return event.electronicsByPart['slot_$slot'];
+    }
     final part = partForSlot(slot);
     if (part != null) {
       final partSpecific = event.electronicsByPart[part.recipeKey];
@@ -398,6 +540,9 @@ class ClientState {
   }
 
   LightingAssignment? lightingForSlot(EventRecipe event, int slot) {
+    if (runtimePackage.value?.profileId == 'v36_rehearsal') {
+      return event.lighting?.parts['slot_$slot'];
+    }
     final part = partForSlot(slot);
     if (part == null) {
       return null;
