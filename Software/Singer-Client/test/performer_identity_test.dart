@@ -9,10 +9,10 @@ void main() {
     () async {
       SharedPreferences.setMockInitialValues({});
       final first = ClientState();
-      expect(first.singerRoster.value, isEmpty);
-      first.singerRoster.value = [
+      expect(first.singerRoster.value.length, 59);
+      first.applyControllerRoster([
         {'id': 'r1c1', 'name': 'Test Singer', 'part': 'alto_shadow'},
-      ];
+      ]);
       await first.cacheSingerRoster();
       first.singerSeat.value = 'r1c1';
       first.singerName.value = 'Test Singer';
@@ -23,17 +23,24 @@ void main() {
       await restored.restorePerformerIdentity(
         await SharedPreferences.getInstance(),
       );
-      expect(restored.singerRoster.value, first.singerRoster.value);
+      expect(restored.singerRoster.value.length, 59);
+      expect(
+        restored.singerRoster.value.singleWhere(
+          (row) => row['id'] == 'r1c1',
+        )['name'],
+        'Test Singer',
+      );
       expect(restored.singerSeat.value, 'r1c1');
       expect(restored.singerName.value, 'Test Singer');
       expect(restored.myIndex.value, slot);
-      restored.singerRoster.value = [];
+      restored.applyControllerRoster([]);
       await restored.cacheSingerRoster();
       final empty = ClientState();
       await empty.restorePerformerIdentity(
         await SharedPreferences.getInstance(),
       );
-      expect(empty.singerRoster.value, isEmpty);
+      expect(empty.singerRoster.value.length, 59);
+      expect(empty.singerName.value, 'Test Singer');
     },
   );
 }

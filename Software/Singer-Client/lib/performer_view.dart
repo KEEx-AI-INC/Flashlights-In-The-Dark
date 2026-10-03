@@ -145,7 +145,14 @@ class PerformerView extends StatelessWidget {
                             .map(
                               (row) => DropdownMenuItem(
                                 value: row['id'],
-                                child: Text(row['name'] ?? ''),
+                                child: Text(
+                                  [
+                                    row['name'] ?? '',
+                                    if ((row['choirVoicePart'] ?? '')
+                                        .isNotEmpty)
+                                      row['choirVoicePart']!,
+                                  ].join(' · '),
+                                ),
                               ),
                             )
                             .toList(),
@@ -154,9 +161,10 @@ class PerformerView extends StatelessWidget {
                       final row = state.singerRoster.value.firstWhere(
                         (r) => r['id'] == value,
                       );
+                      final practicePart = state.practicePartForIdentity(row);
                       state.singerSeat.value = value;
                       state.singerName.value = row['name'] ?? '';
-                      state.singerPart.value = row['part'] ?? '';
+                      state.singerPart.value = practicePart;
                       state.claimedSeat.value = '';
                       try {
                         await state.savePerformerIdentity();
@@ -449,7 +457,13 @@ class _SingerIdentitySheetState extends State<SingerIdentitySheet> {
                             .map(
                               (r) => DropdownMenuItem(
                                 value: r['id'],
-                                child: Text(r['name']!),
+                                child: Text(
+                                  [
+                                    r['name']!,
+                                    if ((r['choirVoicePart'] ?? '').isNotEmpty)
+                                      r['choirVoicePart']!,
+                                  ].join(' · '),
+                                ),
                               ),
                             )
                             .toList(),
@@ -458,7 +472,11 @@ class _SingerIdentitySheetState extends State<SingerIdentitySheet> {
                           selected = value;
                           final row =
                               rows.where((r) => r['id'] == value).firstOrNull;
-                          if (row != null) selectedPart = row['part'] ?? '';
+                          if (row != null) {
+                            selectedPart = widget.state.practicePartForIdentity(
+                              row,
+                            );
+                          }
                         }),
                   ),
                   const SizedBox(height: 12),
@@ -468,7 +486,7 @@ class _SingerIdentitySheetState extends State<SingerIdentitySheet> {
                             ? selectedPart
                             : null,
                     decoration: const InputDecoration(
-                      labelText: 'Your voice part',
+                      labelText: 'Practice part',
                     ),
                     items:
                         _voiceParts

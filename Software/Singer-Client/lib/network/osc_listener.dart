@@ -1568,20 +1568,8 @@ class OscListener {
           (args[1] as String).length < 16000) {
         try {
           final decoded = jsonDecode(args[1] as String);
-          if (decoded is List && decoded.length <= 100) {
-            final rows =
-                decoded
-                    .map((row) => Map<String, String>.from(row as Map))
-                    .toList();
-            if (rows.every(
-              (row) =>
-                  row.containsKey('id') &&
-                  row.containsKey('name') &&
-                  row.containsKey('part'),
-            )) {
-              client.singerRoster.value = rows;
-              unawaited(client.cacheSingerRoster());
-            }
+          if (client.applyControllerRoster(decoded)) {
+            unawaited(client.cacheSingerRoster());
           }
         } catch (_) {
           /* Malformed roster cannot affect cue handling. */

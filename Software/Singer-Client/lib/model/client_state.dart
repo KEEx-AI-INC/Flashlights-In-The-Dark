@@ -153,6 +153,63 @@ const Map<PrimerColor, PrimerColorPlacement> kPrimerColorPlacements = {
 
 /// Global client state, holds the dynamic slot and clock offset.
 class ClientState {
+  static const officialChoirParts = {
+    'Soprano 1',
+    'Soprano 2',
+    'Alto 1',
+    'Alto 2',
+    'Tenor 1',
+    'Tenor 2',
+    'Bari/Bass 1',
+    'Bass 2',
+  };
+  final Map<String, String> _savedPracticeParts = {};
+  List<Map<String, String>> _controllerRoster = [];
+
+  /// Defaults apply only before this identity has a saved practice choice.
+  String practicePartForIdentity(Map<String, String> row) {
+    final id = row['id'] ?? '';
+    if (id == singerSeat.value && singerPart.value.isNotEmpty) {
+      return singerPart.value;
+    }
+    return _savedPracticeParts[id] ?? row['part'] ?? '';
+  }
+
+  /// Additive controller roster contract. Nullable optional metadata must not
+  /// discard an otherwise valid legacy roster. Never changes live routing or
+  /// performer-owned saved identity/part values.
+  bool applyControllerRoster(dynamic decoded) {
+    if (decoded is! List || decoded.length > 100) return false;
+    final rows = <Map<String, String>>[];
+    final ids = <String>{};
+    for (final entry in decoded) {
+      if (entry is! Map ||
+          !['id', 'name', 'part'].every((key) => entry[key] is String) ||
+          (entry['id'] as String).isEmpty ||
+          !ids.add(entry['id'] as String)) {
+        return false;
+      }
+      final row = <String, String>{
+        for (final key in ['id', 'name', 'part']) key: entry[key] as String,
+      };
+      final official = entry['choirVoicePart'];
+      if (official is String && officialChoirParts.contains(official)) {
+        row['choirVoicePart'] = official;
+      }
+      rows.add(row);
+    }
+    _controllerRoster = rows;
+    final merged = {
+      for (final row in kBundledPerformerRoster)
+        row['id']!: Map<String, String>.from(row),
+    };
+    for (final row in rows) {
+      merged[row['id']!] = {...?merged[row['id']], ...row};
+    }
+    singerRoster.value = merged.values.toList(growable: false);
+    return true;
+  }
+
   final ValueNotifier<List<Map<String, String>>> singerRoster = ValueNotifier(
     [],
   );
@@ -191,13 +248,29 @@ class ClientState {
     final cached = prefs.getString('controllerSingerRoster');
     if (cached != null) {
       try {
-        singerRoster.value =
-            (jsonDecode(cached) as List)
-                .map((row) => Map<String, String>.from(row as Map))
-                .toList();
+        if (!applyControllerRoster(jsonDecode(cached))) {
+          resetBundledPerformerRoster();
+        }
       } catch (_) {
         resetBundledPerformerRoster();
       }
+    }
+    _savedPracticeParts.clear();
+    try {
+      final saved = jsonDecode(
+        prefs.getString('performerPracticeParts') ?? '{}',
+      );
+      if (saved is Map) {
+        for (final entry in saved.entries) {
+          if (entry.key is String &&
+              entry.value is String &&
+              (entry.value as String).isNotEmpty) {
+            _savedPracticeParts[entry.key as String] = entry.value as String;
+          }
+        }
+      }
+    } catch (_) {
+      /* A damaged optional cache cannot erase established identity. */
     }
     final seat = prefs.getString('performerIdentitySeat')?.trim() ?? '';
     final savedName = prefs.getString('performerIdentityName')?.trim() ?? '';
@@ -215,7 +288,7 @@ class ClientState {
               : singerName.value;
       singerPart.value =
           singerPart.value.isEmpty
-              ? matching.first['part'] ?? ''
+              ? practicePartForIdentity(matching.first)
               : singerPart.value;
     }
   }
@@ -225,6 +298,13 @@ class ClientState {
     await prefs.setString('performerIdentitySeat', singerSeat.value);
     await prefs.setString('performerIdentityName', singerName.value);
     await prefs.setString('performerIdentityPart', singerPart.value);
+    if (singerSeat.value.isNotEmpty && singerPart.value.isNotEmpty) {
+      _savedPracticeParts[singerSeat.value] = singerPart.value;
+    }
+    await prefs.setString(
+      'performerPracticeParts',
+      jsonEncode(_savedPracticeParts),
+    );
     await prefs.setString('performerIdentityPhoneModel', phoneModelNote.value);
   }
 
@@ -232,11 +312,12 @@ class ClientState {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       'controllerSingerRoster',
-      jsonEncode(singerRoster.value),
+      jsonEncode(_controllerRoster),
     );
   }
 
   void resetBundledPerformerRoster() {
+    _controllerRoster = [];
     singerRoster.value = kBundledPerformerRoster
         .map((row) => Map<String, String>.from(row))
         .toList(growable: false);
