@@ -145,3 +145,9 @@ The main transport retained its earlier timeout text after the phone panel becam
 The unchanged phone-19 Simulator source built and launched, but shared host IP/UDP 9000 prevented representative roster/Save testing. The dedicated Simulator was shut down and only its temporary route removed. Two further isolated actual-form tests passed: encoded hello content at Save callback includes the selected identity; callback failure retains saved identity and retry succeeds. These tests do not start a live network socket.
 
 Future entries follow the [release record workflow](RELEASE_RECORD_WORKFLOW.md) and [template](RELEASE_ENTRY_TEMPLATE.md); see [release history](../../CHANGELOG.md).
+
+### User-confirmed output and repeat-cycle limitation
+
+The user subsequently confirmed countdown, audible sound and light on the physical iOS 19 phone. Controller records correlate this with scheduled acknowledgement at 20:34:53 UTC and the one-phone start time at 20:34:58. This is one user-observed output pass, not measured timing or an ensemble acceptance test.
+
+The next cycle used the phone's **Stop this phone**, returned to practice, changed the singer and saved. The controller received the new identity but reported **Phone STOP latched; start a fresh session**; a subsequent start waited 30 seconds and timed out. Phone 19 deliberately calls its stop routine with `latch: true`; changing identity cancels previous work without clearing that session latch. Recovery requires an explicit fresh controller session using the control described above. No STOP override was applied. Physical acceptance of that fresh-session repeat cycle remains pending at this checkpoint.
