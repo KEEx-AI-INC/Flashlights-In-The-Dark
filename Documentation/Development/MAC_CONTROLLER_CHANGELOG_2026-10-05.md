@@ -151,3 +151,23 @@ Future entries follow the [release record workflow](RELEASE_RECORD_WORKFLOW.md) 
 The user subsequently confirmed countdown, audible sound and light on the physical iOS 19 phone. Controller records correlate this with scheduled acknowledgement at 20:34:53 UTC and the one-phone start time at 20:34:58. This is one user-observed output pass, not measured timing or an ensemble acceptance test.
 
 The next cycle used the phone's **Stop this phone**, returned to practice, changed the singer and saved. The controller received the new identity but reported **Phone STOP latched; start a fresh session**; a subsequent start waited 30 seconds and timed out. Phone 19 deliberately calls its stop routine with `latch: true`; changing identity cancels previous work without clearing that session latch. Recovery requires an explicit fresh controller session using the control described above. No STOP override was applied. Physical acceptance of that fresh-session repeat cycle remains pending at this checkpoint.
+
+## Revised local Mac 22 confirmed subset start
+
+A further local Mac-only revision was signed and relaunched on October 5. It keeps phone 19 and bundled assets unchanged. This supersedes the earlier three-file-only description for the newest artifact; that description remains accurate for the earlier socket-recovery revision.
+
+- Start collects a stable ready subset for up to five seconds, or proceeds sooner when all requested phones remain ready for half a second. At least one phone must actually confirm GO with a matching scheduled acknowledgement.
+- GO confirmation has a three-second window. A recipient without a valid GO confirmation must acknowledge a scoped STOP before being excluded. If an uncertain recipient cannot confirm STOP, the attempt stops rather than assuming silence. Zero confirmations never start playback.
+- Scheduled start lead is at least eight seconds, allowing the GO and exclusion-STOP windows before output begins. STOP, cancellation, current-session, identity, eligibility and deadline checks remain enforced.
+- Exclusions are reported by phone number and removed from the active preparation set. They remain stopped until explicitly included through the existing preparation and safe join path. Failed GO cues are not replayed.
+- Known phone rejection categories are recorded without persisting arbitrary phone text. The historical failed GO detail was not retained, so its exact cause remains unresolved. This change does not claim to fix that unobserved cause.
+- Official choir parts now appear on the actual seating cards; composition audio roles are separately labeled in details and both editors. All 59 identified singers were checked against the private official source and live GUI (57 Accessibility labels plus two visible screenshot labels); 16 unmatched entries remain explicitly Not recorded. No saved singer or audio assignments were changed.
+- Preparing/Joining cards use amber, and a later successful preparation clears stale start-failure messaging. Existing asset-preparation timeouts and explicit phone STOP behavior remain intact. Latest pre-change normal Mac STOP cycles recovered in approximately 2.5 and 4.4 seconds; the earlier longer delay is not treated as a proven fixed-duration bug.
+
+Changed in this round: `ViewModel/ConsoleState.swift`, `Model/RehearsalProtocol.swift`, `View/MusicalPlaybackView.swift`, `View/PremiereStageView.swift`, and new `Validation/verify-confirmed-subset.py` under the Mac project. Existing earlier local fixes are retained.
+
+Validation: signed Release build and signature verification passed; 18 subset-policy checks plus integration guards passed (all/some/zero, stale, cancel, STOP, late ACK and uncertain-stop cases); transport-status checks passed; 31 unchanged phone-19 transport/safety/assignment/listener tests passed. All saved preferences and private roster files matched the prelaunch backup after final relaunch. No TestFlight upload occurred.
+
+Final executable SHA-256: `5bba0a1e8bf589b80247d654d582480a60694c0787718914d5d7f14650647449`.
+
+The final build was observed running as a sole controller with UDP 9000 listening and transport STOPPED. The user's earlier one-phone countdown/audio/light passes were on the prior local revision and are not credited to this new binary. Physical subset operation with multiple phones, failed-recipient STOP confirmation, and explicit fresh-session recovery still require acceptance testing.
