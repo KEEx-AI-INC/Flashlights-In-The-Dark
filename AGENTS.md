@@ -43,3 +43,7 @@ This is the active Flashlights repo. Prefer this checkout over snapshot and reco
 - Do not publish the Web-Surfaces site until its asset-rights review is recorded.
 - Do not commit real performer identifiers, device identifiers, secrets, or one-off rehearsal artifacts.
 - `docs/demo/` is a temporary dirty-work boundary. Do not move, delete, or normalize it until its owner resolves the current changes.
+
+## Release records
+
+For every rehearsal or distribution build, follow [the release record workflow](Documentation/Development/RELEASE_RECORD_WORKFLOW.md), complete [the entry template](Documentation/Development/RELEASE_ENTRY_TEMPLATE.md), and update [release history](CHANGELOG.md). Record dirty source provenance and keep upload, processing, availability and physical acceptance separate. Preserve Mac/phone baseline distinctions and exclude private identities.

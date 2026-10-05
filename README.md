@@ -79,3 +79,7 @@ The Firebase Hosting configuration is checked in, but a production deployment is
 - Do not commit performer identifiers, device identifiers, credentials, or ad-hoc rehearsal material.
 - Keep Pro Tools sessions ignored; only approved exports and audit records are tracked.
 - Provide audience advisories if using rapid strobe patterns.
+
+## Release history
+
+See [release history](CHANGELOG.md) for platform-specific changes, compatibility evidence and distribution status. Follow the [release record workflow](Documentation/Development/RELEASE_RECORD_WORKFLOW.md) for every rehearsal or distribution build.
