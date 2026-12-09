@@ -23,14 +23,14 @@ struct MacAuditionMixerView: View {
                 Text("Playback mixer").font(.headline)
                 Text("LOCAL MAC AUDIO").font(.caption.bold()).foregroundStyle(.cyan)
                 Spacer()
-                Toggle("MacBook speakers", isOn: $mixer.enabled).toggleStyle(.switch).disabled(!mixer.ready)
+                Toggle("Mac output", isOn: $mixer.enabled).toggleStyle(.switch).disabled(!mixer.ready)
                 Text("Master")
                 Slider(value: $mixer.volume, in: 0...1).frame(width: 110).accessibilityLabel("Master level")
                 Text("\(Int(mixer.volume * 100))%").monospacedDigit().frame(width: 42)
             }
             HStack {
                 Picker("Source", selection: $mixer.layered) {
-                    Text("Full reference · fixed mix").tag(false)
+                    Text("Concert Mix · stereo only").tag(false)
                     Text("Separate stems · partial mix").tag(true)
                 }.pickerStyle(.segmented).frame(maxWidth: 530)
                 Toggle("Audience-position panning", isOn: $mixer.seatPanning).disabled(!mixer.layered)
@@ -38,11 +38,11 @@ struct MacAuditionMixerView: View {
             }
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: 8) {
-                    strip("Reference", id: "reference", subtitle: "Fixed full mix", on: $mixer.referenceEnabled, level: level("reference"), available: !mixer.layered, color: .purple)
+                    strip("Concert Mix", id: "concert", subtitle: "November 22 stereo master", on: $mixer.referenceEnabled, level: level("concert"), available: !mixer.layered, color: .purple)
                     strip("Liquid Strings", id: "strings", subtitle: "Instrument stem", on: $mixer.stringsEnabled, level: level("strings"), available: mixer.layered, color: .cyan)
                     strip("Demon Core", id: "concrete", subtitle: mixer.hasConcreteStem ? "Electronics stereo" : "Stem unavailable", on: $mixer.concreteEnabled, level: level("concrete"), available: mixer.layered && mixer.hasConcreteStem, color: .orange)
                     strip("Primers", id: "primers", subtitle: "Dry · score stereo", on: $mixer.primersEnabled, level: level("primers"), available: mixer.layered && mixer.hasPrimerStem, color: .mint)
-                    strip("Metronome", id: "metronome", subtitle: "Score beats", on: $mixer.metronomeEnabled, level: $mixer.metronomeLevel, available: true, color: .yellow)
+                    strip("Metronome", id: "metronome", subtitle: "Score beats", on: $mixer.metronomeEnabled, level: $mixer.metronomeLevel, available: mixer.layered, color: .yellow)
                     Divider().frame(height: 230)
                     ForEach(MacAuditionMixer.vocalParts, id: \.self) { part in
                         strip(Self.partLabel(part), id: part, subtitle: part.hasSuffix("_shadow") ? "Shadow Chorus" : "Light Chorus", on: vocalEnabled(part), level: level(part), available: mixer.layered && mixer.vocalsEnabled && (part.hasSuffix("_shadow") ? mixer.shadowEnabled : mixer.lightEnabled), color: part.hasSuffix("_shadow") ? .purple : .green)
@@ -57,7 +57,7 @@ struct MacAuditionMixerView: View {
                 Spacer()
                 Text("● Signal · ○ Silent / muted · local audio, not phone-light feedback").font(.caption).foregroundStyle(.secondary)
             }.toggleStyle(.checkbox)
-            Text("100% is unity gain. Channel and master faders control the mix without hidden channel trims. Full reference contains baked-in vocals, effects and primers; use separate stems for independent control. Dry score primers are a local stereo render; clean effects and phone score scheduling remain unavailable.").font(.caption).foregroundStyle(.secondary)
+            Text("100% is unity gain. Channel and master faders control the mix without hidden channel trims. Concert Mix plays the stereo master alone; use separate stems for independent control. Dry score primers are a local stereo render; clean effects and phone score scheduling remain unavailable.").font(.caption).foregroundStyle(.secondary)
             Text(mixer.status).font(.caption).foregroundStyle(.secondary)
             if mixer.layered { Text(mixer.panSummary).font(.caption).foregroundStyle(.secondary) }
         }

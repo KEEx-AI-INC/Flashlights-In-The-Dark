@@ -2,6 +2,7 @@ import Foundation
 
 /// Categorises key networking events for post-rehearsal diagnostics.
 public enum NetworkEventKind: String, Codable, Sendable {
+    case deviceStateChanged
     case broadcasterStarted
     case broadcasterAnnounced
     case broadcasterDiscover
@@ -96,6 +97,10 @@ public struct NetworkDiagnosticsSnapshot: Codable, Sendable {
 /// Actor that captures networking diagnostics and can export the session.
 public actor NetworkDiagnostics {
     private let maxEvents: Int
+    private let recorder: PerformanceSessionRecorder
+    private var cursor = 0
+    public var persistenceError: String? { recorder.health.error }
+
     private var events: [NetworkLogEvent] = []
     private var helloCount: [Int: Int] = [:]
     private var ackCount: [Int: Int] = [:]
@@ -105,8 +110,9 @@ public actor NetworkDiagnostics {
     private var interfaceSendSuccess: [String: Int] = [:]
     private var interfaceSendFailure: [String: Int] = [:]
 
-    public init(maxEvents: Int = 4000) {
-        self.maxEvents = maxEvents
+    public init(maxEvents: Int = 4000, journalDirectory: URL? = nil) {
+        self.recorder = journalDirectory.map { PerformanceSessionRecorder(root: $0) } ?? .shared
+        self.maxEvents = max(1, maxEvents)
     }
 
     public func record(
@@ -118,23 +124,29 @@ public actor NetworkDiagnostics {
         cueId: String? = nil,
         interfaceName: String? = nil
     ) {
+        var fields: [String: String] = [:]
+        if let route, ["direct", "broadcast", "broadcast-sync", "unicast"].contains(route) { fields["route"] = route }
+        if let cueId, UUID(uuidString: cueId) != nil { fields["cue"] = cueId }
+        let issue = Self.issue(kind: kind, message: message)
+        if let issue { fields["networkIssue"] = issue }
+        recorder.record("network." + kind.rawValue, slot: slot, fields: fields)
         let event = NetworkLogEvent(
             timestamp: Date(),
             kind: kind,
             slot: slot,
-            ipAddress: ipAddress,
-            message: message,
-            route: route,
-            cueId: cueId,
-            interfaceName: interfaceName
+            ipAddress: ipAddress.map { String($0.prefix(64)) },
+            message: message.map { String($0.prefix(256)) },
+            route: route.map { String($0.prefix(40)) },
+            cueId: cueId.map { String($0.prefix(64)) },
+            interfaceName: interfaceName.map { String($0.prefix(32)) }
         )
 
         if events.count >= maxEvents {
-            events.removeFirst(events.count - maxEvents + 1)
-        }
-        events.append(event)
+            events[cursor] = event
+            cursor = (cursor + 1) % maxEvents
+        } else { events.append(event) }
 
-        if let slot {
+        if let slot, (1...DeviceAssignmentRegistry.capacity).contains(slot) {
             switch kind {
             case .helloReceived:
                 helloCount[slot, default: 0] += 1
@@ -149,7 +161,9 @@ public actor NetworkDiagnostics {
             }
         }
 
-        if let interfaceName {
+        if let interfaceName = event.interfaceName,
+           interfaceSendSuccess[interfaceName] != nil || interfaceSendFailure[interfaceName] != nil ||
+           interfaceSendSuccess.count + interfaceSendFailure.count < 64 {
             switch kind {
             case .sendSucceeded:
                 interfaceSendSuccess[interfaceName, default: 0] += 1
@@ -162,6 +176,7 @@ public actor NetworkDiagnostics {
     }
 
     public func snapshot() -> NetworkDiagnosticsSnapshot {
+        let ordered = cursor == 0 ? events : Array(events[cursor...] + events[..<cursor])
         let slots = Set(helloCount.keys)
             .union(ackCount.keys)
             .union(sendFailureCount.keys)
@@ -219,7 +234,7 @@ public actor NetworkDiagnostics {
 
         return NetworkDiagnosticsSnapshot(
             generatedAt: now,
-            events: events,
+            events: ordered,
             slotSummaries: summaries,
             interfaceSummaries: interfaces,
             totalEvents: events.count,
@@ -235,31 +250,57 @@ public actor NetworkDiagnostics {
         )
     }
 
-    public func export(to directory: URL? = nil) throws -> URL {
-        let snapshot = snapshot()
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        let data = try encoder.encode(snapshot)
+    private static func issue(kind: NetworkEventKind, message: String?) -> String? {
+        guard kind == .sendFailed || kind == .broadcasterInterfaceFailed || kind == .protocolMismatch else { return nil }
+        let text = message?.lowercased() ?? ""
+        if text.contains("no endpoint") { return "missing-endpoint" }
+        if text.contains("socket") { return "socket-error" }
+        if text.contains("session mismatch") { return "session-mismatch" }
+        if kind == .protocolMismatch { return "protocol-mismatch" }
+        return kind == .broadcasterInterfaceFailed ? "interface-failure" : "send-failure"
+    }
 
-        let rootDir: URL
-        if let directory {
-            rootDir = directory
-        } else {
-            guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
-                throw NSError(domain: "NetworkDiagnostics", code: 1, userInfo: [NSLocalizedDescriptionKey: "Unable to locate Documents directory"])
+    /// Both operator export controls deliver the protected receipts and time coverage.
+    /// Free-form messages and network addresses are kept out of the exported recent view.
+    public func export(to directory: URL? = nil) async throws -> URL {
+        let recent = snapshot()
+        let recorder = self.recorder
+        let directory = directory ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("FlashlightsLogs", isDirectory: true)
+        return try await Task.detached(priority: .utility) {
+            let fm = FileManager.default
+            try fm.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+            let folder = directory.appendingPathComponent("session-export-\(UUID().uuidString)")
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                recorder.export(to: folder) { message in
+                    if let message {
+                        continuation.resume(throwing: NSError(domain: "NetworkDiagnostics", code: 2,
+                            userInfo: [NSLocalizedDescriptionKey: message]))
+                    } else { continuation.resume() }
+                }
             }
-            rootDir = docs.appendingPathComponent("FlashlightsLogs", isDirectory: true)
-        }
-
-        try FileManager.default.createDirectory(at: rootDir, withIntermediateDirectories: true)
-
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyyMMdd-HHmmss"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        let filename = "network-log-\(formatter.string(from: snapshot.generatedAt)).json"
-        let destination = rootDir.appendingPathComponent(filename, isDirectory: false)
-        try data.write(to: destination, options: .atomic)
-        return destination
+            let redacted = recent.events.map { row in
+                NetworkLogEvent(timestamp: row.timestamp, kind: row.kind, slot: row.slot,
+                                message: Self.issue(kind: row.kind, message: row.message),
+                                route: row.route.flatMap { ["direct", "broadcast", "broadcast-sync", "unicast"].contains($0) ? $0 : nil },
+                                cueId: row.cueId.flatMap { UUID(uuidString: $0)?.uuidString })
+            }
+            let interfaces = recent.interfaceSummaries.enumerated().map { index, value in
+                NetworkDiagnosticsSnapshot.InterfaceSummary(name: "interface-\(index + 1)",
+                    sendSuccessCount: value.sendSuccessCount, sendFailureCount: value.sendFailureCount)
+            }
+            let snapshot = NetworkDiagnosticsSnapshot(generatedAt: recent.generatedAt, events: redacted,
+                slotSummaries: recent.slotSummaries, interfaceSummaries: interfaces, totalEvents: recent.totalEvents,
+                uniqueSlots: recent.uniqueSlots, totalSendQueued: recent.totalSendQueued,
+                totalSendSucceeded: recent.totalSendSucceeded, totalSendFailed: recent.totalSendFailed,
+                unknownSenderCount: recent.unknownSenderCount, cueDroppedDuplicateCount: recent.cueDroppedDuplicateCount,
+                cueDroppedOutOfOrderCount: recent.cueDroppedOutOfOrderCount, protocolMismatchCount: recent.protocolMismatchCount,
+                packetsPerSecond: recent.packetsPerSecond)
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            encoder.outputFormatting = [.sortedKeys]
+            try encoder.encode(snapshot).write(to: folder.appendingPathComponent("network-recent.json"), options: .atomic)
+            return folder
+        }.value
     }
 }

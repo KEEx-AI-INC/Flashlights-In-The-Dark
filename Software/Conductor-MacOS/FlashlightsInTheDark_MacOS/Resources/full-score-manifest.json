@@ -1,0 +1,4535 @@
+{
+  "schema": "full-score-contracts-1",
+  "status": "offline contracts only; not acoustic-ready",
+  "score": {
+    "path": "musical_playback.json",
+    "sha256": "78c46341cf80100b90267eb8b0b6b79b6aeed4c5e10f1f70c8116fb13726fd8c",
+    "authoredBeats": 514,
+    "scoreQuarterOnsets": 535,
+    "scoreOriginSeconds": 9.559058823529,
+    "scoreEndQuarter": 535,
+    "scoreEndSeconds": 426.96101960784273,
+    "tempos": [
+      {
+        "quarter": 0,
+        "quarterBPM": 102
+      },
+      {
+        "quarter": 116,
+        "quarterBPM": 72
+      }
+    ]
+  },
+  "opening": {
+    "firstTapQuarter": -28,
+    "scoreFirstTapNumber": 29,
+    "hereTapNumber": 33,
+    "hereQuarter": 4,
+    "sourceZeroAfterTap1AtReferenceSeconds": 6.911529411765116
+  },
+  "quarterOnsets": [
+    {
+      "quarter": 0.0,
+      "measure": 1,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 9.559058823529,
+      "tapNumberFromOpening": 29
+    },
+    {
+      "quarter": 1.0,
+      "measure": 1,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 10.147294117646647,
+      "tapNumberFromOpening": 30
+    },
+    {
+      "quarter": 2.0,
+      "measure": 1,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 10.735529411764293,
+      "tapNumberFromOpening": 31
+    },
+    {
+      "quarter": 3.0,
+      "measure": 1,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 11.323764705881942,
+      "tapNumberFromOpening": 32
+    },
+    {
+      "quarter": 4.0,
+      "measure": 2,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 11.911999999999589,
+      "tapNumberFromOpening": 33
+    },
+    {
+      "quarter": 5.0,
+      "measure": 2,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 12.500235294117235,
+      "tapNumberFromOpening": 34
+    },
+    {
+      "quarter": 6.0,
+      "measure": 2,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 13.088470588234882,
+      "tapNumberFromOpening": 35
+    },
+    {
+      "quarter": 7.0,
+      "measure": 2,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 13.676705882352529,
+      "tapNumberFromOpening": 36
+    },
+    {
+      "quarter": 8.0,
+      "measure": 3,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 14.264941176470177,
+      "tapNumberFromOpening": 37
+    },
+    {
+      "quarter": 9.0,
+      "measure": 3,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 14.853176470587822,
+      "tapNumberFromOpening": 38
+    },
+    {
+      "quarter": 10.0,
+      "measure": 3,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 15.441411764705471,
+      "tapNumberFromOpening": 39
+    },
+    {
+      "quarter": 11.0,
+      "measure": 3,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 16.029647058823116,
+      "tapNumberFromOpening": 40
+    },
+    {
+      "quarter": 12.0,
+      "measure": 4,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 16.617882352940764,
+      "tapNumberFromOpening": 41
+    },
+    {
+      "quarter": 13.0,
+      "measure": 4,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 17.206117647058413,
+      "tapNumberFromOpening": 42
+    },
+    {
+      "quarter": 14.0,
+      "measure": 4,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 17.794352941176058,
+      "tapNumberFromOpening": 43
+    },
+    {
+      "quarter": 15.0,
+      "measure": 4,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 18.382588235293706,
+      "tapNumberFromOpening": 44
+    },
+    {
+      "quarter": 16.0,
+      "measure": 5,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 18.970823529411355,
+      "tapNumberFromOpening": 45
+    },
+    {
+      "quarter": 17.0,
+      "measure": 5,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 19.559058823529,
+      "tapNumberFromOpening": 46
+    },
+    {
+      "quarter": 18.0,
+      "measure": 5,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 20.147294117646645,
+      "tapNumberFromOpening": 47
+    },
+    {
+      "quarter": 19.0,
+      "measure": 5,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 20.735529411764293,
+      "tapNumberFromOpening": 48
+    },
+    {
+      "quarter": 20.0,
+      "measure": 6,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 21.323764705881942,
+      "tapNumberFromOpening": 49
+    },
+    {
+      "quarter": 21.0,
+      "measure": 6,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 21.911999999999587,
+      "tapNumberFromOpening": 50
+    },
+    {
+      "quarter": 22.0,
+      "measure": 6,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 22.500235294117235,
+      "tapNumberFromOpening": 51
+    },
+    {
+      "quarter": 23.0,
+      "measure": 6,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 23.088470588234884,
+      "tapNumberFromOpening": 52
+    },
+    {
+      "quarter": 24.0,
+      "measure": 7,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 23.67670588235253,
+      "tapNumberFromOpening": 53
+    },
+    {
+      "quarter": 25.0,
+      "measure": 7,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 24.264941176470174,
+      "tapNumberFromOpening": 54
+    },
+    {
+      "quarter": 26.0,
+      "measure": 7,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 24.853176470587826,
+      "tapNumberFromOpening": 55
+    },
+    {
+      "quarter": 27.0,
+      "measure": 7,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 25.44141176470547,
+      "tapNumberFromOpening": 56
+    },
+    {
+      "quarter": 28.0,
+      "measure": 8,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 26.029647058823116,
+      "tapNumberFromOpening": 57
+    },
+    {
+      "quarter": 29.0,
+      "measure": 8,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 26.617882352940764,
+      "tapNumberFromOpening": 58
+    },
+    {
+      "quarter": 30.0,
+      "measure": 8,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 27.206117647058413,
+      "tapNumberFromOpening": 59
+    },
+    {
+      "quarter": 31.0,
+      "measure": 8,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 27.794352941176058,
+      "tapNumberFromOpening": 60
+    },
+    {
+      "quarter": 32.0,
+      "measure": 9,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 28.382588235293706,
+      "tapNumberFromOpening": 61
+    },
+    {
+      "quarter": 33.0,
+      "measure": 9,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 28.97082352941135,
+      "tapNumberFromOpening": 62
+    },
+    {
+      "quarter": 34.0,
+      "measure": 9,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 29.559058823529,
+      "tapNumberFromOpening": 63
+    },
+    {
+      "quarter": 35.0,
+      "measure": 9,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 30.14729411764665,
+      "tapNumberFromOpening": 64
+    },
+    {
+      "quarter": 36.0,
+      "measure": 10,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 30.735529411764293,
+      "tapNumberFromOpening": 65
+    },
+    {
+      "quarter": 37.0,
+      "measure": 10,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 31.323764705881942,
+      "tapNumberFromOpening": 66
+    },
+    {
+      "quarter": 38.0,
+      "measure": 10,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 31.911999999999587,
+      "tapNumberFromOpening": 67
+    },
+    {
+      "quarter": 39.0,
+      "measure": 10,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 32.50023529411723,
+      "tapNumberFromOpening": 68
+    },
+    {
+      "quarter": 40.0,
+      "measure": 11,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 33.088470588234884,
+      "tapNumberFromOpening": 69
+    },
+    {
+      "quarter": 41.0,
+      "measure": 11,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 33.67670588235253,
+      "tapNumberFromOpening": 70
+    },
+    {
+      "quarter": 42.0,
+      "measure": 11,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 34.264941176470174,
+      "tapNumberFromOpening": 71
+    },
+    {
+      "quarter": 43.0,
+      "measure": 11,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 34.853176470587826,
+      "tapNumberFromOpening": 72
+    },
+    {
+      "quarter": 44.0,
+      "measure": 12,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 35.44141176470547,
+      "tapNumberFromOpening": 73
+    },
+    {
+      "quarter": 45.0,
+      "measure": 12,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 36.029647058823116,
+      "tapNumberFromOpening": 74
+    },
+    {
+      "quarter": 46.0,
+      "measure": 12,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 36.61788235294077,
+      "tapNumberFromOpening": 75
+    },
+    {
+      "quarter": 47.0,
+      "measure": 12,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 37.20611764705841,
+      "tapNumberFromOpening": 76
+    },
+    {
+      "quarter": 48.0,
+      "measure": 13,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 37.79435294117606,
+      "tapNumberFromOpening": 77
+    },
+    {
+      "quarter": 49.0,
+      "measure": 13,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 38.38258823529371,
+      "tapNumberFromOpening": 78
+    },
+    {
+      "quarter": 50.0,
+      "measure": 13,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 38.97082352941135,
+      "tapNumberFromOpening": 79
+    },
+    {
+      "quarter": 51.0,
+      "measure": 13,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 39.559058823529,
+      "tapNumberFromOpening": 80
+    },
+    {
+      "quarter": 52.0,
+      "measure": 14,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 40.14729411764665,
+      "tapNumberFromOpening": 81
+    },
+    {
+      "quarter": 53.0,
+      "measure": 14,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 40.73552941176429,
+      "tapNumberFromOpening": 82
+    },
+    {
+      "quarter": 54.0,
+      "measure": 14,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 41.32376470588194,
+      "tapNumberFromOpening": 83
+    },
+    {
+      "quarter": 55.0,
+      "measure": 14,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 41.91199999999959,
+      "tapNumberFromOpening": 84
+    },
+    {
+      "quarter": 56.0,
+      "measure": 15,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 42.50023529411723,
+      "tapNumberFromOpening": 85
+    },
+    {
+      "quarter": 57.0,
+      "measure": 15,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 43.088470588234884,
+      "tapNumberFromOpening": 86
+    },
+    {
+      "quarter": 58.0,
+      "measure": 15,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 43.67670588235253,
+      "tapNumberFromOpening": 87
+    },
+    {
+      "quarter": 59.0,
+      "measure": 15,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 44.264941176470174,
+      "tapNumberFromOpening": 88
+    },
+    {
+      "quarter": 60.0,
+      "measure": 16,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 44.853176470587826,
+      "tapNumberFromOpening": 89
+    },
+    {
+      "quarter": 61.0,
+      "measure": 16,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 45.44141176470547,
+      "tapNumberFromOpening": 90
+    },
+    {
+      "quarter": 62.0,
+      "measure": 16,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 46.029647058823116,
+      "tapNumberFromOpening": 91
+    },
+    {
+      "quarter": 63.0,
+      "measure": 16,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 46.61788235294077,
+      "tapNumberFromOpening": 92
+    },
+    {
+      "quarter": 64.0,
+      "measure": 17,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 47.20611764705841,
+      "tapNumberFromOpening": 93
+    },
+    {
+      "quarter": 65.0,
+      "measure": 17,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 47.79435294117606,
+      "tapNumberFromOpening": 94
+    },
+    {
+      "quarter": 66.0,
+      "measure": 17,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 48.3825882352937,
+      "tapNumberFromOpening": 95
+    },
+    {
+      "quarter": 67.0,
+      "measure": 17,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 48.970823529411355,
+      "tapNumberFromOpening": 96
+    },
+    {
+      "quarter": 68.0,
+      "measure": 18,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 49.559058823529,
+      "tapNumberFromOpening": 97
+    },
+    {
+      "quarter": 69.0,
+      "measure": 18,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 50.147294117646645,
+      "tapNumberFromOpening": 98
+    },
+    {
+      "quarter": 70.0,
+      "measure": 18,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 50.7355294117643,
+      "tapNumberFromOpening": 99
+    },
+    {
+      "quarter": 71.0,
+      "measure": 18,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 51.32376470588194,
+      "tapNumberFromOpening": 100
+    },
+    {
+      "quarter": 72.0,
+      "measure": 19,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 51.91199999999959,
+      "tapNumberFromOpening": 101
+    },
+    {
+      "quarter": 73.0,
+      "measure": 19,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 52.50023529411723,
+      "tapNumberFromOpening": 102
+    },
+    {
+      "quarter": 74.0,
+      "measure": 19,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 53.088470588234884,
+      "tapNumberFromOpening": 103
+    },
+    {
+      "quarter": 75.0,
+      "measure": 19,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 53.67670588235253,
+      "tapNumberFromOpening": 104
+    },
+    {
+      "quarter": 76.0,
+      "measure": 20,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 54.264941176470174,
+      "tapNumberFromOpening": 105
+    },
+    {
+      "quarter": 77.0,
+      "measure": 20,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 54.853176470587826,
+      "tapNumberFromOpening": 106
+    },
+    {
+      "quarter": 78.0,
+      "measure": 20,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 55.44141176470547,
+      "tapNumberFromOpening": 107
+    },
+    {
+      "quarter": 79.0,
+      "measure": 20,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 56.029647058823116,
+      "tapNumberFromOpening": 108
+    },
+    {
+      "quarter": 80.0,
+      "measure": 21,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 56.61788235294077,
+      "tapNumberFromOpening": 109
+    },
+    {
+      "quarter": 81.0,
+      "measure": 21,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 57.20611764705841,
+      "tapNumberFromOpening": 110
+    },
+    {
+      "quarter": 82.0,
+      "measure": 21,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 57.79435294117606,
+      "tapNumberFromOpening": 111
+    },
+    {
+      "quarter": 83.0,
+      "measure": 21,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 58.3825882352937,
+      "tapNumberFromOpening": 112
+    },
+    {
+      "quarter": 84.0,
+      "measure": 22,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 58.970823529411355,
+      "tapNumberFromOpening": 113
+    },
+    {
+      "quarter": 85.0,
+      "measure": 22,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 59.559058823529,
+      "tapNumberFromOpening": 114
+    },
+    {
+      "quarter": 86.0,
+      "measure": 22,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 60.147294117646645,
+      "tapNumberFromOpening": 115
+    },
+    {
+      "quarter": 87.0,
+      "measure": 22,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 60.7355294117643,
+      "tapNumberFromOpening": 116
+    },
+    {
+      "quarter": 88.0,
+      "measure": 23,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 61.32376470588194,
+      "tapNumberFromOpening": 117
+    },
+    {
+      "quarter": 89.0,
+      "measure": 23,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 61.91199999999959,
+      "tapNumberFromOpening": 118
+    },
+    {
+      "quarter": 90.0,
+      "measure": 23,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 62.50023529411723,
+      "tapNumberFromOpening": 119
+    },
+    {
+      "quarter": 91.0,
+      "measure": 23,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 63.088470588234884,
+      "tapNumberFromOpening": 120
+    },
+    {
+      "quarter": 92.0,
+      "measure": 24,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 63.67670588235253,
+      "tapNumberFromOpening": 121
+    },
+    {
+      "quarter": 93.0,
+      "measure": 24,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 64.26494117647017,
+      "tapNumberFromOpening": 122
+    },
+    {
+      "quarter": 94.0,
+      "measure": 24,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 64.85317647058783,
+      "tapNumberFromOpening": 123
+    },
+    {
+      "quarter": 95.0,
+      "measure": 24,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 65.44141176470546,
+      "tapNumberFromOpening": 124
+    },
+    {
+      "quarter": 96.0,
+      "measure": 25,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 66.02964705882312,
+      "tapNumberFromOpening": 125
+    },
+    {
+      "quarter": 97.0,
+      "measure": 25,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 66.61788235294077,
+      "tapNumberFromOpening": 126
+    },
+    {
+      "quarter": 98.0,
+      "measure": 25,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 67.20611764705842,
+      "tapNumberFromOpening": 127
+    },
+    {
+      "quarter": 99.0,
+      "measure": 25,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 67.79435294117606,
+      "tapNumberFromOpening": 128
+    },
+    {
+      "quarter": 100.0,
+      "measure": 26,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 68.3825882352937,
+      "tapNumberFromOpening": 129
+    },
+    {
+      "quarter": 101.0,
+      "measure": 26,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 68.97082352941135,
+      "tapNumberFromOpening": 130
+    },
+    {
+      "quarter": 102.0,
+      "measure": 26,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 69.559058823529,
+      "tapNumberFromOpening": 131
+    },
+    {
+      "quarter": 103.0,
+      "measure": 26,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 70.14729411764665,
+      "tapNumberFromOpening": 132
+    },
+    {
+      "quarter": 104.0,
+      "measure": 27,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 70.7355294117643,
+      "tapNumberFromOpening": 133
+    },
+    {
+      "quarter": 105.0,
+      "measure": 27,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 71.32376470588194,
+      "tapNumberFromOpening": 134
+    },
+    {
+      "quarter": 106.0,
+      "measure": 27,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 71.91199999999958,
+      "tapNumberFromOpening": 135
+    },
+    {
+      "quarter": 107.0,
+      "measure": 27,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 72.50023529411723,
+      "tapNumberFromOpening": 136
+    },
+    {
+      "quarter": 108.0,
+      "measure": 28,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 73.08847058823488,
+      "tapNumberFromOpening": 137
+    },
+    {
+      "quarter": 109.0,
+      "measure": 28,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 73.67670588235254,
+      "tapNumberFromOpening": 138
+    },
+    {
+      "quarter": 110.0,
+      "measure": 28,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 74.26494117647017,
+      "tapNumberFromOpening": 139
+    },
+    {
+      "quarter": 111.0,
+      "measure": 28,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 74.85317647058783,
+      "tapNumberFromOpening": 140
+    },
+    {
+      "quarter": 112.0,
+      "measure": 29,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 75.44141176470546,
+      "tapNumberFromOpening": 141
+    },
+    {
+      "quarter": 113.0,
+      "measure": 29,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 76.02964705882312,
+      "tapNumberFromOpening": 142
+    },
+    {
+      "quarter": 114.0,
+      "measure": 29,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 76.61788235294077,
+      "tapNumberFromOpening": 143
+    },
+    {
+      "quarter": 115.0,
+      "measure": 29,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 77.2061176470584,
+      "tapNumberFromOpening": 144
+    },
+    {
+      "quarter": 116.0,
+      "measure": 30,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 77.79435294117606,
+      "tapNumberFromOpening": 145
+    },
+    {
+      "quarter": 117.0,
+      "measure": 30,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 78.62768627450939,
+      "tapNumberFromOpening": 146
+    },
+    {
+      "quarter": 118.0,
+      "measure": 30,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 79.46101960784273,
+      "tapNumberFromOpening": 147
+    },
+    {
+      "quarter": 119.0,
+      "measure": 30,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 80.29435294117606,
+      "tapNumberFromOpening": 148
+    },
+    {
+      "quarter": 120.0,
+      "measure": 31,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 81.12768627450939,
+      "tapNumberFromOpening": 149
+    },
+    {
+      "quarter": 121.0,
+      "measure": 31,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 81.96101960784273,
+      "tapNumberFromOpening": 150
+    },
+    {
+      "quarter": 122.0,
+      "measure": 31,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 82.79435294117606,
+      "tapNumberFromOpening": 151
+    },
+    {
+      "quarter": 123.0,
+      "measure": 31,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 83.62768627450939,
+      "tapNumberFromOpening": 152
+    },
+    {
+      "quarter": 124.0,
+      "measure": 32,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 84.46101960784273,
+      "tapNumberFromOpening": 153
+    },
+    {
+      "quarter": 125.0,
+      "measure": 32,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 85.29435294117606,
+      "tapNumberFromOpening": 154
+    },
+    {
+      "quarter": 126.0,
+      "measure": 32,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 86.12768627450939,
+      "tapNumberFromOpening": 155
+    },
+    {
+      "quarter": 127.0,
+      "measure": 33,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 86.96101960784273,
+      "tapNumberFromOpening": 156
+    },
+    {
+      "quarter": 128.0,
+      "measure": 33,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 87.79435294117606,
+      "tapNumberFromOpening": 157
+    },
+    {
+      "quarter": 129.0,
+      "measure": 33,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 88.62768627450939,
+      "tapNumberFromOpening": 158
+    },
+    {
+      "quarter": 130.0,
+      "measure": 34,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 89.46101960784273,
+      "tapNumberFromOpening": 159
+    },
+    {
+      "quarter": 131.0,
+      "measure": 34,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 90.29435294117606,
+      "tapNumberFromOpening": 160
+    },
+    {
+      "quarter": 132.0,
+      "measure": 34,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 91.12768627450939,
+      "tapNumberFromOpening": 161
+    },
+    {
+      "quarter": 133.0,
+      "measure": 35,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 91.96101960784273,
+      "tapNumberFromOpening": 162
+    },
+    {
+      "quarter": 134.0,
+      "measure": 35,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 92.79435294117606,
+      "tapNumberFromOpening": 163
+    },
+    {
+      "quarter": 135.0,
+      "measure": 35,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 93.62768627450939,
+      "tapNumberFromOpening": 164
+    },
+    {
+      "quarter": 136.0,
+      "measure": 36,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 94.46101960784273,
+      "tapNumberFromOpening": 165
+    },
+    {
+      "quarter": 137.0,
+      "measure": 36,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 95.29435294117606,
+      "tapNumberFromOpening": 166
+    },
+    {
+      "quarter": 138.0,
+      "measure": 36,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 96.12768627450939,
+      "tapNumberFromOpening": 167
+    },
+    {
+      "quarter": 139.0,
+      "measure": 36,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 96.96101960784273,
+      "tapNumberFromOpening": 168
+    },
+    {
+      "quarter": 140.0,
+      "measure": 37,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 97.79435294117606,
+      "tapNumberFromOpening": 169
+    },
+    {
+      "quarter": 141.0,
+      "measure": 37,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 98.62768627450939,
+      "tapNumberFromOpening": 170
+    },
+    {
+      "quarter": 142.0,
+      "measure": 37,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 99.46101960784273,
+      "tapNumberFromOpening": 171
+    },
+    {
+      "quarter": 143.0,
+      "measure": 37,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 100.29435294117606,
+      "tapNumberFromOpening": 172
+    },
+    {
+      "quarter": 144.0,
+      "measure": 38,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 101.12768627450939,
+      "tapNumberFromOpening": 173
+    },
+    {
+      "quarter": 145.0,
+      "measure": 38,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 101.96101960784273,
+      "tapNumberFromOpening": 174
+    },
+    {
+      "quarter": 146.0,
+      "measure": 38,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 102.79435294117606,
+      "tapNumberFromOpening": 175
+    },
+    {
+      "quarter": 147.0,
+      "measure": 38,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 103.62768627450939,
+      "tapNumberFromOpening": 176
+    },
+    {
+      "quarter": 148.0,
+      "measure": 39,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 104.46101960784273,
+      "tapNumberFromOpening": 177
+    },
+    {
+      "quarter": 149.0,
+      "measure": 39,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 105.29435294117606,
+      "tapNumberFromOpening": 178
+    },
+    {
+      "quarter": 150.0,
+      "measure": 39,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 106.12768627450939,
+      "tapNumberFromOpening": 179
+    },
+    {
+      "quarter": 151.0,
+      "measure": 39,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 106.96101960784273,
+      "tapNumberFromOpening": 180
+    },
+    {
+      "quarter": 152.0,
+      "measure": 40,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 107.79435294117606,
+      "tapNumberFromOpening": 181
+    },
+    {
+      "quarter": 153.0,
+      "measure": 40,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 108.62768627450939,
+      "tapNumberFromOpening": 182
+    },
+    {
+      "quarter": 154.0,
+      "measure": 40,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 109.46101960784273,
+      "tapNumberFromOpening": 183
+    },
+    {
+      "quarter": 155.0,
+      "measure": 40,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 110.29435294117606,
+      "tapNumberFromOpening": 184
+    },
+    {
+      "quarter": 156.0,
+      "measure": 41,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 111.12768627450939,
+      "tapNumberFromOpening": 185
+    },
+    {
+      "quarter": 157.0,
+      "measure": 41,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 111.96101960784273,
+      "tapNumberFromOpening": 186
+    },
+    {
+      "quarter": 158.0,
+      "measure": 41,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 112.79435294117606,
+      "tapNumberFromOpening": 187
+    },
+    {
+      "quarter": 159.0,
+      "measure": 41,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 113.62768627450939,
+      "tapNumberFromOpening": 188
+    },
+    {
+      "quarter": 160.0,
+      "measure": 42,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 114.46101960784273,
+      "tapNumberFromOpening": 189
+    },
+    {
+      "quarter": 161.0,
+      "measure": 42,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 115.29435294117606,
+      "tapNumberFromOpening": 190
+    },
+    {
+      "quarter": 162.0,
+      "measure": 42,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 116.12768627450939,
+      "tapNumberFromOpening": 191
+    },
+    {
+      "quarter": 163.0,
+      "measure": 42,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 116.96101960784273,
+      "tapNumberFromOpening": 192
+    },
+    {
+      "quarter": 164.0,
+      "measure": 43,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 117.79435294117606,
+      "tapNumberFromOpening": 193
+    },
+    {
+      "quarter": 165.0,
+      "measure": 43,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 118.62768627450939,
+      "tapNumberFromOpening": 194
+    },
+    {
+      "quarter": 166.0,
+      "measure": 43,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 119.46101960784273,
+      "tapNumberFromOpening": 195
+    },
+    {
+      "quarter": 167.0,
+      "measure": 43,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 120.29435294117606,
+      "tapNumberFromOpening": 196
+    },
+    {
+      "quarter": 168.0,
+      "measure": 44,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 121.12768627450939,
+      "tapNumberFromOpening": 197
+    },
+    {
+      "quarter": 169.0,
+      "measure": 44,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 121.96101960784273,
+      "tapNumberFromOpening": 198
+    },
+    {
+      "quarter": 170.0,
+      "measure": 44,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 122.79435294117606,
+      "tapNumberFromOpening": 199
+    },
+    {
+      "quarter": 171.0,
+      "measure": 44,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 123.62768627450939,
+      "tapNumberFromOpening": 200
+    },
+    {
+      "quarter": 172.0,
+      "measure": 45,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 124.46101960784273,
+      "tapNumberFromOpening": 201
+    },
+    {
+      "quarter": 173.0,
+      "measure": 45,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 125.29435294117606,
+      "tapNumberFromOpening": 202
+    },
+    {
+      "quarter": 174.0,
+      "measure": 45,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 126.12768627450939,
+      "tapNumberFromOpening": 203
+    },
+    {
+      "quarter": 175.0,
+      "measure": 45,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 126.96101960784273,
+      "tapNumberFromOpening": 204
+    },
+    {
+      "quarter": 176.0,
+      "measure": 46,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 127.79435294117606,
+      "tapNumberFromOpening": 205
+    },
+    {
+      "quarter": 177.0,
+      "measure": 46,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 128.6276862745094,
+      "tapNumberFromOpening": 206
+    },
+    {
+      "quarter": 178.0,
+      "measure": 46,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 129.46101960784273,
+      "tapNumberFromOpening": 207
+    },
+    {
+      "quarter": 179.0,
+      "measure": 47,
+      "quarterInMeasure": 1,
+      "meter": "2/4",
+      "sourceSeconds": 130.29435294117604,
+      "tapNumberFromOpening": 208
+    },
+    {
+      "quarter": 180.0,
+      "measure": 47,
+      "quarterInMeasure": 2,
+      "meter": "2/4",
+      "sourceSeconds": 131.1276862745094,
+      "tapNumberFromOpening": 209
+    },
+    {
+      "quarter": 181.0,
+      "measure": 48,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 131.96101960784273,
+      "tapNumberFromOpening": 210
+    },
+    {
+      "quarter": 182.0,
+      "measure": 48,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 132.79435294117604,
+      "tapNumberFromOpening": 211
+    },
+    {
+      "quarter": 183.0,
+      "measure": 48,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 133.6276862745094,
+      "tapNumberFromOpening": 212
+    },
+    {
+      "quarter": 184.0,
+      "measure": 49,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 134.46101960784273,
+      "tapNumberFromOpening": 213
+    },
+    {
+      "quarter": 185.0,
+      "measure": 49,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 135.29435294117604,
+      "tapNumberFromOpening": 214
+    },
+    {
+      "quarter": 186.0,
+      "measure": 49,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 136.1276862745094,
+      "tapNumberFromOpening": 215
+    },
+    {
+      "quarter": 187.0,
+      "measure": 50,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 136.96101960784273,
+      "tapNumberFromOpening": 216
+    },
+    {
+      "quarter": 188.0,
+      "measure": 50,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 137.79435294117604,
+      "tapNumberFromOpening": 217
+    },
+    {
+      "quarter": 189.0,
+      "measure": 50,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 138.6276862745094,
+      "tapNumberFromOpening": 218
+    },
+    {
+      "quarter": 190.0,
+      "measure": 51,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 139.46101960784273,
+      "tapNumberFromOpening": 219
+    },
+    {
+      "quarter": 191.0,
+      "measure": 51,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 140.29435294117604,
+      "tapNumberFromOpening": 220
+    },
+    {
+      "quarter": 192.0,
+      "measure": 51,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 141.1276862745094,
+      "tapNumberFromOpening": 221
+    },
+    {
+      "quarter": 193.0,
+      "measure": 51,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 141.96101960784273,
+      "tapNumberFromOpening": 222
+    },
+    {
+      "quarter": 194.0,
+      "measure": 52,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 142.79435294117604,
+      "tapNumberFromOpening": 223
+    },
+    {
+      "quarter": 195.0,
+      "measure": 52,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 143.6276862745094,
+      "tapNumberFromOpening": 224
+    },
+    {
+      "quarter": 196.0,
+      "measure": 52,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 144.46101960784273,
+      "tapNumberFromOpening": 225
+    },
+    {
+      "quarter": 197.0,
+      "measure": 53,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 145.29435294117604,
+      "tapNumberFromOpening": 226
+    },
+    {
+      "quarter": 198.0,
+      "measure": 53,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 146.1276862745094,
+      "tapNumberFromOpening": 227
+    },
+    {
+      "quarter": 199.0,
+      "measure": 53,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 146.96101960784273,
+      "tapNumberFromOpening": 228
+    },
+    {
+      "quarter": 200.0,
+      "measure": 54,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 147.79435294117604,
+      "tapNumberFromOpening": 229
+    },
+    {
+      "quarter": 201.0,
+      "measure": 54,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 148.6276862745094,
+      "tapNumberFromOpening": 230
+    },
+    {
+      "quarter": 202.0,
+      "measure": 54,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 149.46101960784273,
+      "tapNumberFromOpening": 231
+    },
+    {
+      "quarter": 203.0,
+      "measure": 55,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 150.29435294117604,
+      "tapNumberFromOpening": 232
+    },
+    {
+      "quarter": 204.0,
+      "measure": 55,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 151.1276862745094,
+      "tapNumberFromOpening": 233
+    },
+    {
+      "quarter": 205.0,
+      "measure": 55,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 151.96101960784273,
+      "tapNumberFromOpening": 234
+    },
+    {
+      "quarter": 206.0,
+      "measure": 56,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 152.79435294117604,
+      "tapNumberFromOpening": 235
+    },
+    {
+      "quarter": 207.0,
+      "measure": 56,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 153.6276862745094,
+      "tapNumberFromOpening": 236
+    },
+    {
+      "quarter": 208.0,
+      "measure": 56,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 154.46101960784273,
+      "tapNumberFromOpening": 237
+    },
+    {
+      "quarter": 209.0,
+      "measure": 57,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 155.29435294117604,
+      "tapNumberFromOpening": 238
+    },
+    {
+      "quarter": 210.0,
+      "measure": 57,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 156.1276862745094,
+      "tapNumberFromOpening": 239
+    },
+    {
+      "quarter": 211.0,
+      "measure": 57,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 156.96101960784273,
+      "tapNumberFromOpening": 240
+    },
+    {
+      "quarter": 212.0,
+      "measure": 58,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 157.79435294117604,
+      "tapNumberFromOpening": 241
+    },
+    {
+      "quarter": 213.0,
+      "measure": 58,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 158.6276862745094,
+      "tapNumberFromOpening": 242
+    },
+    {
+      "quarter": 214.0,
+      "measure": 58,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 159.46101960784273,
+      "tapNumberFromOpening": 243
+    },
+    {
+      "quarter": 215.0,
+      "measure": 59,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 160.29435294117604,
+      "tapNumberFromOpening": 244
+    },
+    {
+      "quarter": 216.0,
+      "measure": 59,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 161.1276862745094,
+      "tapNumberFromOpening": 245
+    },
+    {
+      "quarter": 217.0,
+      "measure": 59,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 161.96101960784273,
+      "tapNumberFromOpening": 246
+    },
+    {
+      "quarter": 218.0,
+      "measure": 60,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 162.79435294117604,
+      "tapNumberFromOpening": 247
+    },
+    {
+      "quarter": 219.0,
+      "measure": 60,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 163.6276862745094,
+      "tapNumberFromOpening": 248
+    },
+    {
+      "quarter": 220.0,
+      "measure": 60,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 164.46101960784273,
+      "tapNumberFromOpening": 249
+    },
+    {
+      "quarter": 221.0,
+      "measure": 60,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 165.29435294117604,
+      "tapNumberFromOpening": 250
+    },
+    {
+      "quarter": 222.0,
+      "measure": 61,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 166.1276862745094,
+      "tapNumberFromOpening": 251
+    },
+    {
+      "quarter": 223.0,
+      "measure": 61,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 166.96101960784273,
+      "tapNumberFromOpening": 252
+    },
+    {
+      "quarter": 224.0,
+      "measure": 61,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 167.79435294117604,
+      "tapNumberFromOpening": 253
+    },
+    {
+      "quarter": 225.0,
+      "measure": 61,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 168.6276862745094,
+      "tapNumberFromOpening": 254
+    },
+    {
+      "quarter": 226.0,
+      "measure": 62,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 169.46101960784273,
+      "tapNumberFromOpening": 255
+    },
+    {
+      "quarter": 227.0,
+      "measure": 62,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 170.29435294117604,
+      "tapNumberFromOpening": 256
+    },
+    {
+      "quarter": 228.0,
+      "measure": 62,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 171.1276862745094,
+      "tapNumberFromOpening": 257
+    },
+    {
+      "quarter": 229.0,
+      "measure": 63,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 171.96101960784273,
+      "tapNumberFromOpening": 258
+    },
+    {
+      "quarter": 230.0,
+      "measure": 63,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 172.79435294117604,
+      "tapNumberFromOpening": 259
+    },
+    {
+      "quarter": 231.0,
+      "measure": 63,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 173.6276862745094,
+      "tapNumberFromOpening": 260
+    },
+    {
+      "quarter": 232.0,
+      "measure": 64,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 174.46101960784273,
+      "tapNumberFromOpening": 261
+    },
+    {
+      "quarter": 233.0,
+      "measure": 64,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 175.29435294117604,
+      "tapNumberFromOpening": 262
+    },
+    {
+      "quarter": 234.0,
+      "measure": 64,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 176.1276862745094,
+      "tapNumberFromOpening": 263
+    },
+    {
+      "quarter": 235.0,
+      "measure": 65,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 176.96101960784273,
+      "tapNumberFromOpening": 264
+    },
+    {
+      "quarter": 236.0,
+      "measure": 65,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 177.79435294117604,
+      "tapNumberFromOpening": 265
+    },
+    {
+      "quarter": 237.0,
+      "measure": 65,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 178.6276862745094,
+      "tapNumberFromOpening": 266
+    },
+    {
+      "quarter": 238.0,
+      "measure": 66,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 179.46101960784273,
+      "tapNumberFromOpening": 267
+    },
+    {
+      "quarter": 239.0,
+      "measure": 66,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 180.29435294117604,
+      "tapNumberFromOpening": 268
+    },
+    {
+      "quarter": 240.0,
+      "measure": 66,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 181.1276862745094,
+      "tapNumberFromOpening": 269
+    },
+    {
+      "quarter": 241.0,
+      "measure": 66,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 181.96101960784273,
+      "tapNumberFromOpening": 270
+    },
+    {
+      "quarter": 242.0,
+      "measure": 67,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 182.79435294117604,
+      "tapNumberFromOpening": 271
+    },
+    {
+      "quarter": 243.0,
+      "measure": 67,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 183.6276862745094,
+      "tapNumberFromOpening": 272
+    },
+    {
+      "quarter": 244.0,
+      "measure": 67,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 184.46101960784273,
+      "tapNumberFromOpening": 273
+    },
+    {
+      "quarter": 245.0,
+      "measure": 67,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 185.29435294117604,
+      "tapNumberFromOpening": 274
+    },
+    {
+      "quarter": 246.0,
+      "measure": 68,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 186.1276862745094,
+      "tapNumberFromOpening": 275
+    },
+    {
+      "quarter": 247.0,
+      "measure": 68,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 186.96101960784273,
+      "tapNumberFromOpening": 276
+    },
+    {
+      "quarter": 248.0,
+      "measure": 68,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 187.79435294117604,
+      "tapNumberFromOpening": 277
+    },
+    {
+      "quarter": 249.0,
+      "measure": 68,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 188.6276862745094,
+      "tapNumberFromOpening": 278
+    },
+    {
+      "quarter": 250.0,
+      "measure": 69,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 189.46101960784273,
+      "tapNumberFromOpening": 279
+    },
+    {
+      "quarter": 251.0,
+      "measure": 69,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 190.29435294117604,
+      "tapNumberFromOpening": 280
+    },
+    {
+      "quarter": 252.0,
+      "measure": 69,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 191.1276862745094,
+      "tapNumberFromOpening": 281
+    },
+    {
+      "quarter": 253.0,
+      "measure": 69,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 191.96101960784273,
+      "tapNumberFromOpening": 282
+    },
+    {
+      "quarter": 254.0,
+      "measure": 70,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 192.79435294117604,
+      "tapNumberFromOpening": 283
+    },
+    {
+      "quarter": 255.0,
+      "measure": 70,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 193.6276862745094,
+      "tapNumberFromOpening": 284
+    },
+    {
+      "quarter": 256.0,
+      "measure": 70,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 194.46101960784273,
+      "tapNumberFromOpening": 285
+    },
+    {
+      "quarter": 257.0,
+      "measure": 71,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 195.29435294117604,
+      "tapNumberFromOpening": 286
+    },
+    {
+      "quarter": 258.0,
+      "measure": 71,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 196.1276862745094,
+      "tapNumberFromOpening": 287
+    },
+    {
+      "quarter": 259.0,
+      "measure": 71,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 196.96101960784273,
+      "tapNumberFromOpening": 288
+    },
+    {
+      "quarter": 260.0,
+      "measure": 72,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 197.79435294117604,
+      "tapNumberFromOpening": 289
+    },
+    {
+      "quarter": 261.0,
+      "measure": 72,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 198.6276862745094,
+      "tapNumberFromOpening": 290
+    },
+    {
+      "quarter": 262.0,
+      "measure": 72,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 199.46101960784273,
+      "tapNumberFromOpening": 291
+    },
+    {
+      "quarter": 263.0,
+      "measure": 73,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 200.29435294117604,
+      "tapNumberFromOpening": 292
+    },
+    {
+      "quarter": 264.0,
+      "measure": 73,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 201.1276862745094,
+      "tapNumberFromOpening": 293
+    },
+    {
+      "quarter": 265.0,
+      "measure": 73,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 201.96101960784273,
+      "tapNumberFromOpening": 294
+    },
+    {
+      "quarter": 266.0,
+      "measure": 74,
+      "quarterInMeasure": 1,
+      "meter": "2/4",
+      "sourceSeconds": 202.79435294117604,
+      "tapNumberFromOpening": 295
+    },
+    {
+      "quarter": 267.0,
+      "measure": 74,
+      "quarterInMeasure": 2,
+      "meter": "2/4",
+      "sourceSeconds": 203.6276862745094,
+      "tapNumberFromOpening": 296
+    },
+    {
+      "quarter": 268.0,
+      "measure": 75,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 204.46101960784273,
+      "tapNumberFromOpening": 297
+    },
+    {
+      "quarter": 269.0,
+      "measure": 75,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 205.29435294117604,
+      "tapNumberFromOpening": 298
+    },
+    {
+      "quarter": 270.0,
+      "measure": 75,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 206.12768627450941,
+      "tapNumberFromOpening": 299
+    },
+    {
+      "quarter": 271.0,
+      "measure": 76,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 206.96101960784273,
+      "tapNumberFromOpening": 300
+    },
+    {
+      "quarter": 272.0,
+      "measure": 76,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 207.79435294117604,
+      "tapNumberFromOpening": 301
+    },
+    {
+      "quarter": 273.0,
+      "measure": 76,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 208.62768627450941,
+      "tapNumberFromOpening": 302
+    },
+    {
+      "quarter": 274.0,
+      "measure": 77,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 209.46101960784273,
+      "tapNumberFromOpening": 303
+    },
+    {
+      "quarter": 275.0,
+      "measure": 77,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 210.29435294117604,
+      "tapNumberFromOpening": 304
+    },
+    {
+      "quarter": 276.0,
+      "measure": 77,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 211.12768627450941,
+      "tapNumberFromOpening": 305
+    },
+    {
+      "quarter": 277.0,
+      "measure": 77,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 211.96101960784273,
+      "tapNumberFromOpening": 306
+    },
+    {
+      "quarter": 278.0,
+      "measure": 78,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 212.79435294117604,
+      "tapNumberFromOpening": 307
+    },
+    {
+      "quarter": 279.0,
+      "measure": 78,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 213.62768627450941,
+      "tapNumberFromOpening": 308
+    },
+    {
+      "quarter": 280.0,
+      "measure": 78,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 214.46101960784273,
+      "tapNumberFromOpening": 309
+    },
+    {
+      "quarter": 281.0,
+      "measure": 78,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 215.29435294117604,
+      "tapNumberFromOpening": 310
+    },
+    {
+      "quarter": 282.0,
+      "measure": 79,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 216.12768627450941,
+      "tapNumberFromOpening": 311
+    },
+    {
+      "quarter": 283.0,
+      "measure": 79,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 216.96101960784273,
+      "tapNumberFromOpening": 312
+    },
+    {
+      "quarter": 284.0,
+      "measure": 79,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 217.79435294117604,
+      "tapNumberFromOpening": 313
+    },
+    {
+      "quarter": 285.0,
+      "measure": 79,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 218.62768627450941,
+      "tapNumberFromOpening": 314
+    },
+    {
+      "quarter": 286.0,
+      "measure": 80,
+      "quarterInMeasure": 1,
+      "meter": "3/4",
+      "sourceSeconds": 219.46101960784273,
+      "tapNumberFromOpening": 315
+    },
+    {
+      "quarter": 287.0,
+      "measure": 80,
+      "quarterInMeasure": 2,
+      "meter": "3/4",
+      "sourceSeconds": 220.29435294117604,
+      "tapNumberFromOpening": 316
+    },
+    {
+      "quarter": 288.0,
+      "measure": 80,
+      "quarterInMeasure": 3,
+      "meter": "3/4",
+      "sourceSeconds": 221.12768627450941,
+      "tapNumberFromOpening": 317
+    },
+    {
+      "quarter": 289.0,
+      "measure": 81,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 221.96101960784273,
+      "tapNumberFromOpening": 318
+    },
+    {
+      "quarter": 290.0,
+      "measure": 81,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 222.79435294117604,
+      "tapNumberFromOpening": 319
+    },
+    {
+      "quarter": 291.0,
+      "measure": 81,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 223.62768627450941,
+      "tapNumberFromOpening": 320
+    },
+    {
+      "quarter": 292.0,
+      "measure": 81,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 224.46101960784273,
+      "tapNumberFromOpening": 321
+    },
+    {
+      "quarter": 293.0,
+      "measure": 82,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 225.29435294117604,
+      "tapNumberFromOpening": 322
+    },
+    {
+      "quarter": 294.0,
+      "measure": 82,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 226.12768627450941,
+      "tapNumberFromOpening": 323
+    },
+    {
+      "quarter": 295.0,
+      "measure": 82,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 226.96101960784273,
+      "tapNumberFromOpening": 324
+    },
+    {
+      "quarter": 296.0,
+      "measure": 82,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 227.79435294117604,
+      "tapNumberFromOpening": 325
+    },
+    {
+      "quarter": 297.0,
+      "measure": 83,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 228.62768627450941,
+      "tapNumberFromOpening": 326
+    },
+    {
+      "quarter": 298.0,
+      "measure": 83,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 229.46101960784273,
+      "tapNumberFromOpening": 327
+    },
+    {
+      "quarter": 299.0,
+      "measure": 83,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 230.29435294117604,
+      "tapNumberFromOpening": 328
+    },
+    {
+      "quarter": 300.0,
+      "measure": 83,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 231.12768627450941,
+      "tapNumberFromOpening": 329
+    },
+    {
+      "quarter": 301.0,
+      "measure": 84,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 231.96101960784273,
+      "tapNumberFromOpening": 330
+    },
+    {
+      "quarter": 302.0,
+      "measure": 84,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 232.79435294117604,
+      "tapNumberFromOpening": 331
+    },
+    {
+      "quarter": 303.0,
+      "measure": 84,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 233.62768627450941,
+      "tapNumberFromOpening": 332
+    },
+    {
+      "quarter": 304.0,
+      "measure": 84,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 234.46101960784273,
+      "tapNumberFromOpening": 333
+    },
+    {
+      "quarter": 305.0,
+      "measure": 85,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 235.29435294117604,
+      "tapNumberFromOpening": 334
+    },
+    {
+      "quarter": 306.0,
+      "measure": 85,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 236.12768627450941,
+      "tapNumberFromOpening": 335
+    },
+    {
+      "quarter": 307.0,
+      "measure": 85,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 236.96101960784273,
+      "tapNumberFromOpening": 336
+    },
+    {
+      "quarter": 308.0,
+      "measure": 85,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 237.79435294117604,
+      "tapNumberFromOpening": 337
+    },
+    {
+      "quarter": 309.0,
+      "measure": 86,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 238.62768627450941,
+      "tapNumberFromOpening": 338
+    },
+    {
+      "quarter": 310.0,
+      "measure": 86,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 239.46101960784273,
+      "tapNumberFromOpening": 339
+    },
+    {
+      "quarter": 311.0,
+      "measure": 86,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 240.29435294117604,
+      "tapNumberFromOpening": 340
+    },
+    {
+      "quarter": 312.0,
+      "measure": 86,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 241.12768627450941,
+      "tapNumberFromOpening": 341
+    },
+    {
+      "quarter": 313.0,
+      "measure": 87,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 241.96101960784273,
+      "tapNumberFromOpening": 342
+    },
+    {
+      "quarter": 314.0,
+      "measure": 87,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 242.79435294117604,
+      "tapNumberFromOpening": 343
+    },
+    {
+      "quarter": 315.0,
+      "measure": 87,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 243.62768627450941,
+      "tapNumberFromOpening": 344
+    },
+    {
+      "quarter": 316.0,
+      "measure": 87,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 244.46101960784273,
+      "tapNumberFromOpening": 345
+    },
+    {
+      "quarter": 317.0,
+      "measure": 88,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 245.29435294117604,
+      "tapNumberFromOpening": 346
+    },
+    {
+      "quarter": 318.0,
+      "measure": 88,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 246.12768627450941,
+      "tapNumberFromOpening": 347
+    },
+    {
+      "quarter": 319.0,
+      "measure": 88,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 246.96101960784273,
+      "tapNumberFromOpening": 348
+    },
+    {
+      "quarter": 320.0,
+      "measure": 88,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 247.79435294117604,
+      "tapNumberFromOpening": 349
+    },
+    {
+      "quarter": 321.0,
+      "measure": 89,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 248.62768627450941,
+      "tapNumberFromOpening": 350
+    },
+    {
+      "quarter": 322.0,
+      "measure": 89,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 249.46101960784273,
+      "tapNumberFromOpening": 351
+    },
+    {
+      "quarter": 323.0,
+      "measure": 89,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 250.29435294117604,
+      "tapNumberFromOpening": 352
+    },
+    {
+      "quarter": 324.0,
+      "measure": 89,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 251.12768627450941,
+      "tapNumberFromOpening": 353
+    },
+    {
+      "quarter": 325.0,
+      "measure": 90,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 251.96101960784273,
+      "tapNumberFromOpening": 354
+    },
+    {
+      "quarter": 326.0,
+      "measure": 90,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 252.79435294117604,
+      "tapNumberFromOpening": 355
+    },
+    {
+      "quarter": 327.0,
+      "measure": 90,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 253.62768627450941,
+      "tapNumberFromOpening": 356
+    },
+    {
+      "quarter": 328.0,
+      "measure": 90,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 254.46101960784273,
+      "tapNumberFromOpening": 357
+    },
+    {
+      "quarter": 329.0,
+      "measure": 91,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 255.29435294117604,
+      "tapNumberFromOpening": 358
+    },
+    {
+      "quarter": 330.0,
+      "measure": 91,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 256.1276862745094,
+      "tapNumberFromOpening": 359
+    },
+    {
+      "quarter": 331.0,
+      "measure": 91,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 256.96101960784273,
+      "tapNumberFromOpening": 360
+    },
+    {
+      "quarter": 332.0,
+      "measure": 91,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 257.79435294117604,
+      "tapNumberFromOpening": 361
+    },
+    {
+      "quarter": 333.0,
+      "measure": 92,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 258.6276862745094,
+      "tapNumberFromOpening": 362
+    },
+    {
+      "quarter": 334.0,
+      "measure": 92,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 259.46101960784273,
+      "tapNumberFromOpening": 363
+    },
+    {
+      "quarter": 335.0,
+      "measure": 92,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 260.29435294117604,
+      "tapNumberFromOpening": 364
+    },
+    {
+      "quarter": 336.0,
+      "measure": 92,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 261.1276862745094,
+      "tapNumberFromOpening": 365
+    },
+    {
+      "quarter": 337.0,
+      "measure": 93,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 261.96101960784273,
+      "tapNumberFromOpening": 366
+    },
+    {
+      "quarter": 338.0,
+      "measure": 93,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 262.79435294117604,
+      "tapNumberFromOpening": 367
+    },
+    {
+      "quarter": 339.0,
+      "measure": 93,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 263.6276862745094,
+      "tapNumberFromOpening": 368
+    },
+    {
+      "quarter": 340.0,
+      "measure": 93,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 264.46101960784273,
+      "tapNumberFromOpening": 369
+    },
+    {
+      "quarter": 341.0,
+      "measure": 94,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 265.29435294117604,
+      "tapNumberFromOpening": 370
+    },
+    {
+      "quarter": 342.0,
+      "measure": 94,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 266.1276862745094,
+      "tapNumberFromOpening": 371
+    },
+    {
+      "quarter": 343.0,
+      "measure": 94,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 266.96101960784273,
+      "tapNumberFromOpening": 372
+    },
+    {
+      "quarter": 344.0,
+      "measure": 94,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 267.79435294117604,
+      "tapNumberFromOpening": 373
+    },
+    {
+      "quarter": 345.0,
+      "measure": 95,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 268.6276862745094,
+      "tapNumberFromOpening": 374
+    },
+    {
+      "quarter": 346.0,
+      "measure": 95,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 269.46101960784273,
+      "tapNumberFromOpening": 375
+    },
+    {
+      "quarter": 347.0,
+      "measure": 95,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 270.29435294117604,
+      "tapNumberFromOpening": 376
+    },
+    {
+      "quarter": 348.0,
+      "measure": 95,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 271.1276862745094,
+      "tapNumberFromOpening": 377
+    },
+    {
+      "quarter": 349.0,
+      "measure": 96,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 271.96101960784273,
+      "tapNumberFromOpening": 378
+    },
+    {
+      "quarter": 350.0,
+      "measure": 96,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 272.79435294117604,
+      "tapNumberFromOpening": 379
+    },
+    {
+      "quarter": 351.0,
+      "measure": 96,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 273.6276862745094,
+      "tapNumberFromOpening": 380
+    },
+    {
+      "quarter": 352.0,
+      "measure": 96,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 274.46101960784273,
+      "tapNumberFromOpening": 381
+    },
+    {
+      "quarter": 353.0,
+      "measure": 97,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 275.29435294117604,
+      "tapNumberFromOpening": 382
+    },
+    {
+      "quarter": 354.0,
+      "measure": 97,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 276.1276862745094,
+      "tapNumberFromOpening": 383
+    },
+    {
+      "quarter": 355.0,
+      "measure": 97,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 276.96101960784273,
+      "tapNumberFromOpening": 384
+    },
+    {
+      "quarter": 356.0,
+      "measure": 97,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 277.79435294117604,
+      "tapNumberFromOpening": 385
+    },
+    {
+      "quarter": 357.0,
+      "measure": 98,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 278.6276862745094,
+      "tapNumberFromOpening": 386
+    },
+    {
+      "quarter": 358.0,
+      "measure": 98,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 279.46101960784273,
+      "tapNumberFromOpening": 387
+    },
+    {
+      "quarter": 359.0,
+      "measure": 98,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 280.29435294117604,
+      "tapNumberFromOpening": 388
+    },
+    {
+      "quarter": 360.0,
+      "measure": 98,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 281.1276862745094,
+      "tapNumberFromOpening": 389
+    },
+    {
+      "quarter": 361.0,
+      "measure": 99,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 281.96101960784273,
+      "tapNumberFromOpening": 390
+    },
+    {
+      "quarter": 362.0,
+      "measure": 99,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 282.79435294117604,
+      "tapNumberFromOpening": 391
+    },
+    {
+      "quarter": 363.0,
+      "measure": 99,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 283.6276862745094,
+      "tapNumberFromOpening": 392
+    },
+    {
+      "quarter": 364.0,
+      "measure": 99,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 284.46101960784273,
+      "tapNumberFromOpening": 393
+    },
+    {
+      "quarter": 365.0,
+      "measure": 100,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 285.29435294117604,
+      "tapNumberFromOpening": 394
+    },
+    {
+      "quarter": 366.0,
+      "measure": 100,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 286.1276862745094,
+      "tapNumberFromOpening": 395
+    },
+    {
+      "quarter": 367.0,
+      "measure": 100,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 286.96101960784273,
+      "tapNumberFromOpening": 396
+    },
+    {
+      "quarter": 368.0,
+      "measure": 100,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 287.79435294117604,
+      "tapNumberFromOpening": 397
+    },
+    {
+      "quarter": 369.0,
+      "measure": 101,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 288.6276862745094,
+      "tapNumberFromOpening": 398
+    },
+    {
+      "quarter": 370.0,
+      "measure": 101,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 289.46101960784273,
+      "tapNumberFromOpening": 399
+    },
+    {
+      "quarter": 371.0,
+      "measure": 101,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 290.29435294117604,
+      "tapNumberFromOpening": 400
+    },
+    {
+      "quarter": 372.0,
+      "measure": 101,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 291.1276862745094,
+      "tapNumberFromOpening": 401
+    },
+    {
+      "quarter": 373.0,
+      "measure": 102,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 291.96101960784273,
+      "tapNumberFromOpening": 402
+    },
+    {
+      "quarter": 374.0,
+      "measure": 102,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 292.79435294117604,
+      "tapNumberFromOpening": 403
+    },
+    {
+      "quarter": 375.0,
+      "measure": 102,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 293.6276862745094,
+      "tapNumberFromOpening": 404
+    },
+    {
+      "quarter": 376.0,
+      "measure": 102,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 294.46101960784273,
+      "tapNumberFromOpening": 405
+    },
+    {
+      "quarter": 377.0,
+      "measure": 103,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 295.29435294117604,
+      "tapNumberFromOpening": 406
+    },
+    {
+      "quarter": 378.0,
+      "measure": 103,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 296.1276862745094,
+      "tapNumberFromOpening": 407
+    },
+    {
+      "quarter": 379.0,
+      "measure": 103,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 296.96101960784273,
+      "tapNumberFromOpening": 408
+    },
+    {
+      "quarter": 380.0,
+      "measure": 103,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 297.79435294117604,
+      "tapNumberFromOpening": 409
+    },
+    {
+      "quarter": 381.0,
+      "measure": 104,
+      "quarterInMeasure": 1,
+      "meter": "2/2",
+      "sourceSeconds": 298.6276862745094,
+      "tapNumberFromOpening": 410
+    },
+    {
+      "quarter": 382.0,
+      "measure": 104,
+      "quarterInMeasure": 2,
+      "meter": "2/2",
+      "sourceSeconds": 299.46101960784273,
+      "tapNumberFromOpening": 411
+    },
+    {
+      "quarter": 383.0,
+      "measure": 104,
+      "quarterInMeasure": 3,
+      "meter": "2/2",
+      "sourceSeconds": 300.29435294117604,
+      "tapNumberFromOpening": 412
+    },
+    {
+      "quarter": 384.0,
+      "measure": 104,
+      "quarterInMeasure": 4,
+      "meter": "2/2",
+      "sourceSeconds": 301.1276862745094,
+      "tapNumberFromOpening": 413
+    },
+    {
+      "quarter": 385.0,
+      "measure": 105,
+      "quarterInMeasure": 1,
+      "meter": "2/2",
+      "sourceSeconds": 301.96101960784273,
+      "tapNumberFromOpening": 414
+    },
+    {
+      "quarter": 386.0,
+      "measure": 105,
+      "quarterInMeasure": 2,
+      "meter": "2/2",
+      "sourceSeconds": 302.79435294117604,
+      "tapNumberFromOpening": 415
+    },
+    {
+      "quarter": 387.0,
+      "measure": 105,
+      "quarterInMeasure": 3,
+      "meter": "2/2",
+      "sourceSeconds": 303.6276862745094,
+      "tapNumberFromOpening": 416
+    },
+    {
+      "quarter": 388.0,
+      "measure": 105,
+      "quarterInMeasure": 4,
+      "meter": "2/2",
+      "sourceSeconds": 304.46101960784273,
+      "tapNumberFromOpening": 417
+    },
+    {
+      "quarter": 389.0,
+      "measure": 106,
+      "quarterInMeasure": 1,
+      "meter": "2/2",
+      "sourceSeconds": 305.29435294117604,
+      "tapNumberFromOpening": 418
+    },
+    {
+      "quarter": 390.0,
+      "measure": 106,
+      "quarterInMeasure": 2,
+      "meter": "2/2",
+      "sourceSeconds": 306.1276862745094,
+      "tapNumberFromOpening": 419
+    },
+    {
+      "quarter": 391.0,
+      "measure": 106,
+      "quarterInMeasure": 3,
+      "meter": "2/2",
+      "sourceSeconds": 306.96101960784273,
+      "tapNumberFromOpening": 420
+    },
+    {
+      "quarter": 392.0,
+      "measure": 106,
+      "quarterInMeasure": 4,
+      "meter": "2/2",
+      "sourceSeconds": 307.79435294117604,
+      "tapNumberFromOpening": 421
+    },
+    {
+      "quarter": 393.0,
+      "measure": 107,
+      "quarterInMeasure": 1,
+      "meter": "2/2",
+      "sourceSeconds": 308.6276862745094,
+      "tapNumberFromOpening": 422
+    },
+    {
+      "quarter": 394.0,
+      "measure": 107,
+      "quarterInMeasure": 2,
+      "meter": "2/2",
+      "sourceSeconds": 309.46101960784273,
+      "tapNumberFromOpening": 423
+    },
+    {
+      "quarter": 395.0,
+      "measure": 107,
+      "quarterInMeasure": 3,
+      "meter": "2/2",
+      "sourceSeconds": 310.29435294117604,
+      "tapNumberFromOpening": 424
+    },
+    {
+      "quarter": 396.0,
+      "measure": 107,
+      "quarterInMeasure": 4,
+      "meter": "2/2",
+      "sourceSeconds": 311.1276862745094,
+      "tapNumberFromOpening": 425
+    },
+    {
+      "quarter": 397.0,
+      "measure": 108,
+      "quarterInMeasure": 1,
+      "meter": "3/2",
+      "sourceSeconds": 311.96101960784273,
+      "tapNumberFromOpening": 426
+    },
+    {
+      "quarter": 398.0,
+      "measure": 108,
+      "quarterInMeasure": 2,
+      "meter": "3/2",
+      "sourceSeconds": 312.79435294117604,
+      "tapNumberFromOpening": 427
+    },
+    {
+      "quarter": 399.0,
+      "measure": 108,
+      "quarterInMeasure": 3,
+      "meter": "3/2",
+      "sourceSeconds": 313.6276862745094,
+      "tapNumberFromOpening": 428
+    },
+    {
+      "quarter": 400.0,
+      "measure": 108,
+      "quarterInMeasure": 4,
+      "meter": "3/2",
+      "sourceSeconds": 314.46101960784273,
+      "tapNumberFromOpening": 429
+    },
+    {
+      "quarter": 401.0,
+      "measure": 108,
+      "quarterInMeasure": 5,
+      "meter": "3/2",
+      "sourceSeconds": 315.29435294117604,
+      "tapNumberFromOpening": 430
+    },
+    {
+      "quarter": 402.0,
+      "measure": 108,
+      "quarterInMeasure": 6,
+      "meter": "3/2",
+      "sourceSeconds": 316.1276862745094,
+      "tapNumberFromOpening": 431
+    },
+    {
+      "quarter": 403.0,
+      "measure": 109,
+      "quarterInMeasure": 1,
+      "meter": "2/2",
+      "sourceSeconds": 316.96101960784273,
+      "tapNumberFromOpening": 432
+    },
+    {
+      "quarter": 404.0,
+      "measure": 109,
+      "quarterInMeasure": 2,
+      "meter": "2/2",
+      "sourceSeconds": 317.79435294117604,
+      "tapNumberFromOpening": 433
+    },
+    {
+      "quarter": 405.0,
+      "measure": 109,
+      "quarterInMeasure": 3,
+      "meter": "2/2",
+      "sourceSeconds": 318.6276862745094,
+      "tapNumberFromOpening": 434
+    },
+    {
+      "quarter": 406.0,
+      "measure": 109,
+      "quarterInMeasure": 4,
+      "meter": "2/2",
+      "sourceSeconds": 319.46101960784273,
+      "tapNumberFromOpening": 435
+    },
+    {
+      "quarter": 407.0,
+      "measure": 110,
+      "quarterInMeasure": 1,
+      "meter": "2/2",
+      "sourceSeconds": 320.29435294117604,
+      "tapNumberFromOpening": 436
+    },
+    {
+      "quarter": 408.0,
+      "measure": 110,
+      "quarterInMeasure": 2,
+      "meter": "2/2",
+      "sourceSeconds": 321.1276862745094,
+      "tapNumberFromOpening": 437
+    },
+    {
+      "quarter": 409.0,
+      "measure": 110,
+      "quarterInMeasure": 3,
+      "meter": "2/2",
+      "sourceSeconds": 321.96101960784273,
+      "tapNumberFromOpening": 438
+    },
+    {
+      "quarter": 410.0,
+      "measure": 110,
+      "quarterInMeasure": 4,
+      "meter": "2/2",
+      "sourceSeconds": 322.79435294117604,
+      "tapNumberFromOpening": 439
+    },
+    {
+      "quarter": 411.0,
+      "measure": 111,
+      "quarterInMeasure": 1,
+      "meter": "2/2",
+      "sourceSeconds": 323.6276862745094,
+      "tapNumberFromOpening": 440
+    },
+    {
+      "quarter": 412.0,
+      "measure": 111,
+      "quarterInMeasure": 2,
+      "meter": "2/2",
+      "sourceSeconds": 324.46101960784273,
+      "tapNumberFromOpening": 441
+    },
+    {
+      "quarter": 413.0,
+      "measure": 111,
+      "quarterInMeasure": 3,
+      "meter": "2/2",
+      "sourceSeconds": 325.29435294117604,
+      "tapNumberFromOpening": 442
+    },
+    {
+      "quarter": 414.0,
+      "measure": 111,
+      "quarterInMeasure": 4,
+      "meter": "2/2",
+      "sourceSeconds": 326.1276862745094,
+      "tapNumberFromOpening": 443
+    },
+    {
+      "quarter": 415.0,
+      "measure": 112,
+      "quarterInMeasure": 1,
+      "meter": "2/2",
+      "sourceSeconds": 326.96101960784273,
+      "tapNumberFromOpening": 444
+    },
+    {
+      "quarter": 416.0,
+      "measure": 112,
+      "quarterInMeasure": 2,
+      "meter": "2/2",
+      "sourceSeconds": 327.79435294117604,
+      "tapNumberFromOpening": 445
+    },
+    {
+      "quarter": 417.0,
+      "measure": 112,
+      "quarterInMeasure": 3,
+      "meter": "2/2",
+      "sourceSeconds": 328.6276862745094,
+      "tapNumberFromOpening": 446
+    },
+    {
+      "quarter": 418.0,
+      "measure": 112,
+      "quarterInMeasure": 4,
+      "meter": "2/2",
+      "sourceSeconds": 329.46101960784273,
+      "tapNumberFromOpening": 447
+    },
+    {
+      "quarter": 419.0,
+      "measure": 113,
+      "quarterInMeasure": 1,
+      "meter": "2/2",
+      "sourceSeconds": 330.29435294117604,
+      "tapNumberFromOpening": 448
+    },
+    {
+      "quarter": 420.0,
+      "measure": 113,
+      "quarterInMeasure": 2,
+      "meter": "2/2",
+      "sourceSeconds": 331.1276862745094,
+      "tapNumberFromOpening": 449
+    },
+    {
+      "quarter": 421.0,
+      "measure": 113,
+      "quarterInMeasure": 3,
+      "meter": "2/2",
+      "sourceSeconds": 331.96101960784273,
+      "tapNumberFromOpening": 450
+    },
+    {
+      "quarter": 422.0,
+      "measure": 113,
+      "quarterInMeasure": 4,
+      "meter": "2/2",
+      "sourceSeconds": 332.79435294117604,
+      "tapNumberFromOpening": 451
+    },
+    {
+      "quarter": 423.0,
+      "measure": 114,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 333.6276862745094,
+      "tapNumberFromOpening": 452
+    },
+    {
+      "quarter": 424.0,
+      "measure": 114,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 334.46101960784273,
+      "tapNumberFromOpening": 453
+    },
+    {
+      "quarter": 425.0,
+      "measure": 114,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 335.29435294117604,
+      "tapNumberFromOpening": 454
+    },
+    {
+      "quarter": 426.0,
+      "measure": 114,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 336.12768627450936,
+      "tapNumberFromOpening": 455
+    },
+    {
+      "quarter": 427.0,
+      "measure": 115,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 336.96101960784273,
+      "tapNumberFromOpening": 456
+    },
+    {
+      "quarter": 428.0,
+      "measure": 115,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 337.79435294117604,
+      "tapNumberFromOpening": 457
+    },
+    {
+      "quarter": 429.0,
+      "measure": 115,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 338.62768627450936,
+      "tapNumberFromOpening": 458
+    },
+    {
+      "quarter": 430.0,
+      "measure": 115,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 339.46101960784273,
+      "tapNumberFromOpening": 459
+    },
+    {
+      "quarter": 431.0,
+      "measure": 116,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 340.29435294117604,
+      "tapNumberFromOpening": 460
+    },
+    {
+      "quarter": 432.0,
+      "measure": 116,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 341.12768627450936,
+      "tapNumberFromOpening": 461
+    },
+    {
+      "quarter": 433.0,
+      "measure": 116,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 341.96101960784273,
+      "tapNumberFromOpening": 462
+    },
+    {
+      "quarter": 434.0,
+      "measure": 116,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 342.79435294117604,
+      "tapNumberFromOpening": 463
+    },
+    {
+      "quarter": 435.0,
+      "measure": 117,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 343.62768627450936,
+      "tapNumberFromOpening": 464
+    },
+    {
+      "quarter": 436.0,
+      "measure": 117,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 344.46101960784273,
+      "tapNumberFromOpening": 465
+    },
+    {
+      "quarter": 437.0,
+      "measure": 117,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 345.29435294117604,
+      "tapNumberFromOpening": 466
+    },
+    {
+      "quarter": 438.0,
+      "measure": 117,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 346.12768627450936,
+      "tapNumberFromOpening": 467
+    },
+    {
+      "quarter": 439.0,
+      "measure": 118,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 346.96101960784273,
+      "tapNumberFromOpening": 468
+    },
+    {
+      "quarter": 440.0,
+      "measure": 118,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 347.79435294117604,
+      "tapNumberFromOpening": 469
+    },
+    {
+      "quarter": 441.0,
+      "measure": 118,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 348.62768627450936,
+      "tapNumberFromOpening": 470
+    },
+    {
+      "quarter": 442.0,
+      "measure": 118,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 349.46101960784273,
+      "tapNumberFromOpening": 471
+    },
+    {
+      "quarter": 443.0,
+      "measure": 119,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 350.29435294117604,
+      "tapNumberFromOpening": 472
+    },
+    {
+      "quarter": 444.0,
+      "measure": 119,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 351.12768627450936,
+      "tapNumberFromOpening": 473
+    },
+    {
+      "quarter": 445.0,
+      "measure": 119,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 351.96101960784273,
+      "tapNumberFromOpening": 474
+    },
+    {
+      "quarter": 446.0,
+      "measure": 119,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 352.79435294117604,
+      "tapNumberFromOpening": 475
+    },
+    {
+      "quarter": 447.0,
+      "measure": 120,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 353.62768627450936,
+      "tapNumberFromOpening": 476
+    },
+    {
+      "quarter": 448.0,
+      "measure": 120,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 354.46101960784273,
+      "tapNumberFromOpening": 477
+    },
+    {
+      "quarter": 449.0,
+      "measure": 120,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 355.29435294117604,
+      "tapNumberFromOpening": 478
+    },
+    {
+      "quarter": 450.0,
+      "measure": 120,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 356.12768627450936,
+      "tapNumberFromOpening": 479
+    },
+    {
+      "quarter": 451.0,
+      "measure": 121,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 356.96101960784273,
+      "tapNumberFromOpening": 480
+    },
+    {
+      "quarter": 452.0,
+      "measure": 121,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 357.79435294117604,
+      "tapNumberFromOpening": 481
+    },
+    {
+      "quarter": 453.0,
+      "measure": 121,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 358.62768627450936,
+      "tapNumberFromOpening": 482
+    },
+    {
+      "quarter": 454.0,
+      "measure": 121,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 359.46101960784273,
+      "tapNumberFromOpening": 483
+    },
+    {
+      "quarter": 455.0,
+      "measure": 122,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 360.29435294117604,
+      "tapNumberFromOpening": 484
+    },
+    {
+      "quarter": 456.0,
+      "measure": 122,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 361.12768627450936,
+      "tapNumberFromOpening": 485
+    },
+    {
+      "quarter": 457.0,
+      "measure": 122,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 361.96101960784273,
+      "tapNumberFromOpening": 486
+    },
+    {
+      "quarter": 458.0,
+      "measure": 122,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 362.79435294117604,
+      "tapNumberFromOpening": 487
+    },
+    {
+      "quarter": 459.0,
+      "measure": 123,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 363.62768627450936,
+      "tapNumberFromOpening": 488
+    },
+    {
+      "quarter": 460.0,
+      "measure": 123,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 364.46101960784273,
+      "tapNumberFromOpening": 489
+    },
+    {
+      "quarter": 461.0,
+      "measure": 123,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 365.29435294117604,
+      "tapNumberFromOpening": 490
+    },
+    {
+      "quarter": 462.0,
+      "measure": 123,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 366.12768627450936,
+      "tapNumberFromOpening": 491
+    },
+    {
+      "quarter": 463.0,
+      "measure": 124,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 366.96101960784273,
+      "tapNumberFromOpening": 492
+    },
+    {
+      "quarter": 464.0,
+      "measure": 124,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 367.79435294117604,
+      "tapNumberFromOpening": 493
+    },
+    {
+      "quarter": 465.0,
+      "measure": 124,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 368.62768627450936,
+      "tapNumberFromOpening": 494
+    },
+    {
+      "quarter": 466.0,
+      "measure": 124,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 369.46101960784273,
+      "tapNumberFromOpening": 495
+    },
+    {
+      "quarter": 467.0,
+      "measure": 125,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 370.29435294117604,
+      "tapNumberFromOpening": 496
+    },
+    {
+      "quarter": 468.0,
+      "measure": 125,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 371.12768627450936,
+      "tapNumberFromOpening": 497
+    },
+    {
+      "quarter": 469.0,
+      "measure": 125,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 371.96101960784273,
+      "tapNumberFromOpening": 498
+    },
+    {
+      "quarter": 470.0,
+      "measure": 125,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 372.79435294117604,
+      "tapNumberFromOpening": 499
+    },
+    {
+      "quarter": 471.0,
+      "measure": 126,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 373.62768627450936,
+      "tapNumberFromOpening": 500
+    },
+    {
+      "quarter": 472.0,
+      "measure": 126,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 374.46101960784273,
+      "tapNumberFromOpening": 501
+    },
+    {
+      "quarter": 473.0,
+      "measure": 126,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 375.29435294117604,
+      "tapNumberFromOpening": 502
+    },
+    {
+      "quarter": 474.0,
+      "measure": 126,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 376.12768627450936,
+      "tapNumberFromOpening": 503
+    },
+    {
+      "quarter": 475.0,
+      "measure": 127,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 376.96101960784273,
+      "tapNumberFromOpening": 504
+    },
+    {
+      "quarter": 476.0,
+      "measure": 127,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 377.79435294117604,
+      "tapNumberFromOpening": 505
+    },
+    {
+      "quarter": 477.0,
+      "measure": 127,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 378.62768627450936,
+      "tapNumberFromOpening": 506
+    },
+    {
+      "quarter": 478.0,
+      "measure": 127,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 379.46101960784273,
+      "tapNumberFromOpening": 507
+    },
+    {
+      "quarter": 479.0,
+      "measure": 128,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 380.29435294117604,
+      "tapNumberFromOpening": 508
+    },
+    {
+      "quarter": 480.0,
+      "measure": 128,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 381.12768627450936,
+      "tapNumberFromOpening": 509
+    },
+    {
+      "quarter": 481.0,
+      "measure": 128,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 381.96101960784273,
+      "tapNumberFromOpening": 510
+    },
+    {
+      "quarter": 482.0,
+      "measure": 128,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 382.79435294117604,
+      "tapNumberFromOpening": 511
+    },
+    {
+      "quarter": 483.0,
+      "measure": 129,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 383.62768627450936,
+      "tapNumberFromOpening": 512
+    },
+    {
+      "quarter": 484.0,
+      "measure": 129,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 384.46101960784273,
+      "tapNumberFromOpening": 513
+    },
+    {
+      "quarter": 485.0,
+      "measure": 129,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 385.29435294117604,
+      "tapNumberFromOpening": 514
+    },
+    {
+      "quarter": 486.0,
+      "measure": 129,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 386.12768627450936,
+      "tapNumberFromOpening": 515
+    },
+    {
+      "quarter": 487.0,
+      "measure": 130,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 386.96101960784273,
+      "tapNumberFromOpening": 516
+    },
+    {
+      "quarter": 488.0,
+      "measure": 130,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 387.79435294117604,
+      "tapNumberFromOpening": 517
+    },
+    {
+      "quarter": 489.0,
+      "measure": 130,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 388.62768627450936,
+      "tapNumberFromOpening": 518
+    },
+    {
+      "quarter": 490.0,
+      "measure": 130,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 389.46101960784273,
+      "tapNumberFromOpening": 519
+    },
+    {
+      "quarter": 491.0,
+      "measure": 131,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 390.29435294117604,
+      "tapNumberFromOpening": 520
+    },
+    {
+      "quarter": 492.0,
+      "measure": 131,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 391.12768627450936,
+      "tapNumberFromOpening": 521
+    },
+    {
+      "quarter": 493.0,
+      "measure": 131,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 391.96101960784273,
+      "tapNumberFromOpening": 522
+    },
+    {
+      "quarter": 494.0,
+      "measure": 131,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 392.79435294117604,
+      "tapNumberFromOpening": 523
+    },
+    {
+      "quarter": 495.0,
+      "measure": 132,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 393.62768627450936,
+      "tapNumberFromOpening": 524
+    },
+    {
+      "quarter": 496.0,
+      "measure": 132,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 394.46101960784273,
+      "tapNumberFromOpening": 525
+    },
+    {
+      "quarter": 497.0,
+      "measure": 132,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 395.29435294117604,
+      "tapNumberFromOpening": 526
+    },
+    {
+      "quarter": 498.0,
+      "measure": 132,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 396.12768627450936,
+      "tapNumberFromOpening": 527
+    },
+    {
+      "quarter": 499.0,
+      "measure": 133,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 396.96101960784273,
+      "tapNumberFromOpening": 528
+    },
+    {
+      "quarter": 500.0,
+      "measure": 133,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 397.79435294117604,
+      "tapNumberFromOpening": 529
+    },
+    {
+      "quarter": 501.0,
+      "measure": 133,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 398.62768627450936,
+      "tapNumberFromOpening": 530
+    },
+    {
+      "quarter": 502.0,
+      "measure": 133,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 399.46101960784273,
+      "tapNumberFromOpening": 531
+    },
+    {
+      "quarter": 503.0,
+      "measure": 134,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 400.29435294117604,
+      "tapNumberFromOpening": 532
+    },
+    {
+      "quarter": 504.0,
+      "measure": 134,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 401.12768627450936,
+      "tapNumberFromOpening": 533
+    },
+    {
+      "quarter": 505.0,
+      "measure": 134,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 401.96101960784273,
+      "tapNumberFromOpening": 534
+    },
+    {
+      "quarter": 506.0,
+      "measure": 134,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 402.79435294117604,
+      "tapNumberFromOpening": 535
+    },
+    {
+      "quarter": 507.0,
+      "measure": 135,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 403.62768627450936,
+      "tapNumberFromOpening": 536
+    },
+    {
+      "quarter": 508.0,
+      "measure": 135,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 404.46101960784273,
+      "tapNumberFromOpening": 537
+    },
+    {
+      "quarter": 509.0,
+      "measure": 135,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 405.29435294117604,
+      "tapNumberFromOpening": 538
+    },
+    {
+      "quarter": 510.0,
+      "measure": 135,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 406.12768627450936,
+      "tapNumberFromOpening": 539
+    },
+    {
+      "quarter": 511.0,
+      "measure": 136,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 406.96101960784273,
+      "tapNumberFromOpening": 540
+    },
+    {
+      "quarter": 512.0,
+      "measure": 136,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 407.79435294117604,
+      "tapNumberFromOpening": 541
+    },
+    {
+      "quarter": 513.0,
+      "measure": 136,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 408.62768627450936,
+      "tapNumberFromOpening": 542
+    },
+    {
+      "quarter": 514.0,
+      "measure": 136,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 409.46101960784273,
+      "tapNumberFromOpening": 543
+    },
+    {
+      "quarter": 515.0,
+      "measure": 137,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 410.29435294117604,
+      "tapNumberFromOpening": 544
+    },
+    {
+      "quarter": 516.0,
+      "measure": 137,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 411.12768627450936,
+      "tapNumberFromOpening": 545
+    },
+    {
+      "quarter": 517.0,
+      "measure": 137,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 411.96101960784273,
+      "tapNumberFromOpening": 546
+    },
+    {
+      "quarter": 518.0,
+      "measure": 137,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 412.79435294117604,
+      "tapNumberFromOpening": 547
+    },
+    {
+      "quarter": 519.0,
+      "measure": 138,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 413.62768627450936,
+      "tapNumberFromOpening": 548
+    },
+    {
+      "quarter": 520.0,
+      "measure": 138,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 414.46101960784273,
+      "tapNumberFromOpening": 549
+    },
+    {
+      "quarter": 521.0,
+      "measure": 138,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 415.29435294117604,
+      "tapNumberFromOpening": 550
+    },
+    {
+      "quarter": 522.0,
+      "measure": 138,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 416.12768627450936,
+      "tapNumberFromOpening": 551
+    },
+    {
+      "quarter": 523.0,
+      "measure": 139,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 416.96101960784273,
+      "tapNumberFromOpening": 552
+    },
+    {
+      "quarter": 524.0,
+      "measure": 139,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 417.79435294117604,
+      "tapNumberFromOpening": 553
+    },
+    {
+      "quarter": 525.0,
+      "measure": 139,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 418.62768627450936,
+      "tapNumberFromOpening": 554
+    },
+    {
+      "quarter": 526.0,
+      "measure": 139,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 419.46101960784273,
+      "tapNumberFromOpening": 555
+    },
+    {
+      "quarter": 527.0,
+      "measure": 140,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 420.29435294117604,
+      "tapNumberFromOpening": 556
+    },
+    {
+      "quarter": 528.0,
+      "measure": 140,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 421.12768627450936,
+      "tapNumberFromOpening": 557
+    },
+    {
+      "quarter": 529.0,
+      "measure": 140,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 421.96101960784273,
+      "tapNumberFromOpening": 558
+    },
+    {
+      "quarter": 530.0,
+      "measure": 140,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 422.79435294117604,
+      "tapNumberFromOpening": 559
+    },
+    {
+      "quarter": 531.0,
+      "measure": 141,
+      "quarterInMeasure": 1,
+      "meter": "4/4",
+      "sourceSeconds": 423.62768627450936,
+      "tapNumberFromOpening": 560
+    },
+    {
+      "quarter": 532.0,
+      "measure": 141,
+      "quarterInMeasure": 2,
+      "meter": "4/4",
+      "sourceSeconds": 424.46101960784273,
+      "tapNumberFromOpening": 561
+    },
+    {
+      "quarter": 533.0,
+      "measure": 141,
+      "quarterInMeasure": 3,
+      "meter": "4/4",
+      "sourceSeconds": 425.29435294117604,
+      "tapNumberFromOpening": 562
+    },
+    {
+      "quarter": 534.0,
+      "measure": 141,
+      "quarterInMeasure": 4,
+      "meter": "4/4",
+      "sourceSeconds": 426.12768627450936,
+      "tapNumberFromOpening": 563
+    }
+  ],
+  "assets": [
+    {
+      "platform": "ios",
+      "kind": "audio",
+      "role": "stereo",
+      "path": "stereo.wav",
+      "codec": "pcm_s16le",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 441.844458,
+      "disk_bytes": 84834252,
+      "decoded_f32_bytes": 169668272,
+      "sha256": "1e816f597c97cfcec7b47e9add92dc094855de7722148e74fcf94b6f7d7d542b",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 0,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "ios",
+      "kind": "stems",
+      "role": "alto_l1",
+      "path": "cantamus-alto_l1.m4a",
+      "codec": "alac",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_s": 419.946667,
+      "disk_bytes": 34046360,
+      "decoded_f32_bytes": 80629760,
+      "sha256": "eaf1472e03f3b09ff7248d59056beca707ee9a21dae19446697b78025933859e",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 8.585171568627452,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "ios",
+      "kind": "stems",
+      "role": "alto_l2",
+      "path": "cantamus-alto_l2.m4a",
+      "codec": "alac",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_s": 419.434667,
+      "disk_bytes": 34060015,
+      "decoded_f32_bytes": 80531456,
+      "sha256": "dbe4e2666353aaaec89c809f9bad4e6f2f98ef078f1d4cb2bb50c2e00e2cb36c",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 8.585171568627452,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "ios",
+      "kind": "stems",
+      "role": "alto_shadow",
+      "path": "cantamus-alto_shadow.m4a",
+      "codec": "alac",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_s": 419.904,
+      "disk_bytes": 35665026,
+      "decoded_f32_bytes": 80621568,
+      "sha256": "71a0f2ae7a01e544be027b79fbc0e3bfdf0bb15ddc87abe796b7a70afcead074",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 8.585171568627452,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "ios",
+      "kind": "stems",
+      "role": "baritone_shadow",
+      "path": "cantamus-baritone_shadow.m4a",
+      "codec": "alac",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_s": 419.946667,
+      "disk_bytes": 36995571,
+      "decoded_f32_bytes": 80629760,
+      "sha256": "e7c1d3af503182e1540a3fa125233de9539ba9eaa8452edd6ed8374005a86d06",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 8.585171568627452,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "ios",
+      "kind": "stems",
+      "role": "bass_l",
+      "path": "cantamus-bass_l.m4a",
+      "codec": "alac",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_s": 419.904,
+      "disk_bytes": 34044293,
+      "decoded_f32_bytes": 80621568,
+      "sha256": "44af644debb74dec43ae88c03e9e6a1fb50772c39ad5a7138a7668c06b6b1c23",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 8.585171568627452,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "ios",
+      "kind": "stems",
+      "role": "reference",
+      "path": "reference.m4a",
+      "codec": "alac",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 441.856,
+      "disk_bytes": 95903994,
+      "decoded_f32_bytes": 169672704,
+      "sha256": "8fe4ff9e625b1a225df565157ebf4f03963db26e479874bb2ece64e1356ae833",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 0.0,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "ios",
+      "kind": "stems",
+      "role": "soprano_l1",
+      "path": "cantamus-soprano_l1.m4a",
+      "codec": "alac",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_s": 419.882667,
+      "disk_bytes": 33900267,
+      "decoded_f32_bytes": 80617472,
+      "sha256": "3b54e68681740be49580c84041a9090fc15f14d21a813b3860be5a24a990d13f",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 8.585171568627452,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "ios",
+      "kind": "stems",
+      "role": "soprano_l2",
+      "path": "cantamus-soprano_l2.m4a",
+      "codec": "alac",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_s": 419.392,
+      "disk_bytes": 32720933,
+      "decoded_f32_bytes": 80523264,
+      "sha256": "588fd82d77d28fc79539e450450b85adb4b19fb01ba1670f82a019fe2427b5a4",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 8.585171568627452,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "ios",
+      "kind": "stems",
+      "role": "soprano_shadow",
+      "path": "cantamus-soprano_shadow.m4a",
+      "codec": "alac",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_s": 419.946667,
+      "disk_bytes": 35519280,
+      "decoded_f32_bytes": 80629760,
+      "sha256": "2ed62b332fc57ec711a120fef8ea93053e4713edbb5dc3fabce7d045d10463d3",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 8.585171568627452,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "ios",
+      "kind": "stems",
+      "role": "tenor_l",
+      "path": "cantamus-tenor_l.m4a",
+      "codec": "alac",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_s": 419.904,
+      "disk_bytes": 33869174,
+      "decoded_f32_bytes": 80621568,
+      "sha256": "dcb99f05ea9b5dc88334ed8feb967f421649340710c8cff57861e7f9ae4de214",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 8.585171568627452,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "android",
+      "kind": "audio",
+      "role": "stereo",
+      "path": "stereo.m4a",
+      "codec": "aac",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 441.844,
+      "disk_bytes": 13712087,
+      "decoded_f32_bytes": 169668096,
+      "sha256": "5944e632c3d322f0d66dc2a73dd1de9cde251fd7fefa15cd61cd575b1ec2c1e8",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 0,
+      "purpose": "candidate only; role selection not implicit"
+    },
+    {
+      "platform": "android",
+      "kind": "stems",
+      "role": "reference",
+      "path": "reference.m4a",
+      "codec": "aac",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 441.856,
+      "disk_bytes": 13932680,
+      "decoded_f32_bytes": 169672704,
+      "sha256": "7cf6681c1f8727e0bf62694983d2b17aea563bb56fbc3bd2073feef363cc9059",
+      "hash_matches": true,
+      "verifiedNow": true,
+      "sourceOriginSeconds": 0.0,
+      "purpose": "candidate only; role selection not implicit"
+    }
+  ]
+}

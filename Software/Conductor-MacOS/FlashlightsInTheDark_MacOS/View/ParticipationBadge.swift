@@ -1,8 +1,11 @@
 import SwiftUI
 
 struct ParticipationBadge: View {
+    static let summarySize: CGFloat = 20
+    static let seatSize = summarySize / 2
     let status: ParticipationStatus
     var size: CGFloat = 22
+    var registeredGlow = false
 
     private var color: Color {
         switch status {
@@ -24,6 +27,8 @@ struct ParticipationBadge: View {
         Image(systemName: symbol).font(.system(size: size * 0.58, weight: .black))
             .foregroundStyle(.black).frame(width: size, height: size)
             .background(color, in: Circle())
+            .shadow(color: registeredGlow && (status == .confirmed || status == .proven) ? .mintGlow.opacity(0.95) : .clear, radius: 4)
+            .shadow(color: registeredGlow && (status == .confirmed || status == .proven) ? .mintGlow.opacity(0.65) : .clear, radius: 9)
             .accessibilityLabel(status.label).help(status.explanation)
     }
 }
@@ -55,25 +60,12 @@ struct SuppliedPhonesView: View {
                 participationTotal("Proven", count: participation.provenCount, status: .proven)
             }
             .padding(.trailing, 8)
-            if !participation.document.suppliedPhones.isEmpty {
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("Composer-supplied chorus phones").font(.caption.bold())
-                    Text("Witnessed working · operator record · seats not assigned here")
-                        .font(.caption2).foregroundStyle(.secondary)
-                }
-                ForEach(participation.document.suppliedPhones) { phone in
-                    VStack(spacing: 2) {
-                        ParticipationBadge(status: phone.record.status, size: 30)
-                        Text(phone.label).font(.caption2)
-                    }.help(phone.record.evidence)
-                }
-            }
         }.padding(.horizontal, 24).padding(.vertical, 8)
     }
 
     private func participationTotal(_ title: String, count: Int, status: ParticipationStatus) -> some View {
         HStack(spacing: 4) {
-            ParticipationBadge(status: status, size: 20)
+            ParticipationBadge(status: status, size: ParticipationBadge.summarySize)
             Text("\(count) \(title)").font(.caption.bold())
         }
         .accessibilityLabel("\(count) \(title.lowercased()) participants")

@@ -1,6 +1,7 @@
 import Foundation
 
 struct SeatPlaybackConfiguration: Codable, Equatable {
+    var spatialLaneOverride: SpatialLightLane? = nil
     var smartphoneRole: String? = nil
     var electronicsRoute = "default"
     var master = 1.0

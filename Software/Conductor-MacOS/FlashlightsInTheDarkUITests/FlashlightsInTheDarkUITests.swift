@@ -23,6 +23,32 @@ final class FlashlightsInTheDarkUITests: XCTestCase {
     }
 
     @MainActor
+    func testFixedPhonePreflightOpensWithNetworkingDisabled() {
+        let app = XCUIApplication()
+        app.launchEnvironment["FLASHLIGHTS_DISABLE_NETWORK"] = "1"
+        app.launch()
+        let prepare = app.buttons["prepareFixedPhones"]
+        XCTAssertTrue(prepare.waitForExistence(timeout: 15))
+        XCTAssertTrue(prepare.isEnabled)
+        prepare.click()
+        let view = app.buttons["fixedPhonePreflight"]
+        XCTAssertTrue(view.waitForExistence(timeout: 5))
+        view.click()
+        let emptyReceipt = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH %@ OR value BEGINSWITH %@", "No Go commands", "No Go commands")).firstMatch
+        let didOpen = emptyReceipt.waitForExistence(timeout: 6)
+        if !didOpen {
+            let image = XCTAttachment(screenshot: app.screenshot())
+            image.lifetime = .keepAlways
+            add(image)
+            let hierarchy = XCTAttachment(string: app.debugDescription)
+            hierarchy.lifetime = .keepAlways
+            add(hierarchy)
+        }
+        XCTAssertTrue(didOpen)
+    }
+
+    @MainActor
     func testExample() throws {
         // UI tests must launch the application that they test.
         let app = XCUIApplication()

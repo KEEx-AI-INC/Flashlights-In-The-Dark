@@ -167,6 +167,47 @@ final class RehearsalProtocolTests: XCTestCase {
 
 @MainActor
 final class RehearsalOperatorTests: XCTestCase {
+    func testFixedPlayNeverStartsPhonePreparation() async throws {
+        let state = ConsoleState(networkingAllowed: false)
+        state.beatSelectedSlots = [1]
+        await state.startBeatTransport(position: 0)
+        XCTAssertFalse(state.fixedFlockPreparationRequested)
+        XCTAssertFalse(state.beatStartPending)
+        XCTAssertTrue(state.fixedGoReceipts.isEmpty)
+        XCTAssertNil(state.beatScheduledStart)
+        XCTAssertTrue(state.beatStartPrompt.contains("prepare phones first"))
+        let row = try XCTUnwrap(state.fixedPreflightRows.first { $0.id == 1 })
+        XCTAssertEqual(row.phase, "Offline")
+        XCTAssertTrue(row.detail.hasPrefix("No fresh accepted phone hello."))
+        XCTAssertFalse(row.ready)
+        XCTAssertNil(row.lastHello)
+    }
+
+    func testExplicitPrepareDoesNotStartAndEmergencyStopRequiresNewPrepare() async {
+        let state = ConsoleState(networkingAllowed: false)
+        state.beatSelectedSlots = [1]
+        state.requestFixedFlockPreparation(position: 0)
+        XCTAssertTrue(state.fixedFlockPreparationRequested)
+        XCTAssertFalse(state.beatStartPending)
+        XCTAssertTrue(state.fixedGoReceipts.isEmpty)
+        XCTAssertNil(state.beatScheduledStart)
+        await state.startBeatTransport(position: 0)
+        XCTAssertNil(state.beatScheduledStart)
+        XCTAssertTrue(state.fixedGoReceipts.isEmpty)
+        state.panicAllStop()
+        state.requestFixedFlockPreparation(position: 0)
+        XCTAssertFalse(state.fixedFlockPreparationRequested)
+        XCTAssertFalse(state.fixedPreparationAvailable)
+        XCTAssertEqual(state.fixedPreflightRows.first?.phase, "Stopped")
+    }
+
+    func testFixedPreflightCannotArmWhileMacOnlyIsPlaying() {
+        let state = ConsoleState(networkingAllowed: false)
+        state.localScorePlaying = true
+        state.requestFixedFlockPreparation(position: 0)
+        XCTAssertFalse(state.fixedFlockPreparationRequested)
+    }
+
     func testBenchCannotInventMissingPhonesOrOverrideProductionApproval() async {
         let state = ConsoleState(networkingAllowed: false)
         XCTAssertEqual(state.expectedDeviceCount, 36)

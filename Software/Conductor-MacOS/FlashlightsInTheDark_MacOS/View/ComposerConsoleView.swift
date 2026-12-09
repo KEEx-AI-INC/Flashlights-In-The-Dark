@@ -15,6 +15,8 @@ struct ComposerConsoleView: View {
     @EnvironmentObject var state: ConsoleState
     @StateObject private var participation = ParticipationRegistry()
 
+    @State private var showDirectorWorkspace = false
+    @State private var directorTab = 0
     @State private var showRouting = false
     @State private var strobeOn = false
     @State private var sidebarPinned = true
@@ -36,6 +38,68 @@ struct ComposerConsoleView: View {
         "\(state.preparedDeviceCount)/\(state.expectedDeviceCount) prepared"
     }
 
+    private var utilityControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Performance controls").font(.headline)
+                        DisclosureGroup(state.diagnosticSlot == nil ? "Isolated phone TEST" : "TEST ACTIVE") {
+                            Text(state.diagnosticSlot == nil ? "Isolated phone TEST" : "TEST ACTIVE · production arming disabled").font(.headline).foregroundStyle(.orange)
+                            VStack(alignment: .leading, spacing: 8) {
+                                HStack {
+                                Picker("Connected phone", selection: $selectedTestSlot) {
+                                    Text("Select explicitly").tag(0)
+                                    ForEach(state.diagnosticSelectableSlots, id: \.self) { Text(state.singerLabel(for: $0)).tag($0) }
+                                }.frame(width: 230).disabled(state.diagnosticSlot != nil)
+                                Button("Enter TEST") { Task { await state.runDiagnostic(slot: selectedTestSlot, action: "enter") } }
+                                    .disabled(state.isArmed || state.diagnosticSlot != nil || state.diagnosticBusy || selectedTestSlot == 0 || state.panicLatched)
+                                }
+                                HStack {
+                                Stepper("MIDI \(testPrimerIndex + 36)", value: $testPrimerIndex, in: 1...47).frame(width: 130)
+                                Button("Audition \(state.dryPrimerTones ? "Dry" : "Normal") · 4 sec") {
+                                    Task { await state.runDiagnostic(slot: selectedTestSlot, action: "primer", file: "Short\(testPrimerIndex)\(state.dryPrimerTones ? "_dry" : "").mp3") }
+                                }.disabled(state.diagnosticSlot == nil || state.diagnosticBusy || !state.primerPlaybackEnabled)
+                                }
+                                HStack {
+                                Button("Light · 0.5 sec") { Task { await state.runDiagnostic(slot: selectedTestSlot, action: "light") } }
+                                    .disabled(state.diagnosticSlot == nil || state.diagnosticBusy)
+                                Button("End TEST / STOP") { state.panicAllStop() }.tint(.red)
+                                }
+                            }
+                            Text(state.diagnosticMessage).font(.caption).fixedSize(horizontal: false, vertical: true)
+                        }
+                        DisclosureGroup("Performance network") {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Picker("Performance network", selection: $state.selectedPerformanceInterface) {
+                                    Text("Automatic (all interfaces)").tag("")
+                                    ForEach(state.performanceInterfaces, id: \.self) { Text($0).tag($0) }
+                                }.frame(maxWidth: .infinity).disabled(state.isArmed)
+                                Button("Apply & start fresh session") { Task { await state.applyPerformanceNetwork() } }
+                                    .disabled(state.isArmed || state.isChangingSession)
+                                Button("Export Network Log") { state.exportNetworkLog() }
+                            }
+                            if !state.latestNetworkFailure.isEmpty {
+                                Text(state.latestNetworkFailure).font(.caption).foregroundStyle(.orange).textSelection(.enabled)
+                                Text("Check the selected network, Local Network permission, and UDP 9000 reachability. Security settings are never changed automatically.").font(.caption).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        DisclosureGroup("Primer tones") {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Primer tones")
+                                Toggle(state.primerPlaybackEnabled ? "Primer triggers ON" : "Primer triggers OFF", isOn: $state.primerPlaybackEnabled)
+                                    .toggleStyle(.switch)
+                                Button(state.dryPrimerTones ? "Dry — switch to Normal" : "Normal — switch to Dry") {
+                                    state.dryPrimerTones.toggle()
+                                }
+                                Text("Selects the TEST primer bank. Production primer scheduling and MIDI routes await the approved V36 audio package.")
+                                    .font(.caption).fixedSize(horizontal: false, vertical: true)
+                            }
+                            Text("OFF prevents new discrete primer attacks. Already-triggered tones finish; STOP cancels all outputs. Primers embedded in the full reference mix cannot be muted separately.")
+                                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Button(showAdvanced ? "Hide advanced controls" : "Show advanced controls") { showAdvanced.toggle() }
+        }
+        .frame(minWidth: 0, maxWidth: .infinity, alignment: .topLeading)
+    }
+
     var body: some View {
         GeometryReader { geometry in
             let wideLayout = geometry.size.width >= 1540
@@ -47,62 +111,30 @@ struct ComposerConsoleView: View {
             ZStack {
                 Color.deepPurple.ignoresSafeArea()
 
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 20) {
-                        Text("Flashlights in the Dark · Performance Console").font(.title.bold())
-                        MusicalPlaybackView()
-                        PremiereStageView(participation: participation)
-                        ConsoleSectionCard {
-                            Text(state.diagnosticSlot == nil ? "Isolated phone TEST" : "TEST ACTIVE · production arming disabled").font(.headline).foregroundStyle(.orange)
-                            HStack {
-                                Picker("Connected phone", selection: $selectedTestSlot) {
-                                    Text("Select explicitly").tag(0)
-                                    ForEach(state.diagnosticSelectableSlots, id: \.self) { Text(state.singerLabel(for: $0)).tag($0) }
-                                }.frame(width: 230).disabled(state.diagnosticSlot != nil)
-                                Button("Enter TEST") { Task { await state.runDiagnostic(slot: selectedTestSlot, action: "enter") } }
-                                    .disabled(state.isArmed || state.diagnosticSlot != nil || state.diagnosticBusy || selectedTestSlot == 0 || state.panicLatched)
-                                Stepper("MIDI \(testPrimerIndex + 36)", value: $testPrimerIndex, in: 1...47).frame(width: 130)
-                                Button("Audition \(state.dryPrimerTones ? "Dry" : "Normal") · 4 sec") {
-                                    Task { await state.runDiagnostic(slot: selectedTestSlot, action: "primer", file: "Short\(testPrimerIndex)\(state.dryPrimerTones ? "_dry" : "").mp3") }
-                                }.disabled(state.diagnosticSlot == nil || state.diagnosticBusy || !state.primerPlaybackEnabled)
-                                Button("Light · 0.5 sec") { Task { await state.runDiagnostic(slot: selectedTestSlot, action: "light") } }
-                                    .disabled(state.diagnosticSlot == nil || state.diagnosticBusy)
-                                Button("End TEST / STOP") { state.panicAllStop() }.tint(.red)
-                            }
-                            Text(state.diagnosticMessage).font(.caption)
+                GeometryReader { viewport in
+                VStack(spacing: 4) {
+                    LightLaneLegendBar()
+                    SeatingCurtain { height in
+                        ScrollView(.vertical) {
+                            PremiereStageView(participation: participation, showDirectorWorkspace: $showDirectorWorkspace, directorTab: $directorTab)
+                                .environment(\.consoleLayout, ConsoleLayout(size: CGSize(width: geometry.size.width, height: 900),
+                                    seatExpansionOverride: max(0, height - 460) / 5))
                         }
-                        ConsoleSectionCard {
-                            HStack {
-                                Picker("Performance network", selection: $state.selectedPerformanceInterface) {
-                                    Text("Automatic (all interfaces)").tag("")
-                                    ForEach(state.performanceInterfaces, id: \.self) { Text($0).tag($0) }
-                                }.frame(width: 330).disabled(state.isArmed)
-                                Button("Apply & start fresh session") { Task { await state.applyPerformanceNetwork() } }
-                                    .disabled(state.isArmed || state.isChangingSession)
-                                Button("Export Network Log") { state.exportNetworkLog() }
-                            }
-                            if !state.latestNetworkFailure.isEmpty {
-                                Text(state.latestNetworkFailure).font(.caption).foregroundStyle(.orange).textSelection(.enabled)
-                                Text("Check the selected network, Local Network permission, and UDP 9000 reachability. Security settings are never changed automatically.").font(.caption)
-                            }
-                        }
-                        ConsoleSectionCard {
-                            HStack {
-                                Text("Primer tones")
-                                Toggle(state.primerPlaybackEnabled ? "Primer triggers ON" : "Primer triggers OFF", isOn: $state.primerPlaybackEnabled)
-                                    .toggleStyle(.switch)
-                                Button(state.dryPrimerTones ? "Dry — switch to Normal" : "Normal — switch to Dry") {
-                                    state.dryPrimerTones.toggle()
-                                }
-                                Text("Selects the TEST primer bank. Production primer scheduling and MIDI routes await the approved V36 audio package.")
-                                    .font(.caption)
-                            }
-                            Text("OFF prevents new discrete primer attacks. Already-triggered tones finish; STOP cancels all outputs. Primers embedded in the full reference mix cannot be muted separately.")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                        rehearsalTransport
-                        Button(showAdvanced ? "Hide advanced controls" : "Show advanced controls") { showAdvanced.toggle() }
-                        if showAdvanced {
+                    } drawer: { height in
+                        MusicalPlaybackView(utilities: utilityControls, showDirectorWorkspace: $showDirectorWorkspace, directorTab: $directorTab)
+                            .tint(Color.consoleSilver)
+                            .environment(\.consoleLayout, ConsoleLayout(size: geometry.size,
+                                timelineHeightOverride: max(506, height - 294)))
+                            .frame(height: max(800, height), alignment: .top)
+                            .frame(height: height, alignment: .top).clipped()
+
+                    }
+                }
+                .padding(8)
+                .sheet(isPresented: $showAdvanced) {
+                    ScrollView { VStack(spacing: 20) {
+                        HStack { Text("Advanced controls").font(.title2); Spacer(); Button("Done") { showAdvanced = false } }
+
                         summaryGrid(availableWidth: geometry.size.width)
 
                         if wideLayout {
@@ -126,9 +158,9 @@ struct ComposerConsoleView: View {
                         }
 
                         footerCard
-                        }
-                    }
-                    .padding(24)
+
+                    }.padding(20) }.frame(minWidth: 1100, minHeight: 700)
+                }
                 }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     HStack(spacing: 14) {
@@ -137,18 +169,23 @@ struct ComposerConsoleView: View {
                             Text("Current: \(state.eventRecipes.indices.contains(state.currentEventIndex) ? state.eventRecipes[state.currentEventIndex].scoreLabel ?? "Section \(state.currentEventIndex + 1)" : "—")")
                             Text("Next: \(state.eventRecipes.indices.contains(state.currentEventIndex + 1) ? state.eventRecipes[state.currentEventIndex + 1].scoreLabel ?? "Section \(state.currentEventIndex + 2)" : "End")").font(.caption)
                         }.lineLimit(1)
-                        Text("\(state.ensembleOnlineSlots.count) online · \(state.ensembleReadyCount) ready").font(.caption)
+                        if geometry.size.width >= 1200 {
                         Text("Available ensemble").font(.caption.bold())
-                            .help("Use Play phones below. Ready online phones participate independently; legacy section controls are under Advanced.")
+                            .help("Main Play controls Mac monitoring and eligible phones together. Phones prepare automatically; legacy section controls are under Advanced.")
+                        }
                         Button("STOP") { state.panicAllStop() }.tint(.red)
+                        if geometry.size.width >= 1200 {
                         Button(state.dryPrimerTones ? "Dry" : "Normal") { state.dryPrimerTones.toggle() }
                         Toggle("Primer triggers", isOn: $state.primerPlaybackEnabled).toggleStyle(.switch)
                             .help("Enables new discrete primer attacks. Already-triggered tones finish; STOP cancels all output. Does not mute primers baked into reference audio.")
                         Toggle("Phone-primer monitor", isOn: $state.macAudioMonitoring).toggleStyle(.checkbox)
+                        }
                         Spacer()
+                        Button("Reset layout") { ConsoleLayoutPreferences.reset() }
+                            .help("Restore the score-first layout and seating curtain")
                         Button("Exit / Enter Full Screen") { NSApp.keyWindow?.toggleFullScreen(nil) }
                     }
-                    .padding(12)
+                    .padding(6)
                     .background(Color.deepPurple)
                 }
                 .sheet(isPresented: $showRouting) {
@@ -175,18 +212,17 @@ struct ComposerConsoleView: View {
                 )
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("Live phones: \(state.ensembleOnlineSlots.count) Online · \(state.ensemblePreparingCount) Preparing · \(state.ensembleReadyCount) Ready · \(state.ensembleAttentionCount) Needs attention")
-                                .font(.caption.bold())
-                            Text(state.panicLatched ? "STOP latched · Fresh session to recover" : "Available ensemble · each phone must pass readiness")
-                                .font(.caption2).foregroundStyle(.secondary)
-                        }.padding(.leading, 18).help(state.ensembleAttentionSummary)
+                        DiscoveredPhonesView()
                         Spacer(minLength: 0)
-                        SuppliedPhonesView(participation: participation)
+                        if geometry.size.width >= 1400 { SuppliedPhonesView(participation: participation) }
                     }.background(Color.deepPurple)
                 }
             }
+            .environment(\.consoleLayout, ConsoleLayout(size: geometry.size))
         }
+        // The window owns minimum size. A child minimum taller than the
+        // available workspace pushes the shared mode bar above the window.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: state.strobeActive) { _, _ in
             updateStrobeAnimation()
         }
@@ -501,7 +537,7 @@ struct ComposerConsoleView: View {
             }
         }
         .padding(20)
-        .background(.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 16))
+        .background(Color.forestPanel, in: RoundedRectangle(cornerRadius: 16))
     }
 
     private var headerIdentity: some View {
@@ -1133,7 +1169,7 @@ private struct ValidationPanel: View {
                             .padding(10)
                             .background(
                                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .fill(Color.black.opacity(0.22))
+                                    .fill(Color.forestInset)
                             )
                         }
                     }
@@ -1360,7 +1396,7 @@ private struct MidiDiagnosticsPanel: View {
                         .padding(10)
                         .background(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(Color.black.opacity(0.22))
+                                .fill(Color.forestInset)
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -1734,5 +1770,52 @@ private extension EventRecipe {
             return trimmed.replacingOccurrences(of: "beat", with: "Beat ")
         }
         return trimmed
+    }
+}
+
+/// A persistent grab handle reveals the seating display above the controls drawer.
+private struct SeatingCurtain<Stage: View, Drawer: View>: View {
+    let stage: (CGFloat) -> Stage
+    let drawer: (CGFloat) -> Drawer
+    @State private var fraction: Double?
+    @State private var dragStart: CGFloat?
+    private let handleHeight: CGFloat = 28
+
+    var body: some View {
+        GeometryReader { area in
+            let available = max(0, area.size.height - handleHeight)
+            let maximum = max(0, available - 180)
+            let height = min(maximum, max(0, fraction.map { available * $0 } ?? min(460, max(0, available - 800))))
+            VStack(spacing: 0) {
+                stage(height)
+                    .frame(height: height).clipped()
+                    .accessibilityHidden(height < 1).allowsHitTesting(height > 0)
+                Button {
+                    fraction = height < 1 ? min(maximum, 460) / max(1, available) : 0
+                } label: {
+                    ZStack {
+                        Rectangle().fill(Color.mintGlow.opacity(0.35)).frame(height: 1)
+                        ConsoleResizeGrip(axis: .vertical)
+                    }.frame(maxWidth: .infinity).frame(height: handleHeight).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .highPriorityGesture(DragGesture(minimumDistance: 3, coordinateSpace: .named("seatingCurtain"))
+                    .onChanged { value in
+                        if dragStart == nil { dragStart = height }
+                        fraction = min(maximum, max(0, (dragStart ?? height) + value.translation.height)) / max(1, available)
+                    }
+                    .onEnded { _ in dragStart = nil })
+                .accessibilityLabel("Choir seating curtain")
+                .accessibilityValue(height < 1 ? "Collapsed" : "Expanded \(Int(height)) points")
+                .accessibilityAdjustableAction { direction in
+                    fraction = min(maximum, max(0, height + (direction == .increment ? 40 : -40))) / max(1, available)
+                }
+                .help("Pull down to reveal choir seating; pull up to collapse. Click or press Return to toggle. Use accessibility increment/decrement to resize.")
+                drawer(max(0, available - height))
+                    .frame(height: max(0, available - height)).clipped()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: ConsoleLayoutPreferences.resetNotification)) { _ in fraction = nil; dragStart = nil }
+        }
+        .coordinateSpace(name: "seatingCurtain")
     }
 }

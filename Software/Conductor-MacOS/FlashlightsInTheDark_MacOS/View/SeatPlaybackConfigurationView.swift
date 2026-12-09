@@ -27,7 +27,35 @@ struct SeatPlaybackConfigurationView: View {
                         Text(part.replacingOccurrences(of: "_", with: " ")).tag(Optional(part))
                     }
                 }
-                Text("Smartphone role selects primer notes and the matching Cantamus stem. Electronics follows seat location separately.").font(.caption).foregroundStyle(.secondary)
+                Text("Smartphone role selects primer notes and the matching Cantamus stem. Electronics and spatial light signals follow seat location separately.").font(.caption).foregroundStyle(.secondary)
+                if state.spatialLightingActive, let seat = state.beatSeatChoices.first(where: { $0.id == seatID }) {
+                    Text("Spatial light: " + (state.spatialLane(for: seat)?.label ?? "Off · reserve/unassigned"))
+                        .font(.caption)
+                } else {
+                    Text("Light routing: legacy per-seat plan; confirm stage orientation to activate spatial lanes.").font(.caption)
+                }
+                Picker("Spatial light lane", selection: Binding(
+                    get: { state.seatPlaybackConfiguration(seatID).spatialLaneOverride },
+                    set: { state.saveSeatSpatialLane(seatID, lane: $0) })) {
+                    Text("Automatic · seat position").tag(SpatialLightLane?.none)
+                    ForEach(SpatialLightLane.allCases, id: \.self) { lane in
+                        Text("L\(lane.number)").tag(Optional(lane))
+                    }
+                }.disabled(!state.canChangeSeatSpatialLane)
+                if state.seatPlaybackConfiguration(seatID).spatialLaneOverride != nil {
+                    HStack {
+                        Text("Explicit lane preference").font(.caption).foregroundStyle(.secondary)
+                        Button("Reset to automatic") { state.saveSeatSpatialLane(seatID, lane: nil) }
+                            .disabled(!state.canChangeSeatSpatialLane)
+                    }
+                }
+                Text(state.stageOrientation == .unconfirmed
+                    ? "L— · orientation unconfirmed. Saved lane preferences do not activate spatial routing."
+                    : "Spatial assignment is independent of voice part. Reserves stay parked. Change lanes only while stopped.")
+                    .font(.caption).foregroundStyle(.secondary)
+                if !state.spatialLightingStatus.isEmpty {
+                    Text(state.spatialLightingStatus).font(.caption).foregroundStyle(.secondary)
+                }
                 Picker("Electronics route", selection: field(\.electronicsRoute)) {
                     Text("Automatic · seat group").tag("default")
                     Text("Left").tag("left")

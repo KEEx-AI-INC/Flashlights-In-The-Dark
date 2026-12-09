@@ -24,6 +24,7 @@ struct RoutingView: View {
         NavigationView {
             VStack(alignment: .leading, spacing: 16) {
                 controlPanel
+                DiscoveredPhonesView()
 
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 20) {

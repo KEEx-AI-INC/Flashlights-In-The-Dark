@@ -2,8 +2,17 @@ import Cocoa
 import SwiftUI
 
 /// AppDelegate to handle global keyboard events for lamp control.
-class AppDelegate: NSObject, NSApplicationDelegate {
-    var state: ConsoleState!
+@MainActor class AppDelegate: NSObject, NSApplicationDelegate {
+    var state: ConsoleState! {
+        didSet { state?.stopKeyboardMIDI = { [weak self] in self?.releaseHeldMIDI() } }
+    }
+    private func releaseHeldMIDI() {
+        for idx in heldSlots.union(sustainedSlots) where idx >= 0 && idx < 80 {
+            midi.sendNoteOff(baseNote + UInt8((idx / 8) * 12) + noteOffsets[idx % 8])
+        }
+        heldSlots.removeAll(); sustainedSlots.removeAll(); sustainOn = false
+        midi.sendControlChange(64, value: 0)
+    }
     private let midi = MIDIManager()
     /// Base MIDI note number for slot 1
     private let baseNote: UInt8 = 1
@@ -51,6 +60,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self.state.panicAllStop()
                 return nil
             }
+            // Live tap owns the responder path. Legacy Space/MIDI shortcuts must not swallow or duplicate taps.
+            if self.state.liveTapOwnsOutputs { return event }
             // Editing a roster, search or assignment must never fire musical cues.
             if NSApp.keyWindow?.firstResponder is NSTextView { return event }
             if event.type == .keyDown && event.isARepeat { return nil }
@@ -198,11 +209,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private var terminationPending = false
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard state != nil else { return .terminateNow }
+        guard !terminationPending else { return .terminateLater }
+        terminationPending = true
         Task { @MainActor in
-            await state.stopForTermination()
-            sender.reply(toApplicationShouldTerminate: true)
+            let canQuit = await state.stopForTermination()
+            terminationPending = false
+            sender.reply(toApplicationShouldTerminate: canQuit)
         }
         return .terminateLater
     }

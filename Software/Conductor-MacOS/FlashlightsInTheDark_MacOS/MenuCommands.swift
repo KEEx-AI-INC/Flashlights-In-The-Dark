@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MenuCommands: Commands {
-    let state: ConsoleState
+    @ObservedObject var state: ConsoleState
 
     var body: some Commands {
         CommandGroup(after: .windowArrangement) {
@@ -27,28 +27,28 @@ struct MenuCommands: Commands {
                 state.triggerCurrentEvent()
             }
             .keyboardShortcut(.space, modifiers: [])
-            .disabled(state.isTransportShortcutSuspended)
+            .disabled(state.isTransportShortcutSuspended || state.liveTapOwnsOutputs)
             Button("Previous Event") {
                 state.moveToPreviousEvent()
             }
             .keyboardShortcut(.leftArrow, modifiers: [])
-            .disabled(state.isTransportShortcutSuspended)
+            .disabled(state.isTransportShortcutSuspended || state.liveTapOwnsOutputs)
             Button("Next Event") {
                 state.moveToNextEvent()
             }
             .keyboardShortcut(.rightArrow, modifiers: [])
-            .disabled(state.isTransportShortcutSuspended)
+            .disabled(state.isTransportShortcutSuspended || state.liveTapOwnsOutputs)
             Divider()
             Button("Jump Back 10 Events") {
                 state.moveEvents(by: -10)
             }
             .keyboardShortcut(.leftArrow, modifiers: [.shift])
-            .disabled(state.isTransportShortcutSuspended)
+            .disabled(state.isTransportShortcutSuspended || state.liveTapOwnsOutputs)
             Button("Jump Ahead 10 Events") {
                 state.moveEvents(by: 10)
             }
             .keyboardShortcut(.rightArrow, modifiers: [.shift])
-            .disabled(state.isTransportShortcutSuspended)
+            .disabled(state.isTransportShortcutSuspended || state.liveTapOwnsOutputs)
         }
     }
 }

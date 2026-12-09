@@ -44,14 +44,7 @@ public enum StageConsoleLayout {
 
 public extension LightStaff {
     var accentColor: Color {
-        switch self {
-        case .sopranoL1: return .slotGreen
-        case .sopranoL2: return .hotMagenta
-        case .tenorL: return .slotYellow
-        case .bassL: return .lightRose
-        case .altoL2: return .brightRed
-        case .altoL1: return .royalBlue
-        }
+        SmartphoneLanePalette.color(for: rawValue)
     }
 
     var legacySlots: [Int] {

@@ -51,6 +51,7 @@ public struct ClientSyncReply: Sendable {
     public let clientReceivedAtMs: Int64
     public let clientSentAtMs: Int64
     public let deviceId: String?
+    var routeRevision: UInt64 = 0
 }
 
 private struct BroadcastTarget: Sendable {
@@ -91,6 +92,16 @@ final class InterfaceChangeMonitor {
 extension InterfaceChangeMonitor: @unchecked Sendable {}
 #endif
 
+/// In-memory correlation only. The attempt journal receives technical fields and an alias.
+enum FixedRouteSendError: Error { case notDispatched }
+
+struct FixedCommandReceiptContext: Sendable {
+    let attempt: String
+    let action: String
+    let sent: Double
+    let deadline: Double
+}
+
 public actor OscBroadcaster {
     let slotInfos: [Int: SlotInfo]
 
@@ -109,7 +120,7 @@ public actor OscBroadcaster {
     private var syncReplyHandler: ((ClientSyncReply, String, Double, Double?) -> Void)?
 
     private var clockTask: Task<Void, Never>?
-    private var clockRequests: [String: Int64] = [:]
+    private var clockRequests: [String: (slot: Int, device: String, sentAt: Int64)] = [:]
     private var clockFilters: [Int: ClockOffsetFilter] = [:]
 
     func startClockProbes() {
@@ -127,21 +138,28 @@ public actor OscBroadcaster {
         }
     }
 
-    func stopClockProbes() {
+    func stopClockProbes(expectedSession: String? = nil) {
+        guard expectedSession == nil || expectedSession == showSessionId else { return }
         clockTask?.cancel(); clockTask = nil
         clockRequests.removeAll(); clockFilters.removeAll()
     }
 
     func sendClockProbe() async {
-        let slots = dynamicIPs.keys.sorted()
+        let now = Date()
+        let slots = dynamicIPs.keys.filter { slot in
+            guard let device = dynamicDeviceIds[slot], let seen = assignmentLastSeen[device] else { return false }
+            return DiscoverySocketRecoveryGate.clockProbeIsFresh(age: now.timeIntervalSince(seen))
+        }.sorted()
         // Each phone gets a separately timestamped probe so fleet send time is
         // not counted as that phone's round trip.
+        let cutoff = Int64(now.timeIntervalSince1970 * 1000) - 5_000
+        clockRequests = clockRequests.filter { $0.value.sentAt >= cutoff }
         for slot in slots {
             guard !Task.isCancelled else { return }
+            guard let device = dynamicDeviceIds[slot] else { continue }
             let now = Int64((Date().timeIntervalSince1970 * 1000).rounded())
-            clockRequests = clockRequests.filter { now - $0.value < 5_000 }
             let id = UUID().uuidString
-            clockRequests[id] = now
+            clockRequests[id] = (slot, device, now)
             let message = OSCMessage(OSCAddressPattern(OscAddress.sync.rawValue), values: ["request", id, now])
             try? await sendUnicast(message, toSlot: slot)
         }
@@ -151,6 +169,37 @@ public actor OscBroadcaster {
     private var dynamicDeviceIds: [Int: String] = [:]
 
     private var showSessionId: String = UUID().uuidString
+    private var rosterRecipients: [String: (epoch: UInt64, session: String, seen: TimeInterval)] = [:]
+
+    private func currentSingerRosterData() async -> Data? {
+        await MainActor.run {
+            let participation = ParticipationRegistry()
+            let seats = PremiereRosterStore().draft.seats.filter {
+                let status = participation.record(for: $0.id).status
+                return !$0.name.isEmpty && (status == .confirmed || status == .proven)
+            }
+            guard !seats.isEmpty else { return nil }
+            return try? ChoirVoicePartMetadata.rosterData(seats)
+        }
+    }
+
+    func resendSingerRoster() async -> String {
+        let epoch = transportEpoch, session = showSessionId
+        let now = ProcessInfo.processInfo.systemUptime
+        let targets = rosterRecipients.filter {
+            $0.value.epoch == epoch && $0.value.session == session && now - $0.value.seen < 8
+        }.keys.sorted()
+        guard !targets.isEmpty else { return "No recent phone check-ins. Open Flashlights on the show Wi-Fi first." }
+        guard let data = await currentSingerRosterData(), data.count < 16000,
+              let json = String(data: data, encoding: .utf8) else { return "No registered singer names are available to send." }
+        let message = OSCMessage(OSCAddressPattern("/roster/list"), values: [session, json])
+        var sent = 0
+        for ip in targets {
+            guard transportEpoch == epoch, showSessionId == session else { return "Session changed. Try again while stopped." }
+            if (try? await sendUnicast(message, toIP: ip)) != nil { sent += 1 }
+        }
+        return "Names sent to \(sent) of \(targets.count) recent phones. Check the list on the phone."
+    }
     private var protocolVersion: Int32 = ConcertProtocol.version
     private var expectedDeviceCount: Int = ConcertProtocol.expectedDeviceCount
     private var nextSequence: Int64 = 1
@@ -158,6 +207,34 @@ public actor OscBroadcaster {
     private var panicLatched = false
     private var showHash = ""
     private var benchDeviceIds: [Int: String]?
+    // A single all-stop cue targets slot zero on the wire. Its acknowledgements
+    // carry each phone's actual assigned slot, validated against that identity.
+    private struct FixedPrepareCommand {
+        let cue: CueIdentity
+        let device: String
+        let ip: String
+        let revision: UInt64
+    }
+    // Latest Prepare per technical slot. This survives a canceled UI waiter.
+    private var pendingFixedPrepare: [Int: FixedPrepareCommand] = [:]
+    private var lastPrepareSequence: [Int: Int64] = [:]
+    private var unclearedPrepareOutputs: Set<Int> = []
+    private var fixedPrepareSessionClosed = false
+    private var stopWaves: [CueIdentity] = []
+    private var latestFixedStopBySlot: [Int: CueIdentity] = [:]
+    private struct FixedReplyRoute {
+        let cue: CueIdentity
+        let device: String
+        let ip: String
+        let context: FixedCommandReceiptContext
+        var waiterEnded = false
+        var sawTerminal = false
+        var sawLate = false
+    }
+    // Keep four 60-phone Go/Stop waves across session rollover for diagnostics.
+    // Old routes can write evidence only. They never authorize a current command.
+    private var fixedReplyRoutes: [String: FixedReplyRoute] = [:]
+    private var fixedReplyOrder: [String] = []
     private var sentCues: [String: CueIdentity] = [:]
 
     private let defaultCueSendAttempts: Int = 3
@@ -169,12 +246,32 @@ public actor OscBroadcaster {
     private var totalPacketsFailed: Int = 0
     private var interfaceCounters: [String: InterfaceCounters] = [:]
     private var performanceInterface = ""
+    private var discoveryRecovery = DiscoverySocketRecoveryGate()
+    private var bindingLifecycle = DiscoveryBindingLifecycle()
+    nonisolated let callbackFence = DiscoveryCallbackFence()
+    private var transportEpoch: UInt64 { callbackFence.current }
+    private var transportInvalidationHandler: (@Sendable () -> Void)?
+    func registerTransportInvalidationHandler(_ handler: @escaping @Sendable () -> Void) {
+        transportInvalidationHandler = handler
+    }
+    private func invalidateTransportReadiness() {
+        callbackFence.advance()
+        pendingFixedPrepare.removeAll()
+        clockRequests.removeAll(); clockFilters.removeAll()
+        assignmentTokens.removeAll(); assignmentLastSeen.removeAll()
+        endpointPresence.removeAll(); ambiguousEndpoints.removeAll(); endpointRevisions.removeAll()
+        dynamicIPs.removeAll(); dynamicDeviceIds.removeAll()
+        transportInvalidationHandler?()
+    }
+    private var bindingRefreshInProgress = false
 
     fileprivate func reportSocketIssue(channelID: ObjectIdentifier, message: String) async {
         // A normal rebind closes the replaced socket. Only the current socket
         // can represent an active transport failure.
         guard ObjectIdentifier(channel) == channelID else { return }
         await diagnostics?.record(.broadcasterInterfaceFailed, message: message)
+        guard ObjectIdentifier(channel) == channelID, !channel.isActive else { return }
+        await refreshBindings(reason: "closed discovery socket")
     }
 
     public nonisolated static var availablePerformanceInterfaces: [String] {
@@ -184,12 +281,19 @@ public actor OscBroadcaster {
     /// Pins outbound IPv4 traffic to the operator-selected interface. Never
     /// silently switches to another network if that interface disappears.
     public func selectPerformanceInterface(_ name: String) async throws {
+        guard !bindingRefreshInProgress else { throw NSError(domain: "FlashlightsNetwork", code: 3,
+            userInfo: [NSLocalizedDescriptionKey: "Discovery recovery is in progress; wait before changing interface."]) }
         guard !isArmed else { throw NSError(domain: "FlashlightsNetwork", code: 1,
             userInfo: [NSLocalizedDescriptionKey: "Disarm before changing networks."]) }
         let index = name.isEmpty ? 0 : if_nametoindex(name)
         guard name.isEmpty || (index > 0 && Self.availablePerformanceInterfaces.contains(name)) else {
             throw NSError(domain: "FlashlightsNetwork", code: 2,
                 userInfo: [NSLocalizedDescriptionKey: "Selected interface is unavailable. Reconnect it or explicitly select another network."])
+        }
+        bindingRefreshInProgress = true
+        defer {
+            bindingRefreshInProgress = false
+            if bindingLifecycle.pending { Task { await self.refreshBindings(reason: "queued interface change") } }
         }
         let candidate = try await Self.makeChannel(on: port, group: eventLoopGroup)
         do {
@@ -200,11 +304,12 @@ public actor OscBroadcaster {
             throw error
         }
         let previous = channel
+        invalidateTransportReadiness()
         channel = candidate
         performanceInterface = name
         UserDefaults.standard.set(name, forKey: "performanceNetworkInterface")
         broadcastTargets = Self.gatherBroadcastTargets(port: port).filter { name.isEmpty || $0.interfaceName == name }
-        try? await previous.close()
+        if previous.isActive { try? await previous.close() }
         await diagnostics?.record(.broadcasterInterfaceRefresh, message: "Performance network: \(name.isEmpty ? "automatic" : name)")
     }
 
@@ -244,7 +349,16 @@ public actor OscBroadcaster {
             self.slotInfos = [:]
         }
 
-        let boundChannel = try await OscBroadcaster.makeChannel(on: port, group: resolvedGroup)
+        let boundChannel: Channel
+        do {
+            boundChannel = try await DiscoveryInitialBinding.acquire(shouldRetry: { error in
+                let code = (error as? IOError)?.errnoCode ?? (error as? POSIXError)?.code.rawValue
+                return code.map { [EADDRINUSE, ENETDOWN, ENETUNREACH, EHOSTDOWN, EHOSTUNREACH].contains($0) } ?? false
+            }, make: { try await OscBroadcaster.makeChannel(on: port, group: resolvedGroup) })
+        } catch {
+            if self.ownsEventLoopGroup { resolvedGroup.shutdownGracefully { _ in } }
+            throw error
+        }
         self.channel = boundChannel
         self.broadcastTargets = OscBroadcaster.gatherBroadcastTargets(port: port)
 
@@ -280,6 +394,14 @@ public actor OscBroadcaster {
 
     // MARK: - Concert state
 
+    // Serialize the final hazard check with inbound replies before retiring the session.
+    func retireFixedPreparation() -> Bool {
+        guard unclearedPrepareOutputs.isEmpty else { return false }
+        fixedPrepareSessionClosed = true
+        pendingFixedPrepare.removeAll()
+        return true
+    }
+
     public func configureConcert(
         showSessionId: String,
         protocolVersion: Int32 = ConcertProtocol.version,
@@ -288,11 +410,23 @@ public actor OscBroadcaster {
         benchDeviceIds: [Int: String]? = nil
     ) {
         if self.showSessionId != showSessionId {
+            guard unclearedPrepareOutputs.isEmpty else { return }
+            callbackFence.advance()
+            clockRequests.removeAll(); clockFilters.removeAll()
             panicLatched = false
             isArmed = false
             dynamicIPs.removeAll()
             dynamicDeviceIds.removeAll()
             sentCues.removeAll()
+            stopWaves.removeAll()
+            pendingFixedPrepare.removeAll()
+            lastPrepareSequence.removeAll()
+            fixedPrepareSessionClosed = false
+            latestFixedStopBySlot.removeAll()
+            assignmentTokens.removeAll()
+            assignmentLastSeen.removeAll()
+            endpointPresence.removeAll(); ambiguousEndpoints.removeAll(); endpointRevisions.removeAll()
+            fixedGoEndpoints.removeAll()
         }
         self.showSessionId = showSessionId
         self.showHash = showHash
@@ -517,6 +651,12 @@ public actor OscBroadcaster {
     }
 
     public func broadcastConductorHello() async throws {
+        // Recover discovery only, on the already-selected interface. Never retry
+        // the cue whose send failed or change session/route/STOP state here.
+        if discoveryRecovery.begin(channelActive: channel.isActive, now: ProcessInfo.processInfo.systemUptime) {
+            await refreshBindings(reason: "closed discovery socket")
+            discoveryRecovery.finish()
+        }
         let message = OSCMessage(
             OSCAddressPattern("/hello"),
             values: [
@@ -537,18 +677,26 @@ public actor OscBroadcaster {
         )
     }
 
-    public func broadcastPanicAllStop() async throws {
+    public func broadcastPanicAllStop(identity suppliedIdentity: CueIdentity? = nil, recoveryTargets: [Int: String]? = nil, requireCurrentRecoveryRoute: Bool = false, onPass: (@Sendable (Int) -> Void)? = nil) async throws {
         isArmed = false
         panicLatched = true
         let stoppedSession = showSessionId
-        let meta = nextCueMeta()
+        let meta = suppliedIdentity ?? reserveCueIdentity(slot: 0)
+        guard meta.slot == 0, meta.sessionId == stoppedSession else { throw CancellationError() }
+        // A recovery press addresses only unresolved original Go routes. A nil
+        // target set always denotes the normal global emergency Stop.
+        let pins = fixedGoEndpoints.filter { slot, pin in
+            recoveryTargets == nil || recoveryTargets?[slot] == pin.device
+        }
+        if recoveryTargets == nil { stopWaves = Array((stopWaves + [meta]).suffix(4)) }
+        for slot in pins.keys { latestFixedStopBySlot[slot] = meta }
         let message = OSCMessage(
             OSCAddressPattern(OscAddress.panicAllStop.rawValue),
             values: [
                 Int32(0),
                 protocolVersion,
                 showSessionId,
-                Int64(meta.seq),
+                meta.sequence,
                 meta.cueId,
                 Int64(meta.sentAtMs)
             ]
@@ -556,24 +704,33 @@ public actor OscBroadcaster {
 
         await diagnostics?.record(
             .cueRouteSelected,
-            message: "Panic all-stop via broadcast",
-            route: "broadcast",
+            message: recoveryTargets == nil ? "Panic all-stop via broadcast" : "Retry Stop on original Go routes",
+            route: recoveryTargets == nil ? "broadcast" : "pinned-unicast",
             cueId: meta.cueId
         )
 
         // A lost broadcast must not leave one phone playing. Preserve identity
         // across all routes and retries; fresh-session recovery cancels this wave.
         var delivered = false
+        let unicastRoute = recoveryTargets == nil ? "panic-unicast" : (requireCurrentRecoveryRoute ? "panic-recontact" : "panic-recovery")
         for pass in 0..<3 {
             guard showSessionId == stoppedSession else { return }
-            do {
-                try await sendBroadcast(message, cueId: meta.cueId, routeLabel: "panic-broadcast")
-                delivered = true
-            } catch { }
-            for (slot, ip) in dynamicIPs.sorted(by: { $0.key < $1.key }) {
+            onPass?(pass + 1)
+            var targets: [(slot: Int, ip: String)]
+            if recoveryTargets != nil {
+                targets = pins.map { (slot:$0.key, ip:$0.value.ip) }
+            } else {
+                do {
+                    try await sendBroadcast(message, cueId: meta.cueId, routeLabel: "panic-broadcast")
+                    delivered = true
+                } catch { }
+                targets = dynamicIPs.map { (slot:$0.key, ip:$0.value) }
+                targets += fixedGoEndpoints.compactMap { slot, pin in dynamicIPs[slot] == pin.ip ? nil : (slot:slot, ip:pin.ip) }
+            }
+            for (slot, ip) in targets.sorted(by: { $0.slot < $1.slot }) {
                 guard showSessionId == stoppedSession else { return }
                 do {
-                    try await sendUnicast(message, toIP: ip, slot: slot, cueId: meta.cueId, routeLabel: "panic-unicast")
+                    try await sendUnicast(message, toIP: ip, slot: slot, cueId: meta.cueId, routeLabel: unicastRoute)
                     delivered = true
                 } catch { }
             }
@@ -666,16 +823,36 @@ public actor OscBroadcaster {
         outputStatusHandler = handler
     }
 
-    func sendBeatTransport(slot: Int, deviceId: String, payload: String) async throws -> CueIdentity {
-        guard !isArmed, !panicLatched, dynamicDeviceIds[slot] == deviceId,
-              let ip = dynamicIPs[slot], payload.utf8.count < 8000 else { throw CancellationError() }
-        let identity = reserveCueIdentity(slot: slot)
+    func sendBeatTransport(slot: Int, deviceId: String, payload: String, identity suppliedIdentity: CueIdentity? = nil,
+                           receiptContext: FixedCommandReceiptContext? = nil, expectedRouteRevision: UInt64? = nil, isFixedPrepare: Bool = false) async throws -> CueIdentity {
+        let scopedStop = receiptContext?.action == "stop"
+        let target = scopedStop ? fixedGoEndpoints[slot]?.ip : dynamicIPs[slot]
+        guard !isArmed, !panicLatched, scopedStop || (unclearedPrepareOutputs.isEmpty && !fixedPrepareSessionClosed),
+              let ip = target, payload.utf8.count < 8000,
+              scopedStop ? fixedGoEndpoints[slot]?.device == deviceId : currentEndpoint(slot:slot, device:deviceId, ip:ip) else {
+            throw FixedRouteSendError.notDispatched
+        }
+        if !scopedStop, let expectedRouteRevision, expectedRouteRevision != endpointRevisions[slot] ?? 0 {
+            throw FixedRouteSendError.notDispatched
+        }
+        if receiptContext?.action == "go" {
+            if let pin = fixedGoEndpoints[slot], pin.device != deviceId || pin.ip != ip { throw FixedRouteSendError.notDispatched }
+            fixedGoEndpoints[slot] = (deviceId,ip)
+        }
+        let identity = suppliedIdentity ?? reserveCueIdentity(slot: slot)
+        guard identity.slot == slot, identity.sessionId == showSessionId else { throw CancellationError() }
+        let prepare = isFixedPrepare ? FixedPrepareCommand(cue:identity, device:deviceId, ip:ip, revision:endpointRevisions[slot] ?? 0) : nil
         sentCues[identity.cueId] = identity
+        if let context = receiptContext, fixedReplyRoutes[identity.cueId] == nil {
+            if fixedReplyOrder.count >= 512 { fixedReplyRoutes.removeValue(forKey: fixedReplyOrder.removeFirst()) }
+            fixedReplyOrder.append(identity.cueId)
+            fixedReplyRoutes[identity.cueId] = FixedReplyRoute(cue:identity, device:deviceId, ip:ip, context:context)
+        }
         let message = OSCMessage(OSCAddressPattern("/rehearsal/transport"), values: [
             Int32(slot), protocolVersion, showSessionId, identity.sequence, identity.cueId,
             identity.sentAtMs, "beat-rehearsal-1", payload
         ])
-        try await sendUnicast(message, toIP: ip, slot: slot, cueId: identity.cueId, routeLabel: "beat-rehearsal")
+        try await sendUnicast(message, toIP: ip, slot: slot, cueId: identity.cueId, routeLabel: "beat-rehearsal", fixedPrepare:prepare)
         return identity
     }
 
@@ -831,8 +1008,11 @@ public actor OscBroadcaster {
         toIP ip: String,
         slot: Int?,
         cueId: String?,
-        routeLabel: String
+        routeLabel: String,
+        fixedPrepare: FixedPrepareCommand? = nil
     ) async throws {
+        let outgoingEpoch = transportEpoch, outgoingSession = showSessionId
+        let routeRevision = slot.flatMap { endpointRevisions[$0] }
         let data = try osc.rawData()
         var buffer = channel.allocator.buffer(capacity: data.count)
         buffer.writeBytes(data)
@@ -850,6 +1030,32 @@ public actor OscBroadcaster {
         )
 
         do {
+            if routeLabel == "panic-recovery" || routeLabel == "panic-recontact" {
+                // Diagnostics may suspend this actor. Recheck the exact session,
+                // original possible-Go pin and latest Stop immediately before write.
+                guard transportEpoch == outgoingEpoch, showSessionId == outgoingSession, let slot,
+                      latestFixedStopBySlot[slot]?.cueId == cueId, let pin = fixedGoEndpoints[slot],
+                      matchesFixedGoOrigin(slot:slot, device:pin.device, ip:ip),
+                      routeLabel != "panic-recontact" || currentEndpoint(slot:slot, device:pin.device, ip:ip) else {
+                    throw CancellationError()
+                }
+            }
+            if routeLabel == "beat-rehearsal" {
+                try Task.checkCancellation()
+                guard !panicLatched, transportEpoch == outgoingEpoch, showSessionId == outgoingSession, let slot else { throw CancellationError() }
+                if let cueId, fixedReplyRoutes[cueId]?.context.action == "stop" {
+                    guard fixedGoEndpoints[slot]?.ip == ip else { throw CancellationError() }
+                } else {
+                    guard unclearedPrepareOutputs.isEmpty, !fixedPrepareSessionClosed, endpointRevisions[slot] == routeRevision,
+                          let device = dynamicDeviceIds[slot],
+                          currentEndpoint(slot:slot, device:device, ip:ip) else { throw FixedRouteSendError.notDispatched }
+                    if let fixedPrepare {
+                        guard fixedPrepare.cue.sequence > lastPrepareSequence[slot] ?? 0 else { throw FixedRouteSendError.notDispatched }
+                        lastPrepareSequence[slot] = fixedPrepare.cue.sequence
+                        pendingFixedPrepare[slot] = fixedPrepare
+                    }
+                }
+            }
             try await channel.writeAndFlush(envelope)
             recordPacketSuccess(cueId: cueId, interfaceName: nil)
             await diagnostics?.record(
@@ -866,7 +1072,7 @@ public actor OscBroadcaster {
                 .sendFailed,
                 slot: slot,
                 ipAddress: ip,
-                message: "Unicast \(osc.addressPattern.stringValue) failed: \(error.localizedDescription)",
+                message: "Unicast \(osc.addressPattern.stringValue) failed: \(String(reflecting: error))",
                 route: routeLabel,
                 cueId: cueId
             )
@@ -886,69 +1092,63 @@ public actor OscBroadcaster {
     }
 
     private func refreshBindings(reason: String) async {
-        var candidate: Channel?
-        do {
-            await diagnostics?.record(
-                .broadcasterInterfaceRefresh,
-                message: "Refreshing UDP socket (\(reason))"
-            )
-
-            candidate = try await OscBroadcaster.makeChannel(on: port, group: eventLoopGroup)
-            guard let newChannel = candidate else { return }
-            if !performanceInterface.isEmpty {
-                let index = if_nametoindex(performanceInterface)
-                guard index > 0 else { throw NSError(domain: "FlashlightsNetwork", code: 2,
-                    userInfo: [NSLocalizedDescriptionKey: "Selected performance interface disconnected."]) }
-                try await newChannel.setOption(ChannelOptions.socket(IPPROTO_IP, IP_BOUND_IF), value: Int32(index)).get()
+        let targets = Self.gatherBroadcastTargets(port: port)
+            .filter { performanceInterface.isEmpty || $0.interfaceName == performanceInterface }
+        // VPN/other-interface path notifications must not tear down a healthy,
+        // unchanged selected LAN socket. Periodic discovery is not a rebind.
+        guard bindingRefreshInProgress || bindingLifecycle.pending || !channel.isActive || describeBroadcastTargets(targets) != describeBroadcastTargets(broadcastTargets) else { return }
+        bindingLifecycle.request(now: ProcessInfo.processInfo.systemUptime)
+        guard !bindingRefreshInProgress else { return }
+        bindingRefreshInProgress = true
+        defer { bindingRefreshInProgress = false }
+        invalidateTransportReadiness()
+        // Bounded burst. Existing discovery timer may request another burst,
+        // honoring the retained backoff. This never retries a musical cue.
+        var attempts = 0
+        while bindingLifecycle.pending && attempts < 8 && !Task.isCancelled {
+            let delay = max(0, bindingLifecycle.nextAttemptAt - ProcessInfo.processInfo.systemUptime)
+            if delay > 0 {
+                do { try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000)) }
+                catch { return }
             }
-            try await newChannel.pipeline.addHandler(HelloDatagramHandler(owner: self))
-
-            let oldChannel = channel
-            channel = newChannel
-            let previous = broadcastTargets
-            broadcastTargets = OscBroadcaster.gatherBroadcastTargets(port: port)
-                .filter { performanceInterface.isEmpty || $0.interfaceName == performanceInterface }
-
+            guard let ticket = bindingLifecycle.begin(now: ProcessInfo.processInfo.systemUptime) else { continue }
+            attempts += 1
+            let selected = performanceInterface
+            var candidate: Channel?
             do {
-                try await oldChannel.close()
+                let freshTargets = Self.gatherBroadcastTargets(port: port)
+                    .filter { selected.isEmpty || $0.interfaceName == selected }
+                guard !freshTargets.isEmpty else { throw NSError(domain: "FlashlightsNetwork", code: 2,
+                    userInfo: [NSLocalizedDescriptionKey: "Selected performance route unavailable; discovery will retry without changing networks."]) }
+                await diagnostics?.record(.broadcasterInterfaceRefresh, message: "Binding discovery generation \(ticket) (\(reason))")
+                let next = try await Self.makeChannel(on: port, group: eventLoopGroup); candidate = next
+                if !selected.isEmpty {
+                    let index = if_nametoindex(selected)
+                    guard index > 0 else { throw NSError(domain: "FlashlightsNetwork", code: 2,
+                        userInfo: [NSLocalizedDescriptionKey: "Selected performance interface disconnected."]) }
+                    try await next.setOption(ChannelOptions.socket(IPPROTO_IP, IP_BOUND_IF), value: Int32(index)).get()
+                }
+                try await next.pipeline.addHandler(HelloDatagramHandler(owner: self))
+                let currentTargets = Self.gatherBroadcastTargets(port: port)
+                    .filter { selected.isEmpty || $0.interfaceName == selected }
+                guard bindingLifecycle.mayCommit(ticket), selected == performanceInterface, next.isActive,
+                      describeBroadcastTargets(currentTargets) == describeBroadcastTargets(freshTargets) else {
+                    if next.isActive { try? await next.close() }
+                    bindingLifecycle.finish(ticket, succeeded: false, now: ProcessInfo.processInfo.systemUptime)
+                    continue
+                }
+                let previous = channel
+                channel = next; broadcastTargets = freshTargets
+                // Publish the replacement before closing the retired channel.
+                // Its late inactive/error/data callbacks are ignored by identity.
+                if previous.isActive { try? await previous.close() }
+                bindingLifecycle.finish(ticket, succeeded: true, now: ProcessInfo.processInfo.systemUptime)
+                await diagnostics?.record(.broadcasterInterfaceRefresh, message: "Discovery recovered; fresh assignment and clock required. Playback remains stopped.")
             } catch {
-                await diagnostics?.record(
-                    .broadcasterInterfaceFailed,
-                    message: "Failed to close old channel during refresh: \(error.localizedDescription)"
-                )
+                if let candidate, candidate.isActive { try? await candidate.close() }
+                bindingLifecycle.finish(ticket, succeeded: false, now: ProcessInfo.processInfo.systemUptime)
+                await diagnostics?.record(.broadcasterInterfaceFailed, message: "Discovery recovery: \(error.localizedDescription)")
             }
-
-            let oldDescription = describeBroadcastTargets(previous)
-            let newDescription = describeBroadcastTargets(broadcastTargets)
-
-            if oldDescription == newDescription {
-                await diagnostics?.record(
-                    .broadcasterInterfaceUnchanged,
-                    message: "Broadcast targets unchanged: \(newDescription)"
-                )
-            } else {
-                await diagnostics?.record(
-                    .broadcasterInterfaceRefresh,
-                    message: "Broadcast targets updated: \(oldDescription) -> \(newDescription)"
-                )
-            }
-
-            do {
-                try await broadcastConductorHello()
-            } catch {
-                await diagnostics?.record(
-                    .sendFailed,
-                    message: "Conductor hello after refresh failed: \(error.localizedDescription)"
-                )
-            }
-        } catch {
-            if let candidate {
-                Task { try? await candidate.close() }
-            }
-            await diagnostics?.record(
-                .broadcasterInterfaceFailed,
-                message: "Refresh failed (\(reason)): \(error.localizedDescription)"
-            )
         }
     }
 
@@ -1018,10 +1218,96 @@ public actor OscBroadcaster {
         }
     }
 
+    fileprivate func receiveDatagram(_ bytes: [UInt8], ip: String, channelID: ObjectIdentifier) async {
+        guard ObjectIdentifier(channel) == channelID, channel.isActive, !bindingRefreshInProgress else { return }
+        let epoch = transportEpoch
+        if receiveOutputStatus(bytes, ip: ip) { return }
+        guard transportEpoch == epoch, ObjectIdentifier(channel) == channelID else { return }
+        if let hello = parseHello(bytes) { await emitHello(hello, ip: ip); return }
+        if let ack = parseAck(bytes) { await emitAck(ack, ip: ip); return }
+        if let reply = parseSyncReply(bytes) { await emitSyncReply(reply, ip: ip); return }
+        if parseTap(bytes) { await emitTap(); return }
+        await diagnostics?.record(.unknownSender, ipAddress: ip, message: "Unknown inbound OSC datagram")
+    }
+
     // MARK: - Incoming emitters
 
-    private var rehearsalSeatClaims: [String: (requested: String, assigned: String, session: String)] = [:]
+    private var assignmentRegistry: DeviceAssignmentRegistry = {
+        guard let data = UserDefaults.standard.data(forKey: "deviceAssignmentsV1"),
+              let saved = try? JSONDecoder().decode(DeviceAssignmentRegistry.self, from: data) else { return .init() }
+        return saved
+    }()
+    private var assignmentLastSeen: [String: Date] = [:]
+    private var endpointPresence: [String: EndpointPresence] = [:]
+    private var ambiguousEndpoints: Set<Int> = []
+    private var endpointRevisions: [Int: UInt64] = [:]
+    private var fixedGoEndpoints: [Int: (device: String, ip: String)] = [:]
+    private var endpointInvalidated: (@Sendable (Int, UInt64, String, String) -> Void)?
+
+    func registerEndpointInvalidation(_ handler: @escaping @Sendable (Int, UInt64, String, String) -> Void) {
+        endpointInvalidated = handler
+    }
+
+    private func revokeFreshness(slot: Int, device: String, reason: String) {
+        dynamicIPs.removeValue(forKey: slot)
+        dynamicDeviceIds.removeValue(forKey: slot)
+        assignmentLastSeen.removeValue(forKey: device)
+        clockRequests = clockRequests.filter { $0.value.slot != slot }
+        clockFilters.removeValue(forKey: slot)
+        endpointRevisions[slot, default: 0] &+= 1
+        endpointInvalidated?(slot, endpointRevisions[slot]!, showSessionId, reason)
+    }
+
+    private func currentEndpoint(slot: Int, device: String, ip: String) -> Bool {
+        guard dynamicIPs[slot] == ip, dynamicDeviceIds[slot] == device,
+              let seen = assignmentLastSeen[device] else { return false }
+        return Date().timeIntervalSince(seen) < 6 && !ambiguousEndpoints.contains(slot)
+    }
+
+    private func matchesFixedGoOrigin(slot: Int, device: String, ip: String) -> Bool {
+        guard let pin = fixedGoEndpoints[slot], pin.device == device, pin.ip == ip else { return false }
+        return !hasOtherCurrentOccupant(device:device, ip:ip)
+    }
+
+    private func hasOtherCurrentOccupant(device: String, ip: String) -> Bool {
+        dynamicIPs.contains { other, address in
+            guard address == ip, let otherDevice = dynamicDeviceIds[other], otherDevice != device else { return false }
+            return currentEndpoint(slot:other, device:otherDevice, ip:ip)
+        }
+    }
+
+    private var assignmentTokens: [String: String] = [:]
+    private var discoveryHandler: ((DiscoveredPhone) -> Void)?
+    func registerDiscoveryHandler(_ handler: @escaping (DiscoveredPhone) -> Void) { discoveryHandler = handler }
+    private func saveAssignments() {
+        if let data = try? JSONEncoder().encode(assignmentRegistry) {
+            UserDefaults.standard.set(data, forKey: "deviceAssignmentsV1")
+        }
+    }
+    func transferAssignment(to device: String, slot: Int) {
+        guard !isArmed else { return }
+        assignmentRegistry.transfer(to: device, slot: slot)
+        assignmentTokens.removeAll()
+        dynamicIPs.removeAll()
+        dynamicDeviceIds.removeAll()
+        saveAssignments()
+    }
     fileprivate func emitHello(_ hello: ClientHello, ip: String) async {
+        let admissionEpoch = transportEpoch, admissionSession = showSessionId
+        if hello.protocolVersion != Int(protocolVersion) || hello.showSessionId != showSessionId {
+            let protocolMismatch = hello.protocolVersion != Int(protocolVersion)
+            let differentSession = !protocolMismatch && hello.showSessionId.map { !$0.isEmpty && $0 != showSessionId } == true
+            let status: String
+            if protocolMismatch {
+                status = "Protocol mismatch; update client"
+            } else if differentSession {
+                status = "Phone reported a different controller session. Open the singer app on the show Wi-Fi and refresh its connection."
+            } else {
+                status = "Waiting for current session discovery"
+            }
+            discoveryHandler?(DiscoveredPhone(deviceID: hello.deviceId ?? "unidentified@\(ip)", ip: ip,
+                slot: hello.slot, status: status, receivedAt: Date(), reportedDifferentSession: differentSession))
+        }
         if let announcedVersion = hello.protocolVersion,
            announcedVersion != Int(protocolVersion)
         {
@@ -1047,42 +1333,81 @@ public actor OscBroadcaster {
             return
         }
 
-        dynamicIPs[hello.slot] = ip
         if hello.showSessionId == showSessionId, hello.readiness?.singerProfile.hasPrefix("{") == true {
-            // Private roster is shared only with paired rehearsal clients, never bundled.
-            let seats = await MainActor.run {
-                let participation = ParticipationRegistry()
-                return PremiereRosterStore().draft.seats.filter {
-                    let status = participation.record(for: $0.id).status
-                    return !$0.name.isEmpty && (status == .confirmed || status == .proven)
-                }
+            // Remember only clients already eligible for the existing private roster reply.
+            let seen = ProcessInfo.processInfo.systemUptime
+            rosterRecipients = rosterRecipients.filter {
+                $0.value.epoch == admissionEpoch && $0.value.session == admissionSession && seen - $0.value.seen < 8
             }
-            rehearsalSeatClaims = rehearsalSeatClaims.filter { $0.value.session == showSessionId }
-            if let device = hello.deviceId,
-               let bytes = hello.readiness?.singerProfile.data(using: .utf8),
+            if rosterRecipients[ip] != nil || rosterRecipients.count < 128 {
+                rosterRecipients[ip] = (admissionEpoch, admissionSession, seen)
+            }
+            let rosterData = await currentSingerRosterData()
+            guard transportEpoch == admissionEpoch, showSessionId == admissionSession else { return }
+            // Musical seats are explicit claims. Never silently substitute another singer.
+            if let bytes = hello.readiness?.singerProfile.data(using: .utf8),
                let profile = try? JSONSerialization.jsonObject(with: bytes) as? [String: String],
-               let requested = profile["seat"], let origin = seats.first(where: { $0.id == requested }) {
-                if rehearsalSeatClaims[device]?.requested != requested {
-                    rehearsalSeatClaims.removeValue(forKey: device)
-                    let occupied = Set(rehearsalSeatClaims.values.map(\.assigned))
-                    let candidates = seats.filter { $0.part == origin.part && !occupied.contains($0.id) }.sorted {
-                        let a = abs($0.row - origin.row) + abs($0.column - origin.column)
-                        let b = abs($1.row - origin.row) + abs($1.column - origin.column)
-                        return a == b ? $0.id < $1.id : a < b
-                    }
-                    if let target = candidates.first {
-                        rehearsalSeatClaims[device] = (requested, target.id, showSessionId)
-                    }
-                }
-                let assigned = rehearsalSeatClaims[device]?.assigned ?? ""
-                try? await sendUnicast(OSCMessage(OSCAddressPattern("/roster/claim"), values: [showSessionId, requested, assigned]), toIP: ip)
+               let requested = profile["seat"] {
+                try? await sendUnicast(OSCMessage(OSCAddressPattern("/roster/claim"), values: [showSessionId, requested, requested]), toIP: ip)
             }
-            let rows = seats.map { ["id": $0.id, "name": $0.name, "part": $0.part] }
-            if let data = try? JSONSerialization.data(withJSONObject: rows), data.count < 16000,
+            if let data = rosterData, data.count < 16000,
                let json = String(data: data, encoding: .utf8) {
                 try? await sendUnicast(OSCMessage(OSCAddressPattern("/roster/list"), values: [showSessionId, json]), toIP: ip)
             }
         }
+        guard transportEpoch == admissionEpoch, showSessionId == admissionSession else { return }
+        let device = hello.deviceId ?? ""
+        let profile = hello.readiness?.singerProfile.data(using: .utf8)
+            .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: String] } ?? [:]
+        func report(_ status: String, slot: Int) {
+            discoveryHandler?(DiscoveredPhone(deviceID: device.isEmpty ? "unidentified@\(ip)" : device,
+                ip: ip, slot: slot, status: status, receivedAt: Date(), singerName: profile["name"] ?? ""))
+        }
+        guard hello.showSessionId == showSessionId else {
+            report("Waiting for current session", slot: hello.slot); return
+        }
+        guard profile["assignment"] == "device-route-1" else {
+            report("Update phone app: missing acknowledged device assignment", slot: hello.slot); return
+        }
+        guard let assigned = assignmentRegistry.reserve(device) else {
+            report(assignmentRegistry.revoked.contains(device) ? "Replaced device: assignment revoked" : "No free route; explicitly replace a retired phone", slot: hello.slot); return
+        }
+        saveAssignments()
+        let tokenKey = showSessionId + ":" + device
+        if assignmentTokens[tokenKey] == nil { assignmentTokens[tokenKey] = UUID().uuidString }
+        let token = assignmentTokens[tokenKey]!
+        guard DeviceAssignmentRegistry.acknowledges(session: hello.showSessionId ?? "", currentSession: showSessionId, slot: hello.slot, reservedSlot: assigned, token: profile["assignmentAck"] ?? "", expectedToken: token) else {
+            report("Waiting for assignment acknowledgment", slot: assigned)
+            try? await sendUnicast(OSCMessage(OSCAddressPattern("/device/assign"),
+                values: [showSessionId, device, Int32(assigned), token]), toIP: ip)
+            return
+        }
+        guard let arrival = hello.readiness?.receivedAt, Date().timeIntervalSince(arrival) < 6 else { return }
+        let observation = endpointPresence[device, default: EndpointPresence()].observe(ip:ip, at:arrival)
+        if observation == .outOfOrder { return }
+        if observation == .conflict {
+            if ambiguousEndpoints.insert(assigned).inserted {
+                revokeFreshness(slot:assigned, device:device, reason:"duplicate-endpoint")
+            }
+            report("Duplicate device identity at two live addresses", slot:assigned)
+            return
+        }
+        let wasAmbiguous = ambiguousEndpoints.remove(assigned) != nil
+        if wasAmbiguous || observation == .reappeared || observation == .migrated {
+            // Only the surviving address receives the new session-scoped challenge.
+            // Old clocks, preparation and acknowledgements cannot admit a returning phone.
+            revokeFreshness(slot:assigned, device:device, reason:"route-revalidation")
+            let replacement = UUID().uuidString
+            assignmentTokens[tokenKey] = replacement
+            report("Route changed · waiting for fresh assignment", slot:assigned)
+            try? await sendUnicast(OSCMessage(OSCAddressPattern("/device/assign"),
+                values:[showSessionId, device, Int32(assigned), replacement]), toIP:ip)
+            return
+        }
+        let routeRevision = endpointRevisions[assigned] ?? 0
+        assignmentLastSeen[device] = arrival
+        dynamicIPs[assigned] = ip
+        report("Assigned · \(hello.readiness?.status ?? "waiting for readiness")", slot: assigned)
         if let deviceId = hello.deviceId, !deviceId.isEmpty {
             dynamicDeviceIds[hello.slot] = deviceId
         }
@@ -1094,36 +1419,100 @@ public actor OscBroadcaster {
             message: hello.deviceId
         )
 
-        helloHandler?(hello.slot, ip, hello.deviceId)
-        readinessHandler?(hello.readiness ?? ClientReadiness(
-            slot: hello.slot, deviceId: hello.deviceId ?? "", sessionId: showSessionId,
-            capability: "", showHash: "", status: "incompatible", epoch: -1,
-            preparedEventId: -1, receivedAt: Date()))
+        guard transportEpoch == admissionEpoch, showSessionId == admissionSession,
+              currentEndpoint(slot:assigned, device:device, ip:ip), endpointRevisions[assigned] ?? 0 == routeRevision,
+              var readiness = hello.readiness else { return }
+        readiness.routeRevision = routeRevision
+        if fixedGoEndpoints[assigned] != nil {
+            readiness.fixedGoOriginMatches = matchesFixedGoOrigin(slot:assigned, device:device, ip:ip)
+        }
+        helloHandler?(assigned, ip, device)
+        readinessHandler?(readiness)
+    }
+
+    func finishFixedCommand(_ cue: String) {
+        fixedReplyRoutes[cue]?.waiterEnded = true
+    }
+
+    private func recordFixedTerminalReply(_ ack: ClientCueAck, ip: String) {
+        guard ack.terminal, var route = fixedReplyRoutes[ack.cueId], route.ip == ip, route.device == ack.deviceId,
+              ack.matches(route.cue) else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        let late = route.waiterEnded || now >= route.context.deadline || showSessionId != route.cue.sessionId
+        guard !route.sawTerminal || (late && !route.sawLate) else { return }
+        route.sawTerminal = true
+        route.sawLate = route.sawLate || late
+        fixedReplyRoutes[ack.cueId] = route
+        PerformanceSessionRecorder.shared.receipt(late ? "fixed.late_reply" : "fixed.terminal_observed",
+            attempt:route.context.attempt, evidence:"device-reported", device:ack.deviceId, slot:ack.slot,
+            fields:["action":route.context.action, "cue":ack.cueId, "status":ack.status,
+                    "elapsedMs":String((now-route.context.sent)*1000), "afterDeadline":String(now >= route.context.deadline),
+                    "waiterEnded":String(route.waiterEnded), "originalSessionCurrent":String(showSessionId == route.cue.sessionId),
+                    "rejectionCategory":BeatCueRejection.category(ack.detail)])
     }
 
     func emitAck(_ ack: ClientCueAck, ip: String) async {
+        var verified = ack
+        recordFixedTerminalReply(ack, ip:ip)
+        let epoch = transportEpoch
+        let pinnedStop = latestFixedStopBySlot[ack.slot]
+        let matchesPinnedStop = pinnedStop.map { ack.matches(nil, stopWaves: [$0]) } ?? false
+        let matchesPendingPrepare = pendingFixedPrepare[ack.slot].map { ack.matches($0.cue) } ?? false
         guard ack.sessionId == showSessionId,
-              dynamicIPs[ack.slot] == ip,
-              dynamicDeviceIds[ack.slot] == ack.deviceId,
-              let sent = sentCues[ack.cueId], ack.matches(sent) else { return }
+              matchesPinnedStop || matchesPendingPrepare || ack.matches(sentCues[ack.cueId], stopWaves: stopWaves) else { return }
+        let stopReply = matchesPinnedStop || stopWaves.contains { $0.cueId == ack.cueId } || fixedReplyRoutes[ack.cueId]?.context.action == "stop"
+        if stopReply, fixedGoEndpoints[ack.slot] != nil {
+            guard matchesFixedGoOrigin(slot:ack.slot, device:ack.deviceId, ip:ip) else { return }
+        } else {
+            guard currentEndpoint(slot:ack.slot, device:ack.deviceId, ip:ip) else { return }
+        }
+        if let prepare = pendingFixedPrepare[ack.slot],
+           prepare.device == ack.deviceId, prepare.ip == ip, prepare.revision == endpointRevisions[ack.slot] ?? 0 {
+            if ["accepted","failed","rejected"].contains(ack.status), ack.matches(prepare.cue) {
+                pendingFixedPrepare.removeValue(forKey:ack.slot)
+                if ack.status == "failed", ["Previous output did not stop","Bad state: Previous output did not stop"].contains(ack.detail),
+                   currentEndpoint(slot:ack.slot, device:ack.deviceId, ip:ip), !hasOtherCurrentOccupant(device:ack.deviceId, ip:ip),
+                   fixedGoEndpoints[ack.slot].map({ $0.device == ack.deviceId && $0.ip == ip }) ?? true {
+                    fixedGoEndpoints[ack.slot] = (ack.deviceId, ip)
+                    latestFixedStopBySlot.removeValue(forKey:ack.slot)
+                    unclearedPrepareOutputs.insert(ack.slot)
+                    verified.unresolvedPriorOutput = true
+                }
+            } else if stopReply && ack.status == "stopped" && ack.sequence > prepare.cue.sequence {
+                // A genuine later Stop at this original endpoint supersedes an
+                // in-flight Prepare report even if that report arrives afterwards.
+                pendingFixedPrepare.removeValue(forKey:ack.slot)
+            }
+        }
+        if matchesPinnedStop && ack.status == "stopped" { unclearedPrepareOutputs.remove(ack.slot) }
+        // Deliver this interlock before asynchronous logging or the normal command waiter.
+        if verified.unresolvedPriorOutput { ackHandler?(verified) }
         await diagnostics?.record(
             .ackReceived,
             slot: ack.slot,
             message: "\(ack.status): \(ack.cueId)",
             cueId: ack.cueId
         )
-        ackHandler?(ack)
+        guard transportEpoch == epoch, ack.sessionId == showSessionId else { return }
+        if !verified.unresolvedPriorOutput { ackHandler?(ack) }
     }
 
     func emitTap() async {
+        let epoch = transportEpoch
         await diagnostics?.record(.tapReceived, message: "/tap received")
+        guard transportEpoch == epoch else { return }
         tapHandler?()
     }
 
-    func emitSyncReply(_ reply: ClientSyncReply, ip: String) async {
+    func emitSyncReply(_ original: ClientSyncReply, ip: String) async {
+        var reply = original
+        reply.routeRevision = endpointRevisions[reply.slot] ?? 0
+        let epoch = transportEpoch
         let receivedAtMs = Date().timeIntervalSince1970 * 1000.0
         guard dynamicIPs[reply.slot] == ip, dynamicDeviceIds[reply.slot] == reply.deviceId,
-              clockRequests.removeValue(forKey: reply.requestId) == reply.conductorSentAtMs else { return }
+              let probe = clockRequests[reply.requestId], probe.slot == reply.slot, probe.device == reply.deviceId,
+              probe.sentAt == reply.conductorSentAtMs else { return }
+        clockRequests.removeValue(forKey: reply.requestId)
         let raw = RehearsalProtocol.calibration(t1: Double(reply.conductorSentAtMs),
             t2: Double(reply.clientReceivedAtMs), t3: Double(reply.clientSentAtMs), t4: receivedAtMs)
         var filtered: Double?
@@ -1137,6 +1526,8 @@ public actor OscBroadcaster {
                     conductorNowMs: Int64(receivedAtMs.rounded()))
             }
         }
+        guard transportEpoch == epoch, endpointRevisions[reply.slot] ?? 0 == reply.routeRevision,
+              dynamicIPs[reply.slot] == ip, dynamicDeviceIds[reply.slot] == reply.deviceId else { return }
         syncReplyHandler?(reply, ip, receivedAtMs, filtered)
     }
 }
@@ -1170,7 +1561,8 @@ extension OscBroadcaster {
                                         capability: capability, showHash: hash, status: status,
                                         epoch: epoch, preparedEventId: eventId, receivedAt: Date(),
                                         diagnosticCapability: values.count > 10 ? values[10] as? String ?? "" : "",
-                                        singerProfile: values.count > 11 ? String((values[11] as? String ?? "").prefix(1024)) : "")
+                                        singerProfile: values.count > 11 ? String((values[11] as? String ?? "").prefix(1024)) : "",
+                                        appVersionBuild: values.count > 4 ? String((values[4] as? String ?? "").prefix(128)) : "")
         } else { readiness = nil }
 
         return ClientHello(
@@ -1340,7 +1732,7 @@ final class HelloDatagramHandler: ChannelInboundHandler, @unchecked Sendable {
 
     func channelInactive(context: ChannelHandlerContext) {
         let channelID = ObjectIdentifier(context.channel)
-        Task { await owner.reportSocketIssue(channelID: channelID, message: "UDP socket closed; choose the performance interface and start a fresh session.") }
+        Task { await owner.reportSocketIssue(channelID: channelID, message: "UDP socket closed; automatic discovery recovery pending. Playback is not authorized.") }
         context.fireChannelInactive()
     }
 
@@ -1354,30 +1746,8 @@ final class HelloDatagramHandler: ChannelInboundHandler, @unchecked Sendable {
             return
         }
 
-        Task {
-            if await owner.receiveOutputStatus(bytes, ip: ip) { return }
-            if let hello = await owner.parseHello(bytes) {
-                await owner.emitHello(hello, ip: ip)
-                return
-            }
-            if let ack = await owner.parseAck(bytes) {
-                await owner.emitAck(ack, ip: ip)
-                return
-            }
-            if let reply = await owner.parseSyncReply(bytes) {
-                await owner.emitSyncReply(reply, ip: ip)
-                return
-            }
-            if await owner.parseTap(bytes) {
-                await owner.emitTap()
-                return
-            }
-            await owner.diagnostics?.record(
-                .unknownSender,
-                ipAddress: ip,
-                message: "Unknown inbound OSC datagram"
-            )
-        }
+        let channelID = ObjectIdentifier(context.channel)
+        Task { await owner.receiveDatagram(bytes, ip: ip, channelID: channelID) }
     }
 }
 
@@ -1452,5 +1822,22 @@ extension OscBroadcaster {
         }
 
         return targets
+    }
+}
+
+// MARK: - Bounded discovery recovery policy
+struct DiscoverySocketRecoveryGate {
+    private var recovering = false
+    private var lastAttempt: TimeInterval?
+    mutating func begin(channelActive: Bool, now: TimeInterval) -> Bool {
+        guard !channelActive, !recovering,
+              lastAttempt.map({ now - $0 >= 5 }) ?? true else { return false }
+        recovering = true
+        lastAttempt = now
+        return true
+    }
+    mutating func finish() { recovering = false }
+    static func clockProbeIsFresh(age: TimeInterval) -> Bool {
+        age >= 0 && age < 6
     }
 }

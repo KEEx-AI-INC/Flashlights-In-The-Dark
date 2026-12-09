@@ -87,11 +87,21 @@ final class ConsoleStateTests: XCTestCase {
 
     func testTriggerSlotsUsesAssignedListeningSlot() {
         let state = ConsoleState(networkingAllowed: false)
+        // Seed the acknowledged routes as discovery does. Route replacement
+        // itself requires a disarmed controller and a real broadcaster.
+        state.deviceDiscovered(slot: 1, ip: "192.0.2.1", deviceId: "fixture-A")
+        state.deviceDiscovered(slot: 27, ip: "192.0.2.2", deviceId: "fixture-B")
+        state.deviceDiscovered(slot: 27, ip: "192.0.2.1", deviceId: "fixture-A")
+        state.deviceDiscovered(slot: 1, ip: "192.0.2.2", deviceId: "fixture-B")
+        XCTAssertEqual(state.devices[0].listeningSlot, 27)
+        XCTAssertEqual(state.devices[26].listeningSlot, 1)
+        // Fixed-tempo mode cannot arm legacy manual cues.
         state.isArmed = true
+        XCTAssertFalse(state.isArmed)
+        state.setExperimentalPhoneModes(true)
+        state.isArmed = true
+        XCTAssertTrue(state.isArmed)
         state.keyboardTriggerMode = .torch
-
-        state.assignSlot(device: state.devices[0], slot: 27)
-        state.assignSlot(device: state.devices[26], slot: 1)
 
         state.triggerSlots(realSlots: [27])
 

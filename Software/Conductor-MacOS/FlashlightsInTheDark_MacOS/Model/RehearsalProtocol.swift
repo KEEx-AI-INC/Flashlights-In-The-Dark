@@ -34,12 +34,22 @@ public struct ClientCueAck: Sendable {
     public let epoch: Int
 
     public var detail: String = ""
+    // Controller annotation after matching the dispatched Prepare and its original route.
+    var unresolvedPriorOutput = false
     var successful: Bool { ["accepted", "duplicate", "scheduled", "stopped"].contains(status) }
     var terminal: Bool { successful || ["failed", "rejected"].contains(status) }
     func matches(_ cue: CueIdentity) -> Bool {
         slot == cue.slot && cueId == cue.cueId && sequence == cue.sequence &&
         sessionId == cue.sessionId && protocolVersion == Int(ConcertProtocol.version) && epoch == RehearsalProtocol.epoch
     }
+    func matches(_ cue: CueIdentity?, stopWaves: [CueIdentity]) -> Bool {
+        if let cue { return matches(cue) }
+        guard status == "stopped" || status == "failed",
+              protocolVersion == Int(ConcertProtocol.version), epoch == RehearsalProtocol.epoch else { return false }
+        return stopWaves.contains { $0.slot == 0 && $0.cueId == cueId &&
+            $0.sequence == sequence && $0.sessionId == sessionId }
+    }
+
 }
 
 /// An explicit physical bench roster, never a replacement for production's 36 slots.
@@ -88,6 +98,10 @@ public struct ClientReadiness: Sendable {
     public let receivedAt: Date
     public var diagnosticCapability: String = ""
     public var singerProfile: String = ""
+    public var appVersionBuild: String = ""
+    var routeRevision: UInt64 = 0
+    // Controller-side comparison only, never supplied by a phone.
+    var fixedGoOriginMatches: Bool? = nil
 
     func isReady(session: String, hash: String, event: Int?, now: Date = Date()) -> Bool {
         !hash.isEmpty && !deviceId.isEmpty && sessionId == session && showHash == hash &&
@@ -157,5 +171,76 @@ struct ClockOffsetFilter {
         samples = Array(samples.suffix(5))
         let offsets = samples.map(\.offset).sorted()
         return offsets[(offsets.count - 1) / 2]
+    }
+}
+
+/// Every captured participant must stay ready continuously before a coordinated start.
+struct FlockStartGate {
+    let required: Set<Int>
+    private var stableSince: Double?
+
+    init(required: Set<Int>) { self.required = required }
+
+    mutating func observe(ready: Set<Int>, now: Double) -> Bool {
+        guard !required.isEmpty, required.isSubset(of: ready) else {
+            stableSince = nil
+            return false
+        }
+        if stableSince == nil { stableSince = now }
+        return now - (stableSince ?? now) >= 0.5
+    }
+}
+
+
+/// Capture a stable nonempty ready subset by five seconds; never fabricate readiness.
+struct FlockSubsetPreparationGate {
+    let required: Set<Int>
+    let requestedAt: Double
+    private var readySince: [Int: Double] = [:]
+    init(required: Set<Int>, requestedAt: Double) { self.required = required; self.requestedAt = requestedAt }
+    mutating func observe(ready: Set<Int>, now: Double) -> Set<Int>? {
+        let current = required.intersection(ready)
+        readySince = readySince.filter { current.contains($0.key) }
+        for slot in current where readySince[slot] == nil { readySince[slot] = now }
+        let stable = Set(readySince.filter { now - $0.value >= 0.5 }.map(\.key))
+        guard !stable.isEmpty, stable == required || now - requestedAt >= 5 else { return nil }
+        return stable
+    }
+}
+
+/// A sent Go may be live until its original phone explicitly confirms Stop.
+enum ConfirmedSubsetStartPolicy {
+    static func hold(requested: Set<Int>, currentRequested: Set<Int>, sent: Set<Int>,
+                     eligible: Set<Int>, stillEligible: Set<Int>, safelyStopped: Set<Int>,
+                     allowSubset: Bool, beforeDeadline: Bool) -> (String, String, Set<Int>)? {
+        let unsafe = sent.subtracting(eligible).subtracting(safelyStopped)
+        if !unsafe.isEmpty { return ("scoped-stop-unconfirmed", "Stop unconfirmed", unsafe) }
+        let changed = eligible.subtracting(stillEligible)
+        if !changed.isEmpty { return ("eligibility-changed-during-stop", "readiness changed during Stop", changed) }
+        if stillEligible.isEmpty { return ("no-scheduled-go", "no eligible Go confirmation", sent) }
+        if !allowSubset, stillEligible != requested || currentRequested != requested {
+            return ("strict-incomplete-go", "strict flock incomplete", requested.symmetricDifference(stillEligible).union(currentRequested.symmetricDifference(requested)))
+        }
+        if !beforeDeadline { return ("schedule-deadline-expired", "scheduling deadline expired", []) }
+        return nil
+    }
+}
+
+/// Fixed categories retain actionable diagnostics without persisting free-form phone text.
+enum BeatCueRejection {
+    static func category(_ detail: String) -> String {
+        for (text, category) in [("Built-in speaker is not ready", "speaker-not-ready"),
+                                 ("Transport package mismatch", "package-mismatch"),
+                                 ("Could not stop every output", "stop-failed"),
+                                 ("Emergency STOP is latched", "stop-latched"),
+                                 ("Prepare this exact run first", "prepared-run-mismatch"),
+                                 ("fresh stable clock", "clock-not-ready"),
+                                 ("Stale start", "stale-start"),
+                                 ("Insufficient scheduling lead", "insufficient-lead"),
+                                 ("Invalid rehearsal command", "invalid-command"),
+                                 ("Previous output did not stop", "previous-output-stop-failed")] {
+            if detail.contains(text) { return category }
+        }
+        return detail.isEmpty ? "none-reported" : "other-phone-error"
     }
 }

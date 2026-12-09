@@ -11,11 +11,13 @@ import AppKit
 @main
 struct FlashlightsInTheDarkApp: App {
     @StateObject private var state = ConsoleState()
+    @StateObject private var tap = LocalPracticeState()
+    @StateObject private var flock = LiveTapFlockCoordinator()
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(tap: tap, flock: flock)
                 .background(PerformanceWindow().frame(width: 0, height: 0))
                 .onAppear {
                     appDelegate.state = state

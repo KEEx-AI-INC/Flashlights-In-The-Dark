@@ -694,14 +694,7 @@ private struct CueStaffStatusCard: View {
     }
 
     private var staffAccent: Color {
-        switch staff {
-        case .sopranoL1: return .slotGreen
-        case .sopranoL2: return .hotMagenta
-        case .tenorL: return .slotYellow
-        case .bassL: return .lightRose
-        case .altoL2: return .brightRed
-        case .altoL1: return .royalBlue
-        }
+        staff.accentColor
     }
 }
 
@@ -819,14 +812,7 @@ private struct LightStaffPlanCard: View {
     }
 
     private var staffAccent: Color {
-        switch staff {
-        case .sopranoL1: return .slotGreen
-        case .sopranoL2: return .hotMagenta
-        case .tenorL: return .slotYellow
-        case .bassL: return .lightRose
-        case .altoL2: return .brightRed
-        case .altoL1: return .royalBlue
-        }
+        staff.accentColor
     }
 }
 
