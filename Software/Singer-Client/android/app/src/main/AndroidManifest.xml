@@ -10,15 +10,6 @@
     <uses-permission android:name="android.permission.FLASHLIGHT"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
-    <!-- Baseline (Android 9+) -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-
-    <!-- Android 14+ specific types -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
-
-    <!-- Note: background recording on Android 14+ may require FOREGROUND_SERVICE_MEDIA_PLAYBACK -->
-
     <application
         android:label="flashlights_client"
         android:name="${applicationName}"
@@ -44,12 +35,6 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-
-        <!-- Foreground service keeps OSC handling alive in the background -->
-        <service
-            android:name=".KeepAliveService"
-            android:exported="false"
-            android:foregroundServiceType="camera|mediaPlayback" />
 
         <!-- Flutter tooling flag -->
         <meta-data

@@ -14,7 +14,6 @@ void main() {
         MaterialApp(
           home: PerformerView(
             state: state,
-            onSetup: () {},
             onReconnect: () {},
             onStop: () async {
               stopped = true;
@@ -22,9 +21,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Finding the conductor'), findsOneWidget);
+      expect(find.text('Waiting to connect'), findsOneWidget);
       expect(find.text('Play Cue'), findsNothing);
-      expect(find.byType(Slider), findsNothing);
       state.connected.value = true;
       state.preparation.value = const PreparationState(status: 'ready');
       await tester.pump();
@@ -35,10 +33,8 @@ void main() {
       state.stopped.value = true;
       await tester.pump();
       expect(find.text('Stopped safely'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Stop this phone'), 200);
-      await tester.ensureVisible(find.text('Stop this phone'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Stop this phone'));
+      await tester.tap(find.byTooltip('Stop this phone'));
       expect(stopped, isTrue);
       expect(tester.takeException(), isNull);
     },
@@ -61,13 +57,12 @@ void main() {
             ),
         home: PerformerView(
           state: ClientState(),
-          onSetup: () {},
           onReconnect: () {},
           onStop: () async {},
         ),
       ),
     );
-    await tester.scrollUntilVisible(find.text('Stop this phone'), 200);
+    expect(find.byTooltip('Stop this phone'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

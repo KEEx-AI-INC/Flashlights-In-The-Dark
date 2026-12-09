@@ -1,0 +1,2640 @@
+{
+  "beatTransportSHA256": "2f7760c98ade01f6396f901135438fe26973cb637a8a72c00be63573ac82e54f",
+  "durationSeconds": 441.844458,
+  "electronics": {
+    "left": {
+      "channels": 1,
+      "component": "electronics",
+      "durationSeconds": 441.844458,
+      "file": "available-sounds/demon-core/left.wav",
+      "route": "left",
+      "sampleRate": 48000,
+      "sha256": "20502039ddeb9b2236629459d64b304376bc2dff46e0821cb301e0e56b5e6f44",
+      "sourceOriginSeconds": 0,
+      "transform": "Unchanged existing resource",
+      "truePeakDBTP": -1.04
+    },
+    "right": {
+      "channels": 1,
+      "component": "electronics",
+      "durationSeconds": 441.844458,
+      "file": "available-sounds/demon-core/right.wav",
+      "route": "right",
+      "sampleRate": 48000,
+      "sha256": "02ca417e29e121575610ff373f216375616d582755353ecbba878869b02e3a3a",
+      "sourceOriginSeconds": 0,
+      "transform": "Unchanged existing resource",
+      "truePeakDBTP": -1.0
+    },
+    "stereo": {
+      "channels": 2,
+      "component": "electronics",
+      "durationSeconds": 441.844458,
+      "file": "available-sounds/demon-core/stereo.wav",
+      "route": "stereo",
+      "sampleRate": 48000,
+      "sha256": "1e816f597c97cfcec7b47e9add92dc094855de7722148e74fcf94b6f7d7d542b",
+      "sourceOriginSeconds": 0,
+      "transform": "Unchanged existing resource",
+      "truePeakDBTP": -1.0
+    }
+  },
+  "manifestPurpose": "Flashlights-ITD-Client 1.2.1 integrated Live Tap phone lane assets",
+  "primerAttackLandmarkSeconds": 1.751,
+  "primerBankSHA256": "9fa4c071f3fecffbc2dae6a85ad6cbe850485d7ef43dec70bcdbeaded767981d",
+  "primers": {
+    "alto_l1": {
+      "dry": {
+        "attackCount": 201,
+        "bank": "dry",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "a11459359496a0c94b4d57d369ea8f12bcf8b3c847382be7ac43a9057e746bfa",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-alto_l1-dry.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short18_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e78a121c2b6367952b0520f251e9b29aa1b8ddf1d6913a9ae963f57450aa641e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203952,
+            "file": "available-sounds/primerTones/Short19_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "b84c65e6dae283696782e53a130fa16703045436a5869090ede89eb8a2f6adf4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short20_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "52210f0c01bc422671ecc3ffe9e098354227ae89a3b498adc766e6c29d16a889"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short21_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "661488efb44c36df2b4aa971f2731a5f14ea2297c2ccba035b2745af6da7c770"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204192,
+            "file": "available-sounds/primerTones/Short22_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "8e2a4a4244ce248474b015bb45a47b05a0d81b383ac55c8e6b0f199c7e9b12cf"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short23_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "94c2ea2262d548c3c68f0bdde32fb0d40bea985f2be5a63825ce6e6ffebd99c7"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204192,
+            "file": "available-sounds/primerTones/Short24_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "1f054d890c89371bee4214eb62689babf76422ac241ea883bab9a40a1ca84de3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short25_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "96b9f0d6e2faa94c5cff477842b4309d1b527a3c572d46280b83f6235b66d1d9"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short26_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "bf5fc5854ce267fa1087cf8c7f53da6d62b6db123d8e1802874900259b611752"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short27_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "289374c87f0d0736e40acbf5aa083ea85079c7657c9920ed6f5b933b80626550"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short28_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e8915eaae873157fc9bd8259566f4727d74fdf7a545062093921fc88d4c9ddaa"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204384,
+            "file": "available-sounds/primerTones/Short29_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "401e6220c69e6faf3b1596b74cb5481e3dfeda587ccf537af6f753c99611762d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short30_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "450ecb642dab1bc39ccf5daf956826497f88adf62a6960e280d7ce6de7de0b8f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short31_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "897f26a6513580358645aa821d3d265f477ab0b37d58a9981fd15c9cf8c8fd7e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short32_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "0458ebf5e6473c358a8c1ba9e090985cf97232fbf2520768ee9ee1e13966c717"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short33_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3007b3a98b1880735e1b2dff2ca56e037b66784774070a60333e62469d0cf323"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short34_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "22eea4551879b56b7d8aa8b1697959976a6780539e6d8ea06d0af6ddf8053423"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short35_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "84504012e315c4484243ec521b704b162de7d6ffbf2675a8de65fc1569e13f0f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short36_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "479ddc050c4e156a73fea19dfb31aa63f760c183a7e07545073160a693714c1b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204336,
+            "file": "available-sounds/primerTones/Short37_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3da7ae080939bd58336930ed22ef210994fad9759588cf82191ab3221bdce9fe"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203952,
+            "file": "available-sounds/primerTones/Short38_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "378bceddc6b6eb1d1914e57136c833ce20b556257ac7646460d8ae20b9d205f5"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204048,
+            "file": "available-sounds/primerTones/Short39_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3a25408cc311953b9abf5d6ca05b20ef5c5bbaf486b970a811ad4424e20f25a3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short41_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "1a009f3b7aad62ff3e16594e01879de367c76b765045b68ec4f30898c30dd587"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203952,
+            "file": "available-sounds/primerTones/Short43_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "99187ccad5d8aa70f1208857f0b1262c07d8c3b55eac90105b1946e9962808f3"
+          }
+        ],
+        "lane": "alto_l1",
+        "overFullScaleSamples": 23555,
+        "peakAmplitude": 2.475613832473755,
+        "sampleRate": 48000,
+        "sha256": "2280070261334131ff0fe457e3c4c8e5a42492b37c25a52184893e7b424588da",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      },
+      "normal": {
+        "attackCount": 201,
+        "bank": "normal",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "96c042a8b41f96ec968c7d794ee9cb6427fbca15cb7bc6437bb5dd6d186028f7",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-alto_l1-normal.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 201456,
+            "file": "available-sounds/primerTones/Short18.mp3",
+            "sampleRate": 48000,
+            "sha256": "c8249befdc979a1f7a99a0fe52df26c499d105759e4d7d5f7e2d1fe061c295fe"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201936,
+            "file": "available-sounds/primerTones/Short19.mp3",
+            "sampleRate": 48000,
+            "sha256": "ec296130da3bab12a59ab28c3a26286edfed022fcbdbacba739c6debd230440b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201408,
+            "file": "available-sounds/primerTones/Short20.mp3",
+            "sampleRate": 48000,
+            "sha256": "07edb3a1fee635ccdca354f9fb50b7917ca932c4c2f4089e2f60ba6a7c6078d4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202272,
+            "file": "available-sounds/primerTones/Short21.mp3",
+            "sampleRate": 48000,
+            "sha256": "5108d349f75ee0fc24b9687394794d37907a6b256494bfb52970977d25183cd5"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202416,
+            "file": "available-sounds/primerTones/Short22.mp3",
+            "sampleRate": 48000,
+            "sha256": "2adea7a06af464e4ba6515095c4c144ee5f1d5ae4500fc188217d0039ec85b89"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200976,
+            "file": "available-sounds/primerTones/Short23.mp3",
+            "sampleRate": 48000,
+            "sha256": "6a0ccf190df32dc70a4de817786fb041d445e9ae99528c8216c8c458dce39400"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201936,
+            "file": "available-sounds/primerTones/Short24.mp3",
+            "sampleRate": 48000,
+            "sha256": "4be72520ecf596960e44e3a9bed6475b683cd65c9fdcf44002bd387bf0750616"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202368,
+            "file": "available-sounds/primerTones/Short25.mp3",
+            "sampleRate": 48000,
+            "sha256": "bde3f07c830e778677a95528a086b62aea0551e6f2891cc1b8c9a8813460a149"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202032,
+            "file": "available-sounds/primerTones/Short26.mp3",
+            "sampleRate": 48000,
+            "sha256": "08e1ed461c7f7410d26c97d14a862effe9b5bacf9cd713d146522561c747fc2d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202128,
+            "file": "available-sounds/primerTones/Short27.mp3",
+            "sampleRate": 48000,
+            "sha256": "16a65da7cbd9fe32dcb570dc9119b5a2008b6b04e96ef6782d2bba3742dc1155"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202416,
+            "file": "available-sounds/primerTones/Short28.mp3",
+            "sampleRate": 48000,
+            "sha256": "b022d9b8f6affc6d064961b760d7a0954c417764d23044fdc1ce0b963eff6650"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 207312,
+            "file": "available-sounds/primerTones/Short29.mp3",
+            "sampleRate": 48000,
+            "sha256": "dd44d67fc4f24297570ed0559bd94fa51e2dd28c743e06e93677550dc5914fc0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 199488,
+            "file": "available-sounds/primerTones/Short30.mp3",
+            "sampleRate": 48000,
+            "sha256": "df77a37ae600ec14ca181a5249619d44dc81e9deecfc9cf6f03dea60e58abd54"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202224,
+            "file": "available-sounds/primerTones/Short31.mp3",
+            "sampleRate": 48000,
+            "sha256": "66fb950ed5010f30ce3f9c7bbb410f9e065d07fe8112fe6234269be13fe152d0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202128,
+            "file": "available-sounds/primerTones/Short32.mp3",
+            "sampleRate": 48000,
+            "sha256": "f3a12d457d5a439edcc838611fa352cc3166f3f6c5f485eec83432d9c5ba3f94"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200112,
+            "file": "available-sounds/primerTones/Short33.mp3",
+            "sampleRate": 48000,
+            "sha256": "df841bb8e95f2cbc2231a3a2b84771459073944346eb7694ddcf851c3bb08edb"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202080,
+            "file": "available-sounds/primerTones/Short34.mp3",
+            "sampleRate": 48000,
+            "sha256": "004904944ab0470b1a56cfef56b73bfec19df2c32b426f2424026e9ae9d74b10"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202944,
+            "file": "available-sounds/primerTones/Short35.mp3",
+            "sampleRate": 48000,
+            "sha256": "a39ed94fdd0ea549a7cee5e24f1724a4706eb45ceecc06136d9416d6a8246b0f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200880,
+            "file": "available-sounds/primerTones/Short36.mp3",
+            "sampleRate": 48000,
+            "sha256": "5303ff94ecf2c9afe767dbcaf6c52d1ab375f416bc5a897689eac49f6240ef4b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200208,
+            "file": "available-sounds/primerTones/Short37.mp3",
+            "sampleRate": 48000,
+            "sha256": "6317416e51dbae2c7e10e33fd7281c9aa6f2c2eaf4ca17749b1f22ef1185f3e2"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201072,
+            "file": "available-sounds/primerTones/Short38.mp3",
+            "sampleRate": 48000,
+            "sha256": "04d4c77dccb1da678a635c816451aa22dfe8257a92d6a3197c707dae07b97b7f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202704,
+            "file": "available-sounds/primerTones/Short39.mp3",
+            "sampleRate": 48000,
+            "sha256": "b84778b20d93bc302c985bdc1a1ed73c10e0f55638befee3ebfea1c0ca24822a"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202176,
+            "file": "available-sounds/primerTones/Short41.mp3",
+            "sampleRate": 48000,
+            "sha256": "56087bb5d1c74fb182d45b35d5726f3d83742c027ef5d73788ea17965c97d28f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202032,
+            "file": "available-sounds/primerTones/Short43.mp3",
+            "sampleRate": 48000,
+            "sha256": "a1aa99f4b794e60a3c7111111dcf6dfa205624f16751e6cc0832cc002d7a0c74"
+          }
+        ],
+        "lane": "alto_l1",
+        "overFullScaleSamples": 48657,
+        "peakAmplitude": 2.5662879943847656,
+        "sampleRate": 48000,
+        "sha256": "7d21134810b3b15782f074f207777a87f4f77f0ee1ee6bb67484615abcbfee17",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      }
+    },
+    "alto_l2": {
+      "dry": {
+        "attackCount": 157,
+        "bank": "dry",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "9f8ec390c68e342fbef9cc7014e426f7ba8c0bece7ce804cfd826cbba098c591",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-alto_l2-dry.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short18_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e78a121c2b6367952b0520f251e9b29aa1b8ddf1d6913a9ae963f57450aa641e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203952,
+            "file": "available-sounds/primerTones/Short19_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "b84c65e6dae283696782e53a130fa16703045436a5869090ede89eb8a2f6adf4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short20_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "52210f0c01bc422671ecc3ffe9e098354227ae89a3b498adc766e6c29d16a889"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short21_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "661488efb44c36df2b4aa971f2731a5f14ea2297c2ccba035b2745af6da7c770"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204192,
+            "file": "available-sounds/primerTones/Short22_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "8e2a4a4244ce248474b015bb45a47b05a0d81b383ac55c8e6b0f199c7e9b12cf"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short23_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "94c2ea2262d548c3c68f0bdde32fb0d40bea985f2be5a63825ce6e6ffebd99c7"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204192,
+            "file": "available-sounds/primerTones/Short24_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "1f054d890c89371bee4214eb62689babf76422ac241ea883bab9a40a1ca84de3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short25_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "96b9f0d6e2faa94c5cff477842b4309d1b527a3c572d46280b83f6235b66d1d9"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short26_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "bf5fc5854ce267fa1087cf8c7f53da6d62b6db123d8e1802874900259b611752"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short27_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "289374c87f0d0736e40acbf5aa083ea85079c7657c9920ed6f5b933b80626550"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short28_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e8915eaae873157fc9bd8259566f4727d74fdf7a545062093921fc88d4c9ddaa"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204384,
+            "file": "available-sounds/primerTones/Short29_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "401e6220c69e6faf3b1596b74cb5481e3dfeda587ccf537af6f753c99611762d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short30_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "450ecb642dab1bc39ccf5daf956826497f88adf62a6960e280d7ce6de7de0b8f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short31_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "897f26a6513580358645aa821d3d265f477ab0b37d58a9981fd15c9cf8c8fd7e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short32_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "0458ebf5e6473c358a8c1ba9e090985cf97232fbf2520768ee9ee1e13966c717"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short33_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3007b3a98b1880735e1b2dff2ca56e037b66784774070a60333e62469d0cf323"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short34_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "22eea4551879b56b7d8aa8b1697959976a6780539e6d8ea06d0af6ddf8053423"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short35_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "84504012e315c4484243ec521b704b162de7d6ffbf2675a8de65fc1569e13f0f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short36_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "479ddc050c4e156a73fea19dfb31aa63f760c183a7e07545073160a693714c1b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203952,
+            "file": "available-sounds/primerTones/Short38_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "378bceddc6b6eb1d1914e57136c833ce20b556257ac7646460d8ae20b9d205f5"
+          }
+        ],
+        "lane": "alto_l2",
+        "overFullScaleSamples": 24537,
+        "peakAmplitude": 1.66487717628479,
+        "sampleRate": 48000,
+        "sha256": "8cfb2fe3b0426e48dca9b0fff9e0bb2faf3be845daa66a5c7d837838f2d1105c",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      },
+      "normal": {
+        "attackCount": 157,
+        "bank": "normal",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "6465e18469b488644431dd129e653c686430994c402db4c156f1a6624fce10ed",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-alto_l2-normal.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 201456,
+            "file": "available-sounds/primerTones/Short18.mp3",
+            "sampleRate": 48000,
+            "sha256": "c8249befdc979a1f7a99a0fe52df26c499d105759e4d7d5f7e2d1fe061c295fe"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201936,
+            "file": "available-sounds/primerTones/Short19.mp3",
+            "sampleRate": 48000,
+            "sha256": "ec296130da3bab12a59ab28c3a26286edfed022fcbdbacba739c6debd230440b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201408,
+            "file": "available-sounds/primerTones/Short20.mp3",
+            "sampleRate": 48000,
+            "sha256": "07edb3a1fee635ccdca354f9fb50b7917ca932c4c2f4089e2f60ba6a7c6078d4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202272,
+            "file": "available-sounds/primerTones/Short21.mp3",
+            "sampleRate": 48000,
+            "sha256": "5108d349f75ee0fc24b9687394794d37907a6b256494bfb52970977d25183cd5"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202416,
+            "file": "available-sounds/primerTones/Short22.mp3",
+            "sampleRate": 48000,
+            "sha256": "2adea7a06af464e4ba6515095c4c144ee5f1d5ae4500fc188217d0039ec85b89"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200976,
+            "file": "available-sounds/primerTones/Short23.mp3",
+            "sampleRate": 48000,
+            "sha256": "6a0ccf190df32dc70a4de817786fb041d445e9ae99528c8216c8c458dce39400"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201936,
+            "file": "available-sounds/primerTones/Short24.mp3",
+            "sampleRate": 48000,
+            "sha256": "4be72520ecf596960e44e3a9bed6475b683cd65c9fdcf44002bd387bf0750616"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202368,
+            "file": "available-sounds/primerTones/Short25.mp3",
+            "sampleRate": 48000,
+            "sha256": "bde3f07c830e778677a95528a086b62aea0551e6f2891cc1b8c9a8813460a149"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202032,
+            "file": "available-sounds/primerTones/Short26.mp3",
+            "sampleRate": 48000,
+            "sha256": "08e1ed461c7f7410d26c97d14a862effe9b5bacf9cd713d146522561c747fc2d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202128,
+            "file": "available-sounds/primerTones/Short27.mp3",
+            "sampleRate": 48000,
+            "sha256": "16a65da7cbd9fe32dcb570dc9119b5a2008b6b04e96ef6782d2bba3742dc1155"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202416,
+            "file": "available-sounds/primerTones/Short28.mp3",
+            "sampleRate": 48000,
+            "sha256": "b022d9b8f6affc6d064961b760d7a0954c417764d23044fdc1ce0b963eff6650"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 207312,
+            "file": "available-sounds/primerTones/Short29.mp3",
+            "sampleRate": 48000,
+            "sha256": "dd44d67fc4f24297570ed0559bd94fa51e2dd28c743e06e93677550dc5914fc0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 199488,
+            "file": "available-sounds/primerTones/Short30.mp3",
+            "sampleRate": 48000,
+            "sha256": "df77a37ae600ec14ca181a5249619d44dc81e9deecfc9cf6f03dea60e58abd54"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202224,
+            "file": "available-sounds/primerTones/Short31.mp3",
+            "sampleRate": 48000,
+            "sha256": "66fb950ed5010f30ce3f9c7bbb410f9e065d07fe8112fe6234269be13fe152d0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202128,
+            "file": "available-sounds/primerTones/Short32.mp3",
+            "sampleRate": 48000,
+            "sha256": "f3a12d457d5a439edcc838611fa352cc3166f3f6c5f485eec83432d9c5ba3f94"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200112,
+            "file": "available-sounds/primerTones/Short33.mp3",
+            "sampleRate": 48000,
+            "sha256": "df841bb8e95f2cbc2231a3a2b84771459073944346eb7694ddcf851c3bb08edb"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202080,
+            "file": "available-sounds/primerTones/Short34.mp3",
+            "sampleRate": 48000,
+            "sha256": "004904944ab0470b1a56cfef56b73bfec19df2c32b426f2424026e9ae9d74b10"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202944,
+            "file": "available-sounds/primerTones/Short35.mp3",
+            "sampleRate": 48000,
+            "sha256": "a39ed94fdd0ea549a7cee5e24f1724a4706eb45ceecc06136d9416d6a8246b0f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200880,
+            "file": "available-sounds/primerTones/Short36.mp3",
+            "sampleRate": 48000,
+            "sha256": "5303ff94ecf2c9afe767dbcaf6c52d1ab375f416bc5a897689eac49f6240ef4b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201072,
+            "file": "available-sounds/primerTones/Short38.mp3",
+            "sampleRate": 48000,
+            "sha256": "04d4c77dccb1da678a635c816451aa22dfe8257a92d6a3197c707dae07b97b7f"
+          }
+        ],
+        "lane": "alto_l2",
+        "overFullScaleSamples": 68549,
+        "peakAmplitude": 1.7565908432006836,
+        "sampleRate": 48000,
+        "sha256": "45fce8302d262152caa835bf5658842e7ab33d3e794d3de82692fbd14a46420c",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      }
+    },
+    "bass_l": {
+      "dry": {
+        "attackCount": 179,
+        "bank": "dry",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "5e2059ba75c23c2bfcae09f5b3e7ff1da6ececc7f789c1f97183c81531806477",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-bass_l-dry.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short10_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "90c617bb4499d4c993be82461a3374bc83246b515def39372d58066db162e438"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short11_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "b80a039bcaa1a408b60304b2123a0081c3ecccc431db92d181df8fbe6f46cb6c"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short12_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "c469f3c5c34727c16535705efb9b10d4da3eefb6e0adad07ac37a563b2dd5d60"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203808,
+            "file": "available-sounds/primerTones/Short13_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "8017249e828f03ba6e45426d3ba720a78c1e33f9670f62b5c13003135b03ce6a"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204096,
+            "file": "available-sounds/primerTones/Short14_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "88a583440e197455d8c8364ba3e3a126c934a058377ce9e86c7b04e962051fde"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204048,
+            "file": "available-sounds/primerTones/Short15_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3c51d6474b61af025727535ed508cecf91473fd2cd97e8db2e969af97b85df69"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short16_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e59668a6fca801656bf8ca85f7f41428eaffc9756d73c56e01868531da4d53c7"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203760,
+            "file": "available-sounds/primerTones/Short17_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "83ffba3da582f2f1b6426127a62906653330674342cee5711e471991c536a9f4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short18_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e78a121c2b6367952b0520f251e9b29aa1b8ddf1d6913a9ae963f57450aa641e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203952,
+            "file": "available-sounds/primerTones/Short19_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "b84c65e6dae283696782e53a130fa16703045436a5869090ede89eb8a2f6adf4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 194448,
+            "file": "available-sounds/primerTones/Short1_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "1688bed72b0aa88bd8522ba77ff5d85d5e01b17fdb12109612c4f881942f2f7f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short20_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "52210f0c01bc422671ecc3ffe9e098354227ae89a3b498adc766e6c29d16a889"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short21_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "661488efb44c36df2b4aa971f2731a5f14ea2297c2ccba035b2745af6da7c770"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204192,
+            "file": "available-sounds/primerTones/Short22_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "8e2a4a4244ce248474b015bb45a47b05a0d81b383ac55c8e6b0f199c7e9b12cf"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short23_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "94c2ea2262d548c3c68f0bdde32fb0d40bea985f2be5a63825ce6e6ffebd99c7"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204192,
+            "file": "available-sounds/primerTones/Short24_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "1f054d890c89371bee4214eb62689babf76422ac241ea883bab9a40a1ca84de3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short25_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "96b9f0d6e2faa94c5cff477842b4309d1b527a3c572d46280b83f6235b66d1d9"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short26_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "bf5fc5854ce267fa1087cf8c7f53da6d62b6db123d8e1802874900259b611752"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204384,
+            "file": "available-sounds/primerTones/Short29_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "401e6220c69e6faf3b1596b74cb5481e3dfeda587ccf537af6f753c99611762d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203328,
+            "file": "available-sounds/primerTones/Short3_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "282a6d03fa2effa329acc944f23b94dd19cc797543d2401928f7d5517b4d853a"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short4_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "86a9308c31fb4b32dd658f7adcef2f9aabe332e261b1f0bcee717e4a1e2ffcc3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203568,
+            "file": "available-sounds/primerTones/Short5_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e00291ab114609ec36541ea6c4139201f859dbb6418c29c1aa9402a501f7577e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204048,
+            "file": "available-sounds/primerTones/Short6_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "6b998317436749cce157e28faee9466dd969e521b5416cbf6ba4e6e36d8704ed"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203760,
+            "file": "available-sounds/primerTones/Short7_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "5d414a5eb9f752f40494e37a1403508c72caf496a982eb0ddb3f306a076191f1"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short8_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "fb2ad8c4f53123ddf58dbc46a7252926b9335ec009b103d141190bd868a58703"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203760,
+            "file": "available-sounds/primerTones/Short9_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "6cb9a23068bd67401ffaa545e803884c655cf543b89dc19f52536939801c1261"
+          }
+        ],
+        "lane": "bass_l",
+        "overFullScaleSamples": 50826,
+        "peakAmplitude": 1.921701192855835,
+        "sampleRate": 48000,
+        "sha256": "fc596267b7118b631206385d6090901eca69936ddfa09656621e2161e810cce2",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      },
+      "normal": {
+        "attackCount": 179,
+        "bank": "normal",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "2ae6da0cd7f0bae78f72f9ba0636a7e165b4f287927459b2dcc2df9b2e736f4c",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-bass_l-normal.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 192960,
+            "file": "available-sounds/primerTones/Short1.mp3",
+            "sampleRate": 48000,
+            "sha256": "0f6dae91d43f592b25b60802fa73c43f0a5f0cb3cae6159a5712ea0bed7c2091"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 199824,
+            "file": "available-sounds/primerTones/Short10.mp3",
+            "sampleRate": 48000,
+            "sha256": "047198dfaf6024ad9df98d806973da458bd4145a85f88feff0e7d1452e2d830f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202080,
+            "file": "available-sounds/primerTones/Short11.mp3",
+            "sampleRate": 48000,
+            "sha256": "133b989d8943d1f585e7efc1a30530819fa997c022ff3246d15a863e083b98d4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201792,
+            "file": "available-sounds/primerTones/Short12.mp3",
+            "sampleRate": 48000,
+            "sha256": "87ba5e82c60db9ea1727758a8a8fcb2d3da491ce6cfb9d473aee794b5dcea608"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 198192,
+            "file": "available-sounds/primerTones/Short13.mp3",
+            "sampleRate": 48000,
+            "sha256": "1b33c163f454d0306004035d382473964ce65b445ff6bb61f49c0d3cdaf4c26e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201696,
+            "file": "available-sounds/primerTones/Short14.mp3",
+            "sampleRate": 48000,
+            "sha256": "177e06ea4dea697240a1fcce20ca2b05b50a8af11de8f9e6e8fd01985f4a10d4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202320,
+            "file": "available-sounds/primerTones/Short15.mp3",
+            "sampleRate": 48000,
+            "sha256": "8f5b560c3f02ffc71ecaf43997e48c6e927e74af0900acc49b25f2274277f536"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201792,
+            "file": "available-sounds/primerTones/Short16.mp3",
+            "sampleRate": 48000,
+            "sha256": "93610c7a561081d53eb13f53bfe389ca027ab52827bfa6c3b87e3b44ad241bf0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202128,
+            "file": "available-sounds/primerTones/Short17.mp3",
+            "sampleRate": 48000,
+            "sha256": "6bd44d79d148635d1eb7efe055629f867fbf303604cc3921538a9ca91753ba4c"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201456,
+            "file": "available-sounds/primerTones/Short18.mp3",
+            "sampleRate": 48000,
+            "sha256": "c8249befdc979a1f7a99a0fe52df26c499d105759e4d7d5f7e2d1fe061c295fe"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201936,
+            "file": "available-sounds/primerTones/Short19.mp3",
+            "sampleRate": 48000,
+            "sha256": "ec296130da3bab12a59ab28c3a26286edfed022fcbdbacba739c6debd230440b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201408,
+            "file": "available-sounds/primerTones/Short20.mp3",
+            "sampleRate": 48000,
+            "sha256": "07edb3a1fee635ccdca354f9fb50b7917ca932c4c2f4089e2f60ba6a7c6078d4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202272,
+            "file": "available-sounds/primerTones/Short21.mp3",
+            "sampleRate": 48000,
+            "sha256": "5108d349f75ee0fc24b9687394794d37907a6b256494bfb52970977d25183cd5"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202416,
+            "file": "available-sounds/primerTones/Short22.mp3",
+            "sampleRate": 48000,
+            "sha256": "2adea7a06af464e4ba6515095c4c144ee5f1d5ae4500fc188217d0039ec85b89"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200976,
+            "file": "available-sounds/primerTones/Short23.mp3",
+            "sampleRate": 48000,
+            "sha256": "6a0ccf190df32dc70a4de817786fb041d445e9ae99528c8216c8c458dce39400"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201936,
+            "file": "available-sounds/primerTones/Short24.mp3",
+            "sampleRate": 48000,
+            "sha256": "4be72520ecf596960e44e3a9bed6475b683cd65c9fdcf44002bd387bf0750616"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202368,
+            "file": "available-sounds/primerTones/Short25.mp3",
+            "sampleRate": 48000,
+            "sha256": "bde3f07c830e778677a95528a086b62aea0551e6f2891cc1b8c9a8813460a149"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202032,
+            "file": "available-sounds/primerTones/Short26.mp3",
+            "sampleRate": 48000,
+            "sha256": "08e1ed461c7f7410d26c97d14a862effe9b5bacf9cd713d146522561c747fc2d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 207312,
+            "file": "available-sounds/primerTones/Short29.mp3",
+            "sampleRate": 48000,
+            "sha256": "dd44d67fc4f24297570ed0559bd94fa51e2dd28c743e06e93677550dc5914fc0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202080,
+            "file": "available-sounds/primerTones/Short3.mp3",
+            "sampleRate": 48000,
+            "sha256": "c995bba6ebe6add0aca294903810e147e782d928ed93389e0b1e7eed0f56f3b3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201504,
+            "file": "available-sounds/primerTones/Short4.mp3",
+            "sampleRate": 48000,
+            "sha256": "0d56b433bf95763561b5f2827256eadfdcbd0e4610df4ccb9dae8cd44e84adbd"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201888,
+            "file": "available-sounds/primerTones/Short5.mp3",
+            "sampleRate": 48000,
+            "sha256": "bbf9a2c92f9a87fb3fa5cf4b71486da66c61e5541c6aad2490383196956619be"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201648,
+            "file": "available-sounds/primerTones/Short6.mp3",
+            "sampleRate": 48000,
+            "sha256": "f21c1bdf9e8ead390f9f44a5c03387a057568764644ff7f69cf5d5431f68cb70"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 197856,
+            "file": "available-sounds/primerTones/Short7.mp3",
+            "sampleRate": 48000,
+            "sha256": "0ebca118187b7a677039581e752b2333ac31ba8fecdc1b2224ac3b84e29a4edd"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201792,
+            "file": "available-sounds/primerTones/Short8.mp3",
+            "sampleRate": 48000,
+            "sha256": "45930bdfb4b2dbc7e1c457d1b3a3e5d3e50d364cbd80bd526b6d4d3ee2545524"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 198240,
+            "file": "available-sounds/primerTones/Short9.mp3",
+            "sampleRate": 48000,
+            "sha256": "937d86aadcc0dc46b26a3233b5e23963f04beb5b528324e78c4bcd266dc47e15"
+          }
+        ],
+        "lane": "bass_l",
+        "overFullScaleSamples": 112705,
+        "peakAmplitude": 2.0153591632843018,
+        "sampleRate": 48000,
+        "sha256": "26bd9d8d8c5a0846553c6d4d3791d832cfa20314cf95c169a8f47cfbbb82c281",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      }
+    },
+    "soprano_l1": {
+      "dry": {
+        "attackCount": 211,
+        "bank": "dry",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "282dc1dc03b0718129006f68ede9765e0053634d212636387df72c9e891157b1",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-soprano_l1-dry.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short23_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "94c2ea2262d548c3c68f0bdde32fb0d40bea985f2be5a63825ce6e6ffebd99c7"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204192,
+            "file": "available-sounds/primerTones/Short24_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "1f054d890c89371bee4214eb62689babf76422ac241ea883bab9a40a1ca84de3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short25_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "96b9f0d6e2faa94c5cff477842b4309d1b527a3c572d46280b83f6235b66d1d9"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short26_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "bf5fc5854ce267fa1087cf8c7f53da6d62b6db123d8e1802874900259b611752"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short27_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "289374c87f0d0736e40acbf5aa083ea85079c7657c9920ed6f5b933b80626550"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short28_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e8915eaae873157fc9bd8259566f4727d74fdf7a545062093921fc88d4c9ddaa"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204384,
+            "file": "available-sounds/primerTones/Short29_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "401e6220c69e6faf3b1596b74cb5481e3dfeda587ccf537af6f753c99611762d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short30_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "450ecb642dab1bc39ccf5daf956826497f88adf62a6960e280d7ce6de7de0b8f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short31_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "897f26a6513580358645aa821d3d265f477ab0b37d58a9981fd15c9cf8c8fd7e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short32_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "0458ebf5e6473c358a8c1ba9e090985cf97232fbf2520768ee9ee1e13966c717"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short33_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3007b3a98b1880735e1b2dff2ca56e037b66784774070a60333e62469d0cf323"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short34_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "22eea4551879b56b7d8aa8b1697959976a6780539e6d8ea06d0af6ddf8053423"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short35_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "84504012e315c4484243ec521b704b162de7d6ffbf2675a8de65fc1569e13f0f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short36_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "479ddc050c4e156a73fea19dfb31aa63f760c183a7e07545073160a693714c1b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204336,
+            "file": "available-sounds/primerTones/Short37_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3da7ae080939bd58336930ed22ef210994fad9759588cf82191ab3221bdce9fe"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203952,
+            "file": "available-sounds/primerTones/Short38_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "378bceddc6b6eb1d1914e57136c833ce20b556257ac7646460d8ae20b9d205f5"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204048,
+            "file": "available-sounds/primerTones/Short39_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3a25408cc311953b9abf5d6ca05b20ef5c5bbaf486b970a811ad4424e20f25a3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short40_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "c0020d9a5a0df48cd74b1e322e48bc649d34c6f32bef659fb02c36f8772c0f7b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short41_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "1a009f3b7aad62ff3e16594e01879de367c76b765045b68ec4f30898c30dd587"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204048,
+            "file": "available-sounds/primerTones/Short42_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "52baa110bda7b5d6be70ca6caab981fe789135a440eb47d907d7287ddbaba653"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203952,
+            "file": "available-sounds/primerTones/Short43_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "99187ccad5d8aa70f1208857f0b1262c07d8c3b55eac90105b1946e9962808f3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 206784,
+            "file": "available-sounds/primerTones/Short44_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "c4a2d95ddbecc74f80aacfbda5956b53e0f82ace49be60e933e49259c6b788c0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 206784,
+            "file": "available-sounds/primerTones/Short45_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "6356404dcd217668e638754eb55d2e9c47282aadf840f2c45d7212b4cf6946fc"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204240,
+            "file": "available-sounds/primerTones/Short46_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "6bba36e742eb06146bd11f7df88a76164171c720011d2e2530aed0bd62664ae7"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 207456,
+            "file": "available-sounds/primerTones/Short47_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "94776b4ca0a3c92e791ed5d67ea039caa25a1ffb78d42f70cc2f7caf1d882274"
+          }
+        ],
+        "lane": "soprano_l1",
+        "overFullScaleSamples": 134177,
+        "peakAmplitude": 3.1872100830078125,
+        "sampleRate": 48000,
+        "sha256": "6c50f7008de950b62817dfab9dad0c8d2ba4e98fe62a4f656417b58214d98a6f",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      },
+      "normal": {
+        "attackCount": 211,
+        "bank": "normal",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "a0a8e43162dc246b2cd406eaecd2df58b59f5bead87b283bd56b6389cfca505b",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-soprano_l1-normal.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 200976,
+            "file": "available-sounds/primerTones/Short23.mp3",
+            "sampleRate": 48000,
+            "sha256": "6a0ccf190df32dc70a4de817786fb041d445e9ae99528c8216c8c458dce39400"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201936,
+            "file": "available-sounds/primerTones/Short24.mp3",
+            "sampleRate": 48000,
+            "sha256": "4be72520ecf596960e44e3a9bed6475b683cd65c9fdcf44002bd387bf0750616"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202368,
+            "file": "available-sounds/primerTones/Short25.mp3",
+            "sampleRate": 48000,
+            "sha256": "bde3f07c830e778677a95528a086b62aea0551e6f2891cc1b8c9a8813460a149"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202032,
+            "file": "available-sounds/primerTones/Short26.mp3",
+            "sampleRate": 48000,
+            "sha256": "08e1ed461c7f7410d26c97d14a862effe9b5bacf9cd713d146522561c747fc2d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202128,
+            "file": "available-sounds/primerTones/Short27.mp3",
+            "sampleRate": 48000,
+            "sha256": "16a65da7cbd9fe32dcb570dc9119b5a2008b6b04e96ef6782d2bba3742dc1155"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202416,
+            "file": "available-sounds/primerTones/Short28.mp3",
+            "sampleRate": 48000,
+            "sha256": "b022d9b8f6affc6d064961b760d7a0954c417764d23044fdc1ce0b963eff6650"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 207312,
+            "file": "available-sounds/primerTones/Short29.mp3",
+            "sampleRate": 48000,
+            "sha256": "dd44d67fc4f24297570ed0559bd94fa51e2dd28c743e06e93677550dc5914fc0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 199488,
+            "file": "available-sounds/primerTones/Short30.mp3",
+            "sampleRate": 48000,
+            "sha256": "df77a37ae600ec14ca181a5249619d44dc81e9deecfc9cf6f03dea60e58abd54"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202224,
+            "file": "available-sounds/primerTones/Short31.mp3",
+            "sampleRate": 48000,
+            "sha256": "66fb950ed5010f30ce3f9c7bbb410f9e065d07fe8112fe6234269be13fe152d0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202128,
+            "file": "available-sounds/primerTones/Short32.mp3",
+            "sampleRate": 48000,
+            "sha256": "f3a12d457d5a439edcc838611fa352cc3166f3f6c5f485eec83432d9c5ba3f94"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200112,
+            "file": "available-sounds/primerTones/Short33.mp3",
+            "sampleRate": 48000,
+            "sha256": "df841bb8e95f2cbc2231a3a2b84771459073944346eb7694ddcf851c3bb08edb"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202080,
+            "file": "available-sounds/primerTones/Short34.mp3",
+            "sampleRate": 48000,
+            "sha256": "004904944ab0470b1a56cfef56b73bfec19df2c32b426f2424026e9ae9d74b10"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202944,
+            "file": "available-sounds/primerTones/Short35.mp3",
+            "sampleRate": 48000,
+            "sha256": "a39ed94fdd0ea549a7cee5e24f1724a4706eb45ceecc06136d9416d6a8246b0f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200880,
+            "file": "available-sounds/primerTones/Short36.mp3",
+            "sampleRate": 48000,
+            "sha256": "5303ff94ecf2c9afe767dbcaf6c52d1ab375f416bc5a897689eac49f6240ef4b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200208,
+            "file": "available-sounds/primerTones/Short37.mp3",
+            "sampleRate": 48000,
+            "sha256": "6317416e51dbae2c7e10e33fd7281c9aa6f2c2eaf4ca17749b1f22ef1185f3e2"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201072,
+            "file": "available-sounds/primerTones/Short38.mp3",
+            "sampleRate": 48000,
+            "sha256": "04d4c77dccb1da678a635c816451aa22dfe8257a92d6a3197c707dae07b97b7f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202704,
+            "file": "available-sounds/primerTones/Short39.mp3",
+            "sampleRate": 48000,
+            "sha256": "b84778b20d93bc302c985bdc1a1ed73c10e0f55638befee3ebfea1c0ca24822a"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202416,
+            "file": "available-sounds/primerTones/Short40.mp3",
+            "sampleRate": 48000,
+            "sha256": "d4cf62932be5b1b2eb8a3cf4d4e3c1923bbd5380511e32999210b8f9238e40dc"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202176,
+            "file": "available-sounds/primerTones/Short41.mp3",
+            "sampleRate": 48000,
+            "sha256": "56087bb5d1c74fb182d45b35d5726f3d83742c027ef5d73788ea17965c97d28f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 199824,
+            "file": "available-sounds/primerTones/Short42.mp3",
+            "sampleRate": 48000,
+            "sha256": "81ca43d138d79b65f26de10e963ab715ff36de324d34407623af35fada09b7a7"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202032,
+            "file": "available-sounds/primerTones/Short43.mp3",
+            "sampleRate": 48000,
+            "sha256": "a1aa99f4b794e60a3c7111111dcf6dfa205624f16751e6cc0832cc002d7a0c74"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202320,
+            "file": "available-sounds/primerTones/Short44.mp3",
+            "sampleRate": 48000,
+            "sha256": "6d6c703e7c2ca7e5cd4b739697bbed65aca9f4db571f699d9d95b369acc58e6b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202272,
+            "file": "available-sounds/primerTones/Short45.mp3",
+            "sampleRate": 48000,
+            "sha256": "2229f07390b93dc96956b1054d6997277cc0b82656090d37951fd802660074de"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 206064,
+            "file": "available-sounds/primerTones/Short46.mp3",
+            "sampleRate": 48000,
+            "sha256": "140c2c81358eee075bbe82838dd8842ddcd59dd5cb626a7894f904988915ed51"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 208272,
+            "file": "available-sounds/primerTones/Short47.mp3",
+            "sampleRate": 48000,
+            "sha256": "e70829c87746a8a8211a433d6a2d74ce41c6a4209f25d3fff521cae9f6b3a7a5"
+          }
+        ],
+        "lane": "soprano_l1",
+        "overFullScaleSamples": 142591,
+        "peakAmplitude": 3.147024154663086,
+        "sampleRate": 48000,
+        "sha256": "295f99c072a6f01213937660861afe59620fc684da3e76495aae34da628715ff",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      }
+    },
+    "soprano_l2": {
+      "dry": {
+        "attackCount": 106,
+        "bank": "dry",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "4c72e927c904c48a176f632f3a788dbf1773b5ccafa5877ba4b0cedaf50cd3ea",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-soprano_l2-dry.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 204192,
+            "file": "available-sounds/primerTones/Short24_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "1f054d890c89371bee4214eb62689babf76422ac241ea883bab9a40a1ca84de3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short25_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "96b9f0d6e2faa94c5cff477842b4309d1b527a3c572d46280b83f6235b66d1d9"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short26_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "bf5fc5854ce267fa1087cf8c7f53da6d62b6db123d8e1802874900259b611752"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short27_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "289374c87f0d0736e40acbf5aa083ea85079c7657c9920ed6f5b933b80626550"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short28_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e8915eaae873157fc9bd8259566f4727d74fdf7a545062093921fc88d4c9ddaa"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204384,
+            "file": "available-sounds/primerTones/Short29_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "401e6220c69e6faf3b1596b74cb5481e3dfeda587ccf537af6f753c99611762d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short30_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "450ecb642dab1bc39ccf5daf956826497f88adf62a6960e280d7ce6de7de0b8f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short31_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "897f26a6513580358645aa821d3d265f477ab0b37d58a9981fd15c9cf8c8fd7e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short32_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "0458ebf5e6473c358a8c1ba9e090985cf97232fbf2520768ee9ee1e13966c717"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short33_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3007b3a98b1880735e1b2dff2ca56e037b66784774070a60333e62469d0cf323"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short34_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "22eea4551879b56b7d8aa8b1697959976a6780539e6d8ea06d0af6ddf8053423"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short35_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "84504012e315c4484243ec521b704b162de7d6ffbf2675a8de65fc1569e13f0f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short36_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "479ddc050c4e156a73fea19dfb31aa63f760c183a7e07545073160a693714c1b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204336,
+            "file": "available-sounds/primerTones/Short37_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3da7ae080939bd58336930ed22ef210994fad9759588cf82191ab3221bdce9fe"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203952,
+            "file": "available-sounds/primerTones/Short38_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "378bceddc6b6eb1d1914e57136c833ce20b556257ac7646460d8ae20b9d205f5"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204048,
+            "file": "available-sounds/primerTones/Short39_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3a25408cc311953b9abf5d6ca05b20ef5c5bbaf486b970a811ad4424e20f25a3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short40_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "c0020d9a5a0df48cd74b1e322e48bc649d34c6f32bef659fb02c36f8772c0f7b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short41_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "1a009f3b7aad62ff3e16594e01879de367c76b765045b68ec4f30898c30dd587"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204048,
+            "file": "available-sounds/primerTones/Short42_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "52baa110bda7b5d6be70ca6caab981fe789135a440eb47d907d7287ddbaba653"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203952,
+            "file": "available-sounds/primerTones/Short43_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "99187ccad5d8aa70f1208857f0b1262c07d8c3b55eac90105b1946e9962808f3"
+          }
+        ],
+        "lane": "soprano_l2",
+        "overFullScaleSamples": 20490,
+        "peakAmplitude": 1.789772629737854,
+        "sampleRate": 48000,
+        "sha256": "8d0126288b7348f1a4efbf0df500d25f30fef3e936d078030b63fdd7061fce47",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      },
+      "normal": {
+        "attackCount": 106,
+        "bank": "normal",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "19cf891f288c97c6008bb1d53cdcc62edc1378438e824e75a7ab045c5ea349d4",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-soprano_l2-normal.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 201936,
+            "file": "available-sounds/primerTones/Short24.mp3",
+            "sampleRate": 48000,
+            "sha256": "4be72520ecf596960e44e3a9bed6475b683cd65c9fdcf44002bd387bf0750616"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202368,
+            "file": "available-sounds/primerTones/Short25.mp3",
+            "sampleRate": 48000,
+            "sha256": "bde3f07c830e778677a95528a086b62aea0551e6f2891cc1b8c9a8813460a149"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202032,
+            "file": "available-sounds/primerTones/Short26.mp3",
+            "sampleRate": 48000,
+            "sha256": "08e1ed461c7f7410d26c97d14a862effe9b5bacf9cd713d146522561c747fc2d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202128,
+            "file": "available-sounds/primerTones/Short27.mp3",
+            "sampleRate": 48000,
+            "sha256": "16a65da7cbd9fe32dcb570dc9119b5a2008b6b04e96ef6782d2bba3742dc1155"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202416,
+            "file": "available-sounds/primerTones/Short28.mp3",
+            "sampleRate": 48000,
+            "sha256": "b022d9b8f6affc6d064961b760d7a0954c417764d23044fdc1ce0b963eff6650"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 207312,
+            "file": "available-sounds/primerTones/Short29.mp3",
+            "sampleRate": 48000,
+            "sha256": "dd44d67fc4f24297570ed0559bd94fa51e2dd28c743e06e93677550dc5914fc0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 199488,
+            "file": "available-sounds/primerTones/Short30.mp3",
+            "sampleRate": 48000,
+            "sha256": "df77a37ae600ec14ca181a5249619d44dc81e9deecfc9cf6f03dea60e58abd54"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202224,
+            "file": "available-sounds/primerTones/Short31.mp3",
+            "sampleRate": 48000,
+            "sha256": "66fb950ed5010f30ce3f9c7bbb410f9e065d07fe8112fe6234269be13fe152d0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202128,
+            "file": "available-sounds/primerTones/Short32.mp3",
+            "sampleRate": 48000,
+            "sha256": "f3a12d457d5a439edcc838611fa352cc3166f3f6c5f485eec83432d9c5ba3f94"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200112,
+            "file": "available-sounds/primerTones/Short33.mp3",
+            "sampleRate": 48000,
+            "sha256": "df841bb8e95f2cbc2231a3a2b84771459073944346eb7694ddcf851c3bb08edb"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202080,
+            "file": "available-sounds/primerTones/Short34.mp3",
+            "sampleRate": 48000,
+            "sha256": "004904944ab0470b1a56cfef56b73bfec19df2c32b426f2424026e9ae9d74b10"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202944,
+            "file": "available-sounds/primerTones/Short35.mp3",
+            "sampleRate": 48000,
+            "sha256": "a39ed94fdd0ea549a7cee5e24f1724a4706eb45ceecc06136d9416d6a8246b0f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200880,
+            "file": "available-sounds/primerTones/Short36.mp3",
+            "sampleRate": 48000,
+            "sha256": "5303ff94ecf2c9afe767dbcaf6c52d1ab375f416bc5a897689eac49f6240ef4b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200208,
+            "file": "available-sounds/primerTones/Short37.mp3",
+            "sampleRate": 48000,
+            "sha256": "6317416e51dbae2c7e10e33fd7281c9aa6f2c2eaf4ca17749b1f22ef1185f3e2"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201072,
+            "file": "available-sounds/primerTones/Short38.mp3",
+            "sampleRate": 48000,
+            "sha256": "04d4c77dccb1da678a635c816451aa22dfe8257a92d6a3197c707dae07b97b7f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202704,
+            "file": "available-sounds/primerTones/Short39.mp3",
+            "sampleRate": 48000,
+            "sha256": "b84778b20d93bc302c985bdc1a1ed73c10e0f55638befee3ebfea1c0ca24822a"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202416,
+            "file": "available-sounds/primerTones/Short40.mp3",
+            "sampleRate": 48000,
+            "sha256": "d4cf62932be5b1b2eb8a3cf4d4e3c1923bbd5380511e32999210b8f9238e40dc"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202176,
+            "file": "available-sounds/primerTones/Short41.mp3",
+            "sampleRate": 48000,
+            "sha256": "56087bb5d1c74fb182d45b35d5726f3d83742c027ef5d73788ea17965c97d28f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 199824,
+            "file": "available-sounds/primerTones/Short42.mp3",
+            "sampleRate": 48000,
+            "sha256": "81ca43d138d79b65f26de10e963ab715ff36de324d34407623af35fada09b7a7"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202032,
+            "file": "available-sounds/primerTones/Short43.mp3",
+            "sampleRate": 48000,
+            "sha256": "a1aa99f4b794e60a3c7111111dcf6dfa205624f16751e6cc0832cc002d7a0c74"
+          }
+        ],
+        "lane": "soprano_l2",
+        "overFullScaleSamples": 18170,
+        "peakAmplitude": 1.732492446899414,
+        "sampleRate": 48000,
+        "sha256": "e666ae376966cddbe69c4ee9af4b60390d6dc857f7d957b18212f914109c2c67",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      }
+    },
+    "tenor_l": {
+      "dry": {
+        "attackCount": 181,
+        "bank": "dry",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "81c144b47fc6e52b8bf9aa14b4cfa93bc18a4cda7dac91257551ef8dbc80d5db",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-tenor_l-dry.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short10_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "90c617bb4499d4c993be82461a3374bc83246b515def39372d58066db162e438"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short11_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "b80a039bcaa1a408b60304b2123a0081c3ecccc431db92d181df8fbe6f46cb6c"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short12_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "c469f3c5c34727c16535705efb9b10d4da3eefb6e0adad07ac37a563b2dd5d60"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203808,
+            "file": "available-sounds/primerTones/Short13_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "8017249e828f03ba6e45426d3ba720a78c1e33f9670f62b5c13003135b03ce6a"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204096,
+            "file": "available-sounds/primerTones/Short14_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "88a583440e197455d8c8364ba3e3a126c934a058377ce9e86c7b04e962051fde"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204048,
+            "file": "available-sounds/primerTones/Short15_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3c51d6474b61af025727535ed508cecf91473fd2cd97e8db2e969af97b85df69"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short16_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e59668a6fca801656bf8ca85f7f41428eaffc9756d73c56e01868531da4d53c7"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203760,
+            "file": "available-sounds/primerTones/Short17_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "83ffba3da582f2f1b6426127a62906653330674342cee5711e471991c536a9f4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short18_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e78a121c2b6367952b0520f251e9b29aa1b8ddf1d6913a9ae963f57450aa641e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203952,
+            "file": "available-sounds/primerTones/Short19_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "b84c65e6dae283696782e53a130fa16703045436a5869090ede89eb8a2f6adf4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short20_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "52210f0c01bc422671ecc3ffe9e098354227ae89a3b498adc766e6c29d16a889"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short21_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "661488efb44c36df2b4aa971f2731a5f14ea2297c2ccba035b2745af6da7c770"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204192,
+            "file": "available-sounds/primerTones/Short22_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "8e2a4a4244ce248474b015bb45a47b05a0d81b383ac55c8e6b0f199c7e9b12cf"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short23_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "94c2ea2262d548c3c68f0bdde32fb0d40bea985f2be5a63825ce6e6ffebd99c7"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204192,
+            "file": "available-sounds/primerTones/Short24_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "1f054d890c89371bee4214eb62689babf76422ac241ea883bab9a40a1ca84de3"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short25_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "96b9f0d6e2faa94c5cff477842b4309d1b527a3c572d46280b83f6235b66d1d9"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short26_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "bf5fc5854ce267fa1087cf8c7f53da6d62b6db123d8e1802874900259b611752"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short27_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "289374c87f0d0736e40acbf5aa083ea85079c7657c9920ed6f5b933b80626550"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short28_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "e8915eaae873157fc9bd8259566f4727d74fdf7a545062093921fc88d4c9ddaa"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204384,
+            "file": "available-sounds/primerTones/Short29_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "401e6220c69e6faf3b1596b74cb5481e3dfeda587ccf537af6f753c99611762d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203856,
+            "file": "available-sounds/primerTones/Short30_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "450ecb642dab1bc39ccf5daf956826497f88adf62a6960e280d7ce6de7de0b8f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short31_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "897f26a6513580358645aa821d3d265f477ab0b37d58a9981fd15c9cf8c8fd7e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short33_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "3007b3a98b1880735e1b2dff2ca56e037b66784774070a60333e62469d0cf323"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204000,
+            "file": "available-sounds/primerTones/Short34_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "22eea4551879b56b7d8aa8b1697959976a6780539e6d8ea06d0af6ddf8053423"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203904,
+            "file": "available-sounds/primerTones/Short36_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "479ddc050c4e156a73fea19dfb31aa63f760c183a7e07545073160a693714c1b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 204048,
+            "file": "available-sounds/primerTones/Short6_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "6b998317436749cce157e28faee9466dd969e521b5416cbf6ba4e6e36d8704ed"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203760,
+            "file": "available-sounds/primerTones/Short7_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "5d414a5eb9f752f40494e37a1403508c72caf496a982eb0ddb3f306a076191f1"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 203760,
+            "file": "available-sounds/primerTones/Short9_dry.mp3",
+            "sampleRate": 48000,
+            "sha256": "6cb9a23068bd67401ffaa545e803884c655cf543b89dc19f52536939801c1261"
+          }
+        ],
+        "lane": "tenor_l",
+        "overFullScaleSamples": 42613,
+        "peakAmplitude": 1.703781247138977,
+        "sampleRate": 48000,
+        "sha256": "d504e79f9e3d43b3a57649136271625ec0e04b8d8aa525402cf9bbca23a892e8",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      },
+      "normal": {
+        "attackCount": 181,
+        "bank": "normal",
+        "bitsPerSample": 32,
+        "channels": 2,
+        "codec": "pcm_f32le",
+        "component": "primers",
+        "decodedPCMFloat32SHA256": "ed0b98548726ad0cb276d179b61f260c76bc0a01c25f18b05e8e99b8c896ba86",
+        "durationSeconds": 441.8444583333333,
+        "file": "available-sounds/live-tap/primers-tenor_l-normal.wav",
+        "frameCount": 21208534,
+        "gain": 1.0,
+        "inputSources": [
+          {
+            "channels": 2,
+            "decodedFrames": 199824,
+            "file": "available-sounds/primerTones/Short10.mp3",
+            "sampleRate": 48000,
+            "sha256": "047198dfaf6024ad9df98d806973da458bd4145a85f88feff0e7d1452e2d830f"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202080,
+            "file": "available-sounds/primerTones/Short11.mp3",
+            "sampleRate": 48000,
+            "sha256": "133b989d8943d1f585e7efc1a30530819fa997c022ff3246d15a863e083b98d4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201792,
+            "file": "available-sounds/primerTones/Short12.mp3",
+            "sampleRate": 48000,
+            "sha256": "87ba5e82c60db9ea1727758a8a8fcb2d3da491ce6cfb9d473aee794b5dcea608"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 198192,
+            "file": "available-sounds/primerTones/Short13.mp3",
+            "sampleRate": 48000,
+            "sha256": "1b33c163f454d0306004035d382473964ce65b445ff6bb61f49c0d3cdaf4c26e"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201696,
+            "file": "available-sounds/primerTones/Short14.mp3",
+            "sampleRate": 48000,
+            "sha256": "177e06ea4dea697240a1fcce20ca2b05b50a8af11de8f9e6e8fd01985f4a10d4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202320,
+            "file": "available-sounds/primerTones/Short15.mp3",
+            "sampleRate": 48000,
+            "sha256": "8f5b560c3f02ffc71ecaf43997e48c6e927e74af0900acc49b25f2274277f536"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201792,
+            "file": "available-sounds/primerTones/Short16.mp3",
+            "sampleRate": 48000,
+            "sha256": "93610c7a561081d53eb13f53bfe389ca027ab52827bfa6c3b87e3b44ad241bf0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202128,
+            "file": "available-sounds/primerTones/Short17.mp3",
+            "sampleRate": 48000,
+            "sha256": "6bd44d79d148635d1eb7efe055629f867fbf303604cc3921538a9ca91753ba4c"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201456,
+            "file": "available-sounds/primerTones/Short18.mp3",
+            "sampleRate": 48000,
+            "sha256": "c8249befdc979a1f7a99a0fe52df26c499d105759e4d7d5f7e2d1fe061c295fe"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201936,
+            "file": "available-sounds/primerTones/Short19.mp3",
+            "sampleRate": 48000,
+            "sha256": "ec296130da3bab12a59ab28c3a26286edfed022fcbdbacba739c6debd230440b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201408,
+            "file": "available-sounds/primerTones/Short20.mp3",
+            "sampleRate": 48000,
+            "sha256": "07edb3a1fee635ccdca354f9fb50b7917ca932c4c2f4089e2f60ba6a7c6078d4"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202272,
+            "file": "available-sounds/primerTones/Short21.mp3",
+            "sampleRate": 48000,
+            "sha256": "5108d349f75ee0fc24b9687394794d37907a6b256494bfb52970977d25183cd5"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202416,
+            "file": "available-sounds/primerTones/Short22.mp3",
+            "sampleRate": 48000,
+            "sha256": "2adea7a06af464e4ba6515095c4c144ee5f1d5ae4500fc188217d0039ec85b89"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200976,
+            "file": "available-sounds/primerTones/Short23.mp3",
+            "sampleRate": 48000,
+            "sha256": "6a0ccf190df32dc70a4de817786fb041d445e9ae99528c8216c8c458dce39400"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201936,
+            "file": "available-sounds/primerTones/Short24.mp3",
+            "sampleRate": 48000,
+            "sha256": "4be72520ecf596960e44e3a9bed6475b683cd65c9fdcf44002bd387bf0750616"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202368,
+            "file": "available-sounds/primerTones/Short25.mp3",
+            "sampleRate": 48000,
+            "sha256": "bde3f07c830e778677a95528a086b62aea0551e6f2891cc1b8c9a8813460a149"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202032,
+            "file": "available-sounds/primerTones/Short26.mp3",
+            "sampleRate": 48000,
+            "sha256": "08e1ed461c7f7410d26c97d14a862effe9b5bacf9cd713d146522561c747fc2d"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202128,
+            "file": "available-sounds/primerTones/Short27.mp3",
+            "sampleRate": 48000,
+            "sha256": "16a65da7cbd9fe32dcb570dc9119b5a2008b6b04e96ef6782d2bba3742dc1155"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202416,
+            "file": "available-sounds/primerTones/Short28.mp3",
+            "sampleRate": 48000,
+            "sha256": "b022d9b8f6affc6d064961b760d7a0954c417764d23044fdc1ce0b963eff6650"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 207312,
+            "file": "available-sounds/primerTones/Short29.mp3",
+            "sampleRate": 48000,
+            "sha256": "dd44d67fc4f24297570ed0559bd94fa51e2dd28c743e06e93677550dc5914fc0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 199488,
+            "file": "available-sounds/primerTones/Short30.mp3",
+            "sampleRate": 48000,
+            "sha256": "df77a37ae600ec14ca181a5249619d44dc81e9deecfc9cf6f03dea60e58abd54"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202224,
+            "file": "available-sounds/primerTones/Short31.mp3",
+            "sampleRate": 48000,
+            "sha256": "66fb950ed5010f30ce3f9c7bbb410f9e065d07fe8112fe6234269be13fe152d0"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200112,
+            "file": "available-sounds/primerTones/Short33.mp3",
+            "sampleRate": 48000,
+            "sha256": "df841bb8e95f2cbc2231a3a2b84771459073944346eb7694ddcf851c3bb08edb"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 202080,
+            "file": "available-sounds/primerTones/Short34.mp3",
+            "sampleRate": 48000,
+            "sha256": "004904944ab0470b1a56cfef56b73bfec19df2c32b426f2424026e9ae9d74b10"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 200880,
+            "file": "available-sounds/primerTones/Short36.mp3",
+            "sampleRate": 48000,
+            "sha256": "5303ff94ecf2c9afe767dbcaf6c52d1ab375f416bc5a897689eac49f6240ef4b"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 201648,
+            "file": "available-sounds/primerTones/Short6.mp3",
+            "sampleRate": 48000,
+            "sha256": "f21c1bdf9e8ead390f9f44a5c03387a057568764644ff7f69cf5d5431f68cb70"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 197856,
+            "file": "available-sounds/primerTones/Short7.mp3",
+            "sampleRate": 48000,
+            "sha256": "0ebca118187b7a677039581e752b2333ac31ba8fecdc1b2224ac3b84e29a4edd"
+          },
+          {
+            "channels": 2,
+            "decodedFrames": 198240,
+            "file": "available-sounds/primerTones/Short9.mp3",
+            "sampleRate": 48000,
+            "sha256": "937d86aadcc0dc46b26a3233b5e23963f04beb5b528324e78c4bcd266dc47e15"
+          }
+        ],
+        "lane": "tenor_l",
+        "overFullScaleSamples": 76468,
+        "peakAmplitude": 1.8837031126022339,
+        "sampleRate": 48000,
+        "sha256": "10898011de7793744db780d0fa46b8b8d3064b4dc8ea229b459098bd474d1338",
+        "sourceOriginSeconds": 0,
+        "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; additive float32 mix; pad/trim to source duration; float32 WAV preserves values above full scale."
+      }
+    }
+  },
+  "shadowLanes": [
+    "soprano_shadow",
+    "alto_shadow",
+    "baritone_shadow"
+  ],
+  "shadowPrimerPolicy": "No primer resource and no primer attacks for Shadow Chorus; do not substitute another lane.",
+  "sourceHashes": {
+    "activity": "8965e556771ddf72ce01a64af9a03c10df2b9503d85023328e782469e98d21e7",
+    "bank": "9fa4c071f3fecffbc2dae6a85ad6cbe850485d7ef43dec70bcdbeaded767981d",
+    "bankAlignment": "c59201bf12a8d962c507a6fbe1a57d21a34bfa1435fda0464b7bf98580cb1f5f",
+    "timeline": "78c46341cf80100b90267eb8b0b6b79b6aeed4c5e10f1f70c8116fb13726fd8c",
+    "timing": "ab5ba92562cf4850ec9f23350e2afa4a8ba814b995ac180b4f988b57f378a684"
+  },
+  "sourceOriginSeconds": 0,
+  "stems": {
+    "alto_l1": {
+      "bitsPerSample": 24,
+      "channels": 1,
+      "codec": "alac",
+      "component": "cantamus",
+      "decodedPCMFloat32SHA256": "5b080d6c3ec39c9667efd870cb7d925a81a83f2596b2e1efe6e1080bcc47beb5",
+      "durationSeconds": 441.8444583333333,
+      "file": "available-sounds/live-tap/alto_l1.m4a",
+      "frameCount": 21208534,
+      "gain": 1.0,
+      "inputSources": [
+        {
+          "decodedFrames": 20157440,
+          "file": "available-sounds/phone-stems/cantamus-alto_l1.m4a",
+          "offsetSeconds": 8.585171568627452,
+          "sha256": "eaf1472e03f3b09ff7248d59056beca707ee9a21dae19446697b78025933859e"
+        }
+      ],
+      "lane": "alto_l1",
+      "legacyOffsetSeconds": 8.585171568627452,
+      "overFullScaleSamples": 0,
+      "peakAmplitude": 0.8908045291900635,
+      "sampleRate": 48000,
+      "sha256": "a1eba16f5a7c43c8a02070f78c4a42e894b864b4b2974c42e8a94606caa0a699",
+      "sourceOriginSeconds": 0,
+      "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; pad/trim to source duration; nearest 24-bit quantization (maximum half LSB), lossless ALAC encoding."
+    },
+    "alto_l2": {
+      "bitsPerSample": 24,
+      "channels": 1,
+      "codec": "alac",
+      "component": "cantamus",
+      "decodedPCMFloat32SHA256": "5c50c84f3a28bcae3c1df577b2e94fe64f1baefa52c60d5f0ba279c25c3805c3",
+      "durationSeconds": 441.8444583333333,
+      "file": "available-sounds/live-tap/alto_l2.m4a",
+      "frameCount": 21208534,
+      "gain": 1.0,
+      "inputSources": [
+        {
+          "decodedFrames": 20132864,
+          "file": "available-sounds/phone-stems/cantamus-alto_l2.m4a",
+          "offsetSeconds": 8.585171568627452,
+          "sha256": "dbe4e2666353aaaec89c809f9bad4e6f2f98ef078f1d4cb2bb50c2e00e2cb36c"
+        }
+      ],
+      "lane": "alto_l2",
+      "legacyOffsetSeconds": 8.585171568627452,
+      "overFullScaleSamples": 0,
+      "peakAmplitude": 0.8863341808319092,
+      "sampleRate": 48000,
+      "sha256": "e964c5af2d844f73badd6c570e6a54809b8258196b1951fa9fb804041058be30",
+      "sourceOriginSeconds": 0,
+      "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; pad/trim to source duration; nearest 24-bit quantization (maximum half LSB), lossless ALAC encoding."
+    },
+    "alto_shadow": {
+      "bitsPerSample": 24,
+      "channels": 1,
+      "codec": "alac",
+      "component": "cantamus",
+      "decodedPCMFloat32SHA256": "1d0c66bc5793495a07fc8a4b225a5497097d6cf0088b95898f645577bc008814",
+      "durationSeconds": 441.8444583333333,
+      "file": "available-sounds/live-tap/alto_shadow.m4a",
+      "frameCount": 21208534,
+      "gain": 1.0,
+      "inputSources": [
+        {
+          "decodedFrames": 20155392,
+          "file": "available-sounds/phone-stems/cantamus-alto_shadow.m4a",
+          "offsetSeconds": 8.585171568627452,
+          "sha256": "71a0f2ae7a01e544be027b79fbc0e3bfdf0bb15ddc87abe796b7a70afcead074"
+        }
+      ],
+      "lane": "alto_shadow",
+      "legacyOffsetSeconds": 8.585171568627452,
+      "overFullScaleSamples": 0,
+      "peakAmplitude": 0.889396071434021,
+      "sampleRate": 48000,
+      "sha256": "82fc753acef1d038a361239e83f13c9ba983a6abbbcfd546be568386c1c07ec6",
+      "sourceOriginSeconds": 0,
+      "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; pad/trim to source duration; nearest 24-bit quantization (maximum half LSB), lossless ALAC encoding."
+    },
+    "baritone_shadow": {
+      "bitsPerSample": 24,
+      "channels": 1,
+      "codec": "alac",
+      "component": "cantamus",
+      "decodedPCMFloat32SHA256": "331a8b765620175a099a37b3b090ef32151fc50a56754713a879a326aaf1314a",
+      "durationSeconds": 441.8444583333333,
+      "file": "available-sounds/live-tap/baritone_shadow.m4a",
+      "frameCount": 21208534,
+      "gain": 1.0,
+      "inputSources": [
+        {
+          "decodedFrames": 20157440,
+          "file": "available-sounds/phone-stems/cantamus-baritone_shadow.m4a",
+          "offsetSeconds": 8.585171568627452,
+          "sha256": "e7c1d3af503182e1540a3fa125233de9539ba9eaa8452edd6ed8374005a86d06"
+        }
+      ],
+      "lane": "baritone_shadow",
+      "legacyOffsetSeconds": 8.585171568627452,
+      "overFullScaleSamples": 0,
+      "peakAmplitude": 0.8874709606170654,
+      "sampleRate": 48000,
+      "sha256": "cb17a687d5c2d9798bcfbff3366cbe9ae8d52b3f854a331ee9b958c81af083c6",
+      "sourceOriginSeconds": 0,
+      "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; pad/trim to source duration; nearest 24-bit quantization (maximum half LSB), lossless ALAC encoding."
+    },
+    "bass_l": {
+      "bitsPerSample": 24,
+      "channels": 1,
+      "codec": "alac",
+      "component": "cantamus",
+      "decodedPCMFloat32SHA256": "5056ec5790e0112cb5456c9dcdbea4f2d52ef9f07da334f98d61e4d0a3a52ff4",
+      "durationSeconds": 441.8444583333333,
+      "file": "available-sounds/live-tap/bass_l.m4a",
+      "frameCount": 21208534,
+      "gain": 1.0,
+      "inputSources": [
+        {
+          "decodedFrames": 20155392,
+          "file": "available-sounds/phone-stems/cantamus-bass_l.m4a",
+          "offsetSeconds": 8.585171568627452,
+          "sha256": "44af644debb74dec43ae88c03e9e6a1fb50772c39ad5a7138a7668c06b6b1c23"
+        }
+      ],
+      "lane": "bass_l",
+      "legacyOffsetSeconds": 8.585171568627452,
+      "overFullScaleSamples": 0,
+      "peakAmplitude": 0.887266993522644,
+      "sampleRate": 48000,
+      "sha256": "661535b7818ac4c4973c913b82fac262e2e4980a043de49642559e8f20968602",
+      "sourceOriginSeconds": 0,
+      "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; pad/trim to source duration; nearest 24-bit quantization (maximum half LSB), lossless ALAC encoding."
+    },
+    "metronome": {
+      "bitsPerSample": 24,
+      "channels": 1,
+      "codec": "alac",
+      "component": "metronome",
+      "decodedPCMFloat32SHA256": "afeff739f993d0dc2c197fed35924ef8aaf91765fd2ddc46bdb207d51ee326d4",
+      "durationSeconds": 441.8444583333333,
+      "file": "available-sounds/live-tap/metronome.m4a",
+      "frameCount": 21208534,
+      "gain": 1.0,
+      "inputSources": [
+        {
+          "decodedFrames": 21208534,
+          "file": "available-sounds/phone-stems/metronome.m4a",
+          "offsetSeconds": 0,
+          "sha256": "b2583930c51445f07ffec67baa78e479df0d2dc0f89a4e653a3eb9932efb335d"
+        }
+      ],
+      "lane": "metronome",
+      "legacyOffsetSeconds": 0,
+      "overFullScaleSamples": 0,
+      "peakAmplitude": 0.8893765211105347,
+      "sampleRate": 48000,
+      "sha256": "4f8c06df1e38cfd6d8dc4dd1f1d88da9ca47b602d13a345ec2e7019ab60ae5c1",
+      "sourceOriginSeconds": 0,
+      "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; pad/trim to source duration; nearest 24-bit quantization (maximum half LSB), lossless ALAC encoding."
+    },
+    "reference": {
+      "bitsPerSample": 24,
+      "channels": 2,
+      "codec": "alac",
+      "component": "reference",
+      "decodedPCMFloat32SHA256": "da8ef687c89e4f7d14d1caef84d4d9e1a8d09fdafac565c96de03af321982d43",
+      "durationSeconds": 441.8444583333333,
+      "file": "available-sounds/live-tap/reference.m4a",
+      "frameCount": 21208534,
+      "gain": 1.0,
+      "inputSources": [
+        {
+          "decodedFrames": 21209088,
+          "file": "available-sounds/phone-stems/reference.m4a",
+          "offsetSeconds": 0.0,
+          "sha256": "8fe4ff9e625b1a225df565157ebf4f03963db26e479874bb2ece64e1356ae833"
+        }
+      ],
+      "lane": "reference",
+      "legacyOffsetSeconds": 0.0,
+      "overFullScaleSamples": 0,
+      "peakAmplitude": 0.8695604801177979,
+      "sampleRate": 48000,
+      "sha256": "f73551d3051946c1ebc753ab2dd78d124bf804a03dfd8a23550a00b5e1ab376f",
+      "sourceOriginSeconds": 0,
+      "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; pad/trim to source duration; nearest 24-bit quantization (maximum half LSB), lossless ALAC encoding."
+    },
+    "soprano_l1": {
+      "bitsPerSample": 24,
+      "channels": 1,
+      "codec": "alac",
+      "component": "cantamus",
+      "decodedPCMFloat32SHA256": "17c39d04724621fcd3247f4e2e64061e187a48a29d733aef802a7d7bd150493d",
+      "durationSeconds": 441.8444583333333,
+      "file": "available-sounds/live-tap/soprano_l1.m4a",
+      "frameCount": 21208534,
+      "gain": 1.0,
+      "inputSources": [
+        {
+          "decodedFrames": 20154368,
+          "file": "available-sounds/phone-stems/cantamus-soprano_l1.m4a",
+          "offsetSeconds": 8.585171568627452,
+          "sha256": "3b54e68681740be49580c84041a9090fc15f14d21a813b3860be5a24a990d13f"
+        }
+      ],
+      "lane": "soprano_l1",
+      "legacyOffsetSeconds": 8.585171568627452,
+      "overFullScaleSamples": 0,
+      "peakAmplitude": 0.8906689882278442,
+      "sampleRate": 48000,
+      "sha256": "273cd16bbae4d394a9c1912a3ef7c4e0b68ce778601e96abcfd9fc856736c0bf",
+      "sourceOriginSeconds": 0,
+      "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; pad/trim to source duration; nearest 24-bit quantization (maximum half LSB), lossless ALAC encoding."
+    },
+    "soprano_l2": {
+      "bitsPerSample": 24,
+      "channels": 1,
+      "codec": "alac",
+      "component": "cantamus",
+      "decodedPCMFloat32SHA256": "b23747bd8e980a11370af8b2e7b7be22f8a3df135afdac3a1c47bfe89954f812",
+      "durationSeconds": 441.8444583333333,
+      "file": "available-sounds/live-tap/soprano_l2.m4a",
+      "frameCount": 21208534,
+      "gain": 1.0,
+      "inputSources": [
+        {
+          "decodedFrames": 20130816,
+          "file": "available-sounds/phone-stems/cantamus-soprano_l2.m4a",
+          "offsetSeconds": 8.585171568627452,
+          "sha256": "588fd82d77d28fc79539e450450b85adb4b19fb01ba1670f82a019fe2427b5a4"
+        }
+      ],
+      "lane": "soprano_l2",
+      "legacyOffsetSeconds": 8.585171568627452,
+      "overFullScaleSamples": 0,
+      "peakAmplitude": 0.8906526565551758,
+      "sampleRate": 48000,
+      "sha256": "8d72f2940aef5b9b2e1d5be0ff8f60fa3ed1902ec4e28c416e807e1c61ac2868",
+      "sourceOriginSeconds": 0,
+      "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; pad/trim to source duration; nearest 24-bit quantization (maximum half LSB), lossless ALAC encoding."
+    },
+    "soprano_shadow": {
+      "bitsPerSample": 24,
+      "channels": 1,
+      "codec": "alac",
+      "component": "cantamus",
+      "decodedPCMFloat32SHA256": "d9afc0c6a0dbebaec2ba8cbb28c088880f5f73f7db1f83325189c71093d6be9e",
+      "durationSeconds": 441.8444583333333,
+      "file": "available-sounds/live-tap/soprano_shadow.m4a",
+      "frameCount": 21208534,
+      "gain": 1.0,
+      "inputSources": [
+        {
+          "decodedFrames": 20157440,
+          "file": "available-sounds/phone-stems/cantamus-soprano_shadow.m4a",
+          "offsetSeconds": 8.585171568627452,
+          "sha256": "2ed62b332fc57ec711a120fef8ea93053e4713edbb5dc3fabce7d045d10463d3"
+        }
+      ],
+      "lane": "soprano_shadow",
+      "legacyOffsetSeconds": 8.585171568627452,
+      "overFullScaleSamples": 0,
+      "peakAmplitude": 0.8914620876312256,
+      "sampleRate": 48000,
+      "sha256": "4f90ee502b15346a989617c1f34665f2e7bbf1e469a9ccdd3e75f0068cdb0948",
+      "sourceOriginSeconds": 0,
+      "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; pad/trim to source duration; nearest 24-bit quantization (maximum half LSB), lossless ALAC encoding."
+    },
+    "tenor_l": {
+      "bitsPerSample": 24,
+      "channels": 1,
+      "codec": "alac",
+      "component": "cantamus",
+      "decodedPCMFloat32SHA256": "d0573f9f99c1a07e19401bb151ef212e40ed76f4c04fcbd3ad3e2b4e314d8655",
+      "durationSeconds": 441.8444583333333,
+      "file": "available-sounds/live-tap/tenor_l.m4a",
+      "frameCount": 21208534,
+      "gain": 1.0,
+      "inputSources": [
+        {
+          "decodedFrames": 20155392,
+          "file": "available-sounds/phone-stems/cantamus-tenor_l.m4a",
+          "offsetSeconds": 8.585171568627452,
+          "sha256": "dcb99f05ea9b5dc88334ed8feb967f421649340710c8cff57861e7f9ae4de214"
+        }
+      ],
+      "lane": "tenor_l",
+      "legacyOffsetSeconds": 8.585171568627452,
+      "overFullScaleSamples": 0,
+      "peakAmplitude": 0.8866324424743652,
+      "sampleRate": 48000,
+      "sha256": "9e605823eb3ba67ddfd7fde46f07e409fec25b159f482c3173f8fa0f31f40a7d",
+      "sourceOriginSeconds": 0,
+      "transform": "Preserve channels and gain; round start to nearest 48000 Hz frame; pad/trim to source duration; nearest 24-bit quantization (maximum half LSB), lossless ALAC encoding."
+    }
+  },
+  "timingPolicy": "Phone19: sample frame zero at seconds or drySeconds; landmark is seek eligibility only. No per-sample peak alignment, gain normalization or creative pan.",
+  "version": "live-tap-assets-1"
+}

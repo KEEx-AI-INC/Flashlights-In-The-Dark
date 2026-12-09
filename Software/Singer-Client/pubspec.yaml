@@ -1,7 +1,7 @@
 name: flashlights_client
 description: Remote torch/audio client for Flashlights-in-the-Dark
 publish_to: 'none'
-version: 1.2.0+18
+version: 1.2.2+41
 
 environment:
   # Works with Flutter 3.19 + and Dart 3.7 +
@@ -30,9 +30,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    # December fixed-tempo package deliberately excludes the Live Tap bank.
+    - assets/practice_visuals.json
+    - assets/practice_waveforms.json
+    - assets/spatial_light_lanes.json
     - assets/beat_transport.json
-    - assets/beat_transport_android.json
-    - available-sounds/android-performance/
     - available-sounds/demon-core/
     - available-sounds/phone-stems/
     - available-sounds/primerTones/

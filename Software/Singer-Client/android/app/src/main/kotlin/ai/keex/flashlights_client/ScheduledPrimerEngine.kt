@@ -38,11 +38,12 @@ internal class ScheduledPrimerEngine(context: Context) {
                     samples.clear()
                     for (key in assets.distinct()) {
                         check(ticket == epoch.get()) { "Primer preparation stopped" }
-                        samples[canonical(key)] = decode(key)
+                        samples[canonical(key)] = decode(key, ticket)
                     }
                     check(ticket == epoch.get()) { "Primer preparation stopped" }
                     keys = assets.distinct()
                     ready = true
+                    lastError = null
                 }
                 diagnostics()
             }
@@ -108,7 +109,8 @@ internal class ScheduledPrimerEngine(context: Context) {
         "scheduledAudioCapability" to "android-native-monotonic-1")
     fun release() { stopAll(); handler.post { samples.clear(); ready = false; worker.quitSafely() } }
 
-    private fun decode(key: String): Sample {
+    private fun decode(key: String, ticket: Int): Sample {
+        check(ticket == epoch.get()) { "Primer preparation stopped" }
         val lookup = FlutterInjector.instance().flutterLoader().getLookupKeyForAsset(key)
         val file = verifiedAssetFile(context.assets, java.io.File(context.cacheDir,"primerPCMSource"), lookup, key)
         val extractor = MediaExtractor()
@@ -128,9 +130,10 @@ internal class ScheduledPrimerEngine(context: Context) {
             var inputDone = false
             val deadline = SystemClock.elapsedRealtime() + 15000
             while (true) {
+                check(ticket == epoch.get()) { "Primer preparation stopped" }
                 check(SystemClock.elapsedRealtime() < deadline) { "Primer decoder timeout" }
                 if (!inputDone) {
-                    val i = codec.dequeueInputBuffer(10000)
+                    val i = codec.dequeueInputBuffer(0)
                     if (i >= 0) {
                         val buffer = codec.getInputBuffer(i)!!
                         val size = extractor.readSampleData(buffer, 0)
@@ -138,7 +141,7 @@ internal class ScheduledPrimerEngine(context: Context) {
                         else { codec.queueInputBuffer(i,0,size,extractor.sampleTime,0); extractor.advance() }
                     }
                 }
-                val i = codec.dequeueOutputBuffer(info, 10000)
+                val i = codec.dequeueOutputBuffer(info, 1000)
                 if (i == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     val f = codec.outputFormat
                     rate=f.getInteger(MediaFormat.KEY_SAMPLE_RATE); channels=f.getInteger(MediaFormat.KEY_CHANNEL_COUNT)

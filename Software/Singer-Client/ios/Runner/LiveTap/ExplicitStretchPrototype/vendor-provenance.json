@@ -1,0 +1,131 @@
+{
+  "scope": "Pinned diagnostic-only native dependency subset, copied byte-for-byte from retained research snapshots; default C++ FFT backend, no upstream patches",
+  "files": [
+    {
+      "path": "Vendor/signalsmith-stretch.h",
+      "upstreamPath": "signalsmith-stretch.h",
+      "revision": "88061fd4eda56a2353c5d65c74aa3f4ccf76f9da",
+      "repository": "https://github.com/Signalsmith-Audio/signalsmith-stretch",
+      "sha256": "1188667959ac19dd40c0a6abbce694e44705615ec4f0e8db8af0f1cfb4c5dea7"
+    },
+    {
+      "path": "Vendor/LICENSE-Stretch.txt",
+      "upstreamPath": "LICENSE.txt",
+      "revision": "88061fd4eda56a2353c5d65c74aa3f4ccf76f9da",
+      "repository": "https://github.com/Signalsmith-Audio/signalsmith-stretch",
+      "sha256": "ee2ef82481ffb445ecdd4b3a4c1f82c0cddb2da8fe39d8e8dc384fffb3e7f06f"
+    },
+    {
+      "path": "Vendor/LICENSE-Linear.txt",
+      "upstreamPath": "LICENSE.txt",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "072b5e9eb5b22880bdf6256324654cf3ce53dba828edb911921121e1be09d9c3"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/fft.h",
+      "upstreamPath": "fft.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "fb55f69ac14cdbac66b9c76053069ff63bc36d18af20d8c028b9acc0aad6516a"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/linear.h",
+      "upstreamPath": "linear.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "bf0d23a37efd4d89e5baf2b2969374748f23690697a5158774feb0d00cf9502b"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/stft.h",
+      "upstreamPath": "stft.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "20f3695bb8d162cf4b3f1aacdca477f0c8a301ffebd6fec53b437e9ce623462b"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/approx.h",
+      "upstreamPath": "approx.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "bf6f703193253a241e7a80d44547bb73c383a9a1f1ebe1f7fefdcf3d234515bd"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/platform/fft-cmsisdsp.h",
+      "upstreamPath": "platform/fft-cmsisdsp.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "def81ee9bdf261c39b44bef8d2e2e6873844f5d7b02373fe6b8b845685a02f54"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/platform/linear-xsimd.h",
+      "upstreamPath": "platform/linear-xsimd.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "bf99af5932b37960c49c68af32ff19dfc7ff648e44d76799259fbdbbbaef483e"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/platform/fft-accelerate.h",
+      "upstreamPath": "platform/fft-accelerate.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "969751cc7f800bf83bd5511a9e9293172465d931f6f3a8adec4ddca15c859fa0"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/platform/linear-accelerate.h",
+      "upstreamPath": "platform/linear-accelerate.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "36fdc4a431847cdfdb23c80f7331b4e41a438a6274efcf1d112d5d7baa240283"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/platform/approx-cmsisdsp.h",
+      "upstreamPath": "platform/approx-cmsisdsp.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "ec2e21691147246ad3a1ae95804decdc6adba6197596b38aac4e2cc2de64feb4"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/platform/fft-linear.h",
+      "upstreamPath": "platform/fft-linear.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "7c2ed61df7895af7b1a37f1073f833abdc971953277ece58128c9c7b4ca6cef2"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/platform/linear-cmsisdsp.h",
+      "upstreamPath": "platform/linear-cmsisdsp.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "d21a8491444b2d00425c684a10eabc33c5504b3549d604fae1c34a409e6a2549"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/platform/basic-fill-warnings.h",
+      "upstreamPath": "platform/basic-fill-warnings.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "c2ebbedbbbcf4b13fa236404a249d418a07f6edfc5ef2effd08d8be1e594b02e"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/platform/fft-ipp.h",
+      "upstreamPath": "platform/fft-ipp.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "e0c212f625b7990d520b45d22120d409d535989caf4c92e5fb874dc06adcaab7"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/platform/fft-pffft-double.h",
+      "upstreamPath": "platform/fft-pffft-double.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "359cd0108c2e470b3641aea216747b18bd56a367615fbb185bbbe5d1ab23566b"
+    },
+    {
+      "path": "Vendor/signalsmith-linear/platform/fft-pffft.h",
+      "upstreamPath": "platform/fft-pffft.h",
+      "revision": "7bb1c8f36794d6980080ce817c91f8da8fe56a66",
+      "repository": "https://github.com/Signalsmith-Audio/linear",
+      "sha256": "28b83cc0d5b680b1f85915a5ea9ddd97308a106e8632a797d360b423e6bc62b2"
+    }
+  ]
+}

@@ -1,9 +1,11 @@
+import 'live_tap.dart';
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'local_preview.dart';
 
 /// Preload is explicit. Performance playback never waits for initialization.
 class NativeAudio {
@@ -19,7 +21,8 @@ class NativeAudio {
   static Set<String> _preparedPrimers = {};
 
   /// Explicitly decode and verify the complete short normal/dry banks before any audition.
-  static Future<void> preparePrimers() {
+  static Future<void> preparePrimers({bool standby = false}) async {
+    if (!standby) await _claimLiveOutput();
     if (_primerReady) return Future<void>.value();
     return _primerPreparation ??= _preparePrimers().whenComplete(() {
       _primerPreparation = null;
@@ -100,8 +103,10 @@ class NativeAudio {
 
   static Future<void> prepareAssets(
     List<String> assets,
-    Map<String, String> hashes,
-  ) {
+    Map<String, String> hashes, {
+    bool standby = false,
+  }) async {
+    if (!standby) await _claimLiveOutput();
     final generation = _playGeneration;
     final operation = _preparationQueue.then((_) {
       if (generation != _playGeneration) {
@@ -185,15 +190,14 @@ class NativeAudio {
           throw StateError('Required audio checksum is missing: $key');
         }
         final bytes = await rootBundle.load(key);
-        final actual =
-            sha256
-                .convert(
-                  bytes.buffer.asUint8List(
-                    bytes.offsetInBytes,
-                    bytes.lengthInBytes,
-                  ),
-                )
-                .toString();
+        final actual = sha256
+            .convert(
+              bytes.buffer.asUint8List(
+                bytes.offsetInBytes,
+                bytes.lengthInBytes,
+              ),
+            )
+            .toString();
         if (actual != expected) {
           throw StateError('Audio checksum does not match: $key');
         }
@@ -202,21 +206,20 @@ class NativeAudio {
       if (generation != _playGeneration) {
         throw StateError('Audio initialization was stopped.');
       }
-      final primer =
-          _primerReady
-              ? <String, dynamic>{
-                'status': 'ready',
+      final primer = _primerReady
+          ? <String, dynamic>{
+              'status': 'ready',
+              'assets': <String>[],
+              'count': 0,
+            }
+          : await _channel.invokeMapMethod<String, dynamic>(
+              'initializePrimerLibrary',
+              <String, dynamic>{
                 'assets': <String>[],
-                'count': 0,
-              }
-              : await _channel.invokeMapMethod<String, dynamic>(
-                'initializePrimerLibrary',
-                <String, dynamic>{
-                  'assets': <String>[],
-                  'canonical': <String>[],
-                  'requested': 0,
-                },
-              );
+                'canonical': <String>[],
+                'requested': 0,
+              },
+            );
       validatePreload(primer, const []);
       if (generation != _playGeneration) {
         throw StateError('Audio initialization was stopped.');
@@ -246,6 +249,15 @@ class NativeAudio {
     }
   }
 
+  static Future<void> _claimLiveOutput() async {
+    LiveTapController.instance.requireLegacyOutput();
+    final generation = _playGeneration;
+    await LocalPreviewController.instance.takeLiveControl();
+    if (generation != _playGeneration) {
+      throw StateError('Audio operation was stopped during preview handoff.');
+    }
+  }
+
   static Future<void> setPerformanceMix(Map<String, double> levels) async {
     final applied = await _channel.invokeMethod<bool>(
       'setPerformanceMix',
@@ -260,6 +272,7 @@ class NativeAudio {
     Duration startDelay = Duration.zero,
     double offsetSeconds = 0,
   }) async {
+    await _claimLiveOutput();
     if (!_primerReady ||
         !_preparedPrimers.contains(fileName) ||
         !volume.isFinite) {
@@ -283,7 +296,11 @@ class NativeAudio {
     }
   }
 
-  static Future<void> prepareWindow(List<String> assets) async {
+  static Future<void> prepareWindow(
+    List<String> assets, {
+    bool standby = false,
+  }) async {
+    if (!standby) await _claimLiveOutput();
     final window = assets.toSet().toList();
     if (!_ready ||
         window.length > 5 ||
@@ -294,7 +311,7 @@ class NativeAudio {
     _windowReady = false;
     final result = await _channel.invokeMapMethod<String, dynamic>(
       'prepareElectronicsWindow',
-      {'assets': window},
+      {'assets': window, if (standby) 'standby': true},
     );
     if (generation != _playGeneration) {
       throw StateError('Audio preparation was stopped.');
@@ -312,6 +329,7 @@ class NativeAudio {
     double offsetSeconds = 0,
     double fadeInSeconds = 0,
   }) async {
+    await _claimLiveOutput();
     if (!offsetSeconds.isFinite || offsetSeconds < 0) {
       throw ArgumentError.value(offsetSeconds, "offsetSeconds");
     }
@@ -342,7 +360,11 @@ class NativeAudio {
   /// Must bypass preload and cancel native pending starts immediately.
   static Future<void> stopPrimerTone() async {
     _playGeneration++;
-    await _channel.invokeMethod<void>('stopPrimerTone');
+    await Future.wait([
+      LocalPreviewController.instance.stop(reset: true),
+      _channel.invokeMethod<void>('stopPrimerTone'),
+    ]);
+    LocalPreviewController.instance.releaseLiveControl();
   }
 
   static Future<Map<String, dynamic>?> outputDiagnostics() async {
@@ -360,10 +382,9 @@ class NativeAudio {
       final result = await _channel.invokeMapMethod<String, dynamic>(
         'diagnostics',
       );
-      final assets =
-          (result?['electronicsWindowAssets'] as List?)
-              ?.whereType<String>()
-              .toSet();
+      final assets = (result?['electronicsWindowAssets'] as List?)
+          ?.whereType<String>()
+          .toSet();
       _windowReady =
           result?['electronicsWindowStatus'] == 'ready' &&
           result?['electronicsStatus'] == 'ready' &&

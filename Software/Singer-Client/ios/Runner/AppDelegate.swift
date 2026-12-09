@@ -2,27 +2,133 @@ import Flutter
 import UIKit
 import AVFoundation
 import CryptoKit
+import Darwin
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterPluginRegistrant {
+  private var consumedLiveTapOffers = Set<UUID>()
+  private var liveTapOwnsOutput = false
+  private var legacyBlackoutDiagnosticCount = 0
+  private var liveTapEntryReady = false
+  private var liveTapEntryGeneration: UInt64 = 0
+  private var nativeBootstrapFinished = false
+  private var bootstrapWaiters: [() -> Void] = []
+  private var liveTapReceiver: PhoneReceiverEngine?
+  private var liveTapRenderer = PhoneExplicitRenderer()
+  private var liveTapChannel: FlutterMethodChannel?
   private weak var flutterController: FlutterViewController?
   private let primerAudio = PrimerAudioEngine()
-  private let electronicsAudio = ElectronicsClipEngine()
+  let electronicsAudio = ElectronicsClipEngine()
   private let speakerTest = SpeakerTestTone()
+  // Preview owns separate players and gains; Flock remains the live authority.
+  private let previewPrimerAudio = PrimerAudioEngine()
+  private let previewElectronicsAudio = ElectronicsClipEngine()
+  private var liveAudioOwnsOutput = false
+  private var previewForeground = true
 
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
+    // Flutter 3.35's scene-compatible callback runs when Main.storyboard creates
+    // its FlutterViewController. There is no app window at process launch.
+    pluginRegistrant = self
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
 
-    guard let controller = window?.rootViewController as? FlutterViewController else {
-      return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  func register(with registry: FlutterPluginRegistry) {
+    GeneratedPluginRegistrant.register(with: registry)
+    guard let controller = registry as? FlutterViewController else {
+      preconditionFailure("The scene storyboard must create a FlutterViewController")
     }
+    configureNativeChannels(for: controller)
+  }
+
+  private func configureNativeChannels(for controller: FlutterViewController) {
+    guard flutterController !== controller else { return }
     flutterController = controller
     electronicsAudio.attachFlutterController(controller)
+    previewElectronicsAudio.attachFlutterController(controller)
     NotificationCenter.default.addObserver(self, selector: #selector(audioOutputChanged),
       name: AVAudioSession.routeChangeNotification, object: nil)
+
+    let liveTapChannel = FlutterMethodChannel(name: "ai.keex.flashlights/liveTap", binaryMessenger: controller.binaryMessenger)
+    self.liveTapChannel = liveTapChannel
+    liveTapChannel.setMethodCallHandler { [weak self] call, result in
+      guard let self else { result(FlutterError(code: "NO_CONTROLLER", message: nil, details: nil)); return }
+      switch call.method {
+      case "bootstrapComplete":
+        self.nativeBootstrapFinished = true
+        let waiting = self.bootstrapWaiters; self.bootstrapWaiters.removeAll()
+        waiting.forEach { $0() }
+        result(nil)
+      case "enter":
+        self.enterLiveTap { entry in
+          switch entry {
+          case .success: result(nil)
+          case .failure: result(FlutterError(code: "LIVE_TAP_ENTRY_CANCELLED", message: "Live Tap entry cancelled; keep the app foregrounded and enter again", details: nil))
+          }
+        }
+      case "offer":
+        guard UIApplication.shared.applicationState == .active, self.nativeBootstrapFinished, self.liveTapOwnsOutput, self.liveTapEntryReady, let args = call.arguments as? [String: Any],
+              let dartGeneration = args["generation"] as? Int,
+              let host = args["host"] as? String, let offer = args["offer"] as? [String: Any] else {
+          result(FlutterError(code: "INVALID_OFFER", message: "Enter Live Tap and use an admitted offer", details: nil)); return
+        }
+        do {
+          let admission = try JSONDecoder().decode(FlockAdmissionOffer.self, from: JSONSerialization.data(withJSONObject: offer))
+          try admission.validate()
+          guard !self.consumedLiveTapOffers.contains(admission.offerID), self.consumedLiveTapOffers.count < 2048 else {
+            throw PerformanceAudioOutput.failure("Offer already consumed; request a fresh session")
+          }
+          self.consumedLiveTapOffers.insert(admission.offerID)
+          let renderer = try self.beginLiveTapRendererSession()
+          let key = controller.lookupKey(forAsset: "assets/live_tap_manifest.json")
+          let manifest = Bundle.main.bundleURL.appendingPathComponent(key)
+          let resources = manifest.deletingLastPathComponent().deletingLastPathComponent()
+          let receiver = PhoneReceiverEngine(renderer: renderer, resources: resources, admission: admission,
+            clock: { LTExplicitStretchEngine.hostTimeSeconds() })
+          let entryGeneration = self.liveTapEntryGeneration
+          receiver.onStatus = { [weak self, weak receiver] status in
+            guard let self, let receiver, self.liveTapReceiver === receiver,
+                  self.liveTapEntryGeneration == entryGeneration else { return }
+            self.liveTapChannel?.invokeMethod("status", arguments: ["generation": dartGeneration, "text": status])
+          }
+          receiver.onMonitor = { [weak self, weak receiver] observation in
+            guard let self, let receiver, self.liveTapReceiver === receiver,
+                  self.liveTapEntryGeneration == entryGeneration else { return }
+            var event = observation
+            event["generation"] = dartGeneration
+            self.liveTapChannel?.invokeMethod("monitor", arguments: event)
+          }
+          self.liveTapReceiver = receiver
+          receiver.connect(host: host)
+          result(nil)
+        } catch { result(FlutterError(code: "INVALID_OFFER", message: error.localizedDescription, details: nil)) }
+      case "arm":
+        guard self.liveTapOwnsOutput, self.liveTapEntryReady, let receiver = self.liveTapReceiver else { result(FlutterError(code: "NO_OFFER", message: "Assigned controller offer required", details: nil)); return }
+        receiver.arm(); result(nil)
+      case "mix":
+        do {
+          let levels = try JSONDecoder().decode(FlockMixerLevels.self, from: JSONSerialization.data(withJSONObject: call.arguments as Any))
+          try self.liveTapRenderer.setMix(levels); result(true)
+        } catch { result(FlutterError(code: "INVALID_MIX", message: error.localizedDescription, details: nil)) }
+      case "stop":
+        self.suspendPerformance()
+        do { try self.verifyLiveTapBlackout(); result(nil) }
+        catch { result(FlutterError(code: "BLACKOUT_UNVERIFIED", message: error.localizedDescription, details: nil)) }
+      case "exit":
+        self.liveTapReceiver?.close(); self.liveTapReceiver = nil
+        self.suspendPerformance()
+        do {
+          try self.verifyLiveTapBlackout()
+          self.liveTapOwnsOutput = false; self.liveTapEntryReady = false
+          self.activatePerformance()
+          result(nil)
+        } catch { result(FlutterError(code: "BLACKOUT_UNVERIFIED", message: error.localizedDescription, details: nil)) }
+      default: result(FlutterMethodNotImplemented)
+      }
+    }
 
     let torchChannel = FlutterMethodChannel(
       name: "ai.keex.flashlights/torch",
@@ -35,7 +141,19 @@ import CryptoKit
         return
       }
       if call.method == "setTorchLevel" {
-        if let level = call.arguments as? Double {
+        // Keep the original scalar channel compatible. New callers attach only
+        // a bounded local origin category; it never changes STOP handling.
+        let request = call.arguments as? [String: Any]
+        if let level = (call.arguments as? Double) ?? (request?["level"] as? Double) {
+          if self.liveTapOwnsOutput {
+            if level > 0 {
+              result(FlutterError(code: "LIVE_TAP_OWNS_OUTPUT", message: "Legacy torch blocked during Live Tap", details: nil)); return
+            }
+            let requestedAt = LTExplicitStretchEngine.hostTimeSeconds()
+            self.liveTapReceiver?.stop("Legacy blackout requested")
+            self.liveTapRenderer.stop("Legacy blackout requested")
+            self.recordLegacyBlackout(origin: request?["origin"] as? String, at: requestedAt)
+          }
           do {
             try self.setTorchLevel(level: level)
             result(nil)
@@ -76,6 +194,9 @@ import CryptoKit
         result(FlutterError(code: "NO_CONTROLLER", message: nil, details: nil))
         return
       }
+      if self.liveTapOwnsOutput && ["forceSpeaker", "resetAudio"].contains(call.method) {
+        result(FlutterError(code: "LIVE_TAP_OWNS_OUTPUT", message: "Stop and exit Live Tap before resetting the legacy audio session", details: nil)); return
+      }
       switch call.method {
       case "forceSpeaker":
         do {
@@ -101,7 +222,29 @@ import CryptoKit
         result(FlutterError(code: "NO_CONTROLLER", message: nil, details: nil))
         return
       }
-      switch call.method {
+      let isPreview = call.method.hasPrefix("preview/")
+      let method = isPreview ? String(call.method.dropFirst(8)) : call.method
+      if self.liveTapOwnsOutput && ["initializePrimerLibrary", "initializeElectronicsLibrary", "playPrimerTone", "playEventClip", "playTestTone", "prepareElectronicsWindow"].contains(method) {
+        result(FlutterError(code: "LIVE_TAP_OWNS_OUTPUT", message: "Legacy playback blocked during Live Tap", details: nil)); return
+      }
+      if isPreview && !["initializePrimerLibrary", "initializeElectronicsLibrary", "prepareElectronicsWindow",
+          "setPerformanceMix", "playPrimerTone", "playEventClip", "stopPrimerTone"].contains(method) {
+        result(FlutterMethodNotImplemented); return
+      }
+      if isPreview && method != "stopPrimerTone" &&
+          (self.liveAudioOwnsOutput || !self.previewForeground) {
+        result(FlutterError(code: "PREVIEW_BLOCKED", message: "Live control owns this phone", details: nil)); return
+      }
+      let preparesStandby = method == "prepareElectronicsWindow" &&
+          (call.arguments as? [String: Any])?["standby"] as? Bool == true
+      if !isPreview && !preparesStandby && ["prepareElectronicsWindow", "playPrimerTone", "playEventClip", "playTestTone"].contains(method) {
+        self.liveAudioOwnsOutput = true
+        self.previewPrimerAudio.stopAll()
+        self.previewElectronicsAudio.stopAll()
+      }
+      let primerAudio = isPreview ? self.previewPrimerAudio : self.primerAudio
+      let electronicsAudio = isPreview ? self.previewElectronicsAudio : self.electronicsAudio
+      switch method {
       case "initializePrimerLibrary":
         guard
           let args = call.arguments as? [String: Any],
@@ -119,7 +262,7 @@ import CryptoKit
           return (asset: asset, canonical: resolved)
         }
 
-        self.primerAudio.initialize(with: controller, manifest: manifest) { initResult in
+        primerAudio.initialize(with: controller, manifest: manifest) { initResult in
           switch initResult {
           case .success(let payload):
             result(payload.merging(PerformanceAudioOutput.diagnostics()) { _, new in new })
@@ -136,7 +279,7 @@ import CryptoKit
           return
         }
 
-        self.electronicsAudio.initialize(with: controller, assetKeys: assets,
+        electronicsAudio.initialize(with: controller, assetKeys: assets,
           hashes: args["hashes"] as? [String: String] ?? args["assetHashes"] as? [String: String] ?? [:]) { initResult in
           switch initResult {
           case .success(let payload):
@@ -150,7 +293,7 @@ import CryptoKit
           result(FlutterError(code: "INVALID_ARGUMENTS", message: "Expected window assets", details: nil))
           return
         }
-        self.electronicsAudio.prepareWindow(assets) { payload in
+        electronicsAudio.prepareWindow(assets) { payload in
           result(payload.merging(PerformanceAudioOutput.diagnostics()) { _, new in new })
         }
       case "setPerformanceMix":
@@ -161,8 +304,8 @@ import CryptoKit
               [master, electronics, primers].allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= 1 }) else {
           result(FlutterError(code: "INVALID_MIX", message: "Invalid mix levels", details: nil)); return
         }
-        self.primerAudio.setMixGain(master * primers)
-        self.electronicsAudio.setComponentMix([
+        primerAudio.setMixGain(master * primers)
+        electronicsAudio.setComponentMix([
           "electronics": master * electronics,
           "cantamus": master * ((args["cantamus"] as? Double) ?? 0),
           "metronome": master * ((args["metronome"] as? Double) ?? 0),
@@ -178,7 +321,7 @@ import CryptoKit
           return
         }
         let volume = (args["volume"] as? Double) ?? 1.0
-        self.primerAudio.playAsync(canonicalName: fileName, gain: volume, delay: (args["delaySeconds"] as? Double) ?? 0, offsetSeconds: (args["offsetSeconds"] as? Double) ?? 0) { payload in
+        primerAudio.playAsync(canonicalName: fileName, gain: volume, delay: (args["delaySeconds"] as? Double) ?? 0, offsetSeconds: (args["offsetSeconds"] as? Double) ?? 0) { payload in
           result(payload)
         }
       case "playEventClip":
@@ -192,7 +335,7 @@ import CryptoKit
         let volume = (args["volume"] as? Double) ?? 1.0
         let startDelayMs = (args["startDelayMs"] as? Double) ?? 0
         let requestedStartAtMs = args["requestedStartAtMs"] as? Double
-        self.electronicsAudio.playAsync(
+        electronicsAudio.playAsync(
           assetKey: assetKey,
           gain: volume,
           startDelayMs: startDelayMs,
@@ -207,17 +350,21 @@ import CryptoKit
         result(self.speakerTest.play(volume: args["volume"] as? Double ?? 0.15,
           durationMs: args["durationMs"] as? Int ?? 500))
       case "stopPrimerTone":
-        self.speakerTest.stop()
-        self.primerAudio.stopAll()
-        self.electronicsAudio.stopAll()
-        result(nil)
+        if !isPreview { self.speakerTest.stop() }
+        let group = DispatchGroup()
+        group.enter(); primerAudio.stopAll { group.leave() }
+        group.enter(); electronicsAudio.stopAll { group.leave() }
+        group.notify(queue: .main) {
+          if !isPreview { self.liveAudioOwnsOutput = false }
+          result(nil)
+        }
       case "outputDiagnostics":
         result(PerformanceAudioOutput.diagnostics())
       case "diagnostics":
         // A preparing decoder must never block the platform thread that accepts STOP.
         DispatchQueue.global(qos: .userInitiated).async {
-          var payload = self.primerAudio.diagnosticsPayload()
-          payload.merge(self.electronicsAudio.diagnosticsPayload()) { _, new in new }
+          var payload = primerAudio.diagnosticsPayload()
+          payload.merge(electronicsAudio.diagnosticsPayload()) { _, new in new }
           DispatchQueue.main.async {
             result(payload.merging(PerformanceAudioOutput.diagnostics()) { _, new in new })
           }
@@ -227,27 +374,153 @@ import CryptoKit
       }
     }
 
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
-  override func applicationWillResignActive(_ application: UIApplication) {
+  private func recordLegacyBlackout(origin: String?, at requestedAt: Double) {
+    guard legacyBlackoutDiagnosticCount < 32 else { return }
+    let allowed: Set<String> = [
+      "legacy-light-output", "controller-blackout", "manual-torch",
+      "stop:Entering Live Tap", "stop:new session", "stop:device assignment changed",
+      "stop:physical seat assignment changed", "stop:seat changed", "stop:watchdog timeout",
+      "stop:app left foreground", "stop:listener stopped", "stop:panic/all-stop",
+      "stop:audio/stop", "stop:rehearsal stop", "stop:rehearsal end",
+      "stop:Clock freshness expired; revalidation required",
+      "stop:Clock discontinuity; revalidation required", "stop:audio output failed",
+      "stop:rehearsal output failure", "stop:phone output readiness lost",
+      "stop:other local output stop"
+    ]
+    let category = origin.map { allowed.contains($0) ? $0 : "unclassified-local-origin" } ?? "legacy-scalar"
+    legacyBlackoutDiagnosticCount += 1
+    let payload: [String: Any] = ["origin": category, "nativeHostSeconds": requestedAt,
+                                  "observation": legacyBlackoutDiagnosticCount]
+    if let data = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]) {
+      print("LIVE_TAP_LEGACY_BLACKOUT " + String(decoding: data, as: UTF8.self))
+    }
+  }
+
+  private func verifyLiveTapBlackout() throws {
+    let sample = liveTapRenderer.sample()
+    guard sample.stopped, !sample.reason.contains("torch blackout unverified"),
+          AVCaptureDevice.default(for: .video)?.torchMode != .on else {
+      throw PerformanceAudioOutput.failure("Could not verify torch off. Live Tap remains exclusive; ask the operator for help.")
+    }
+  }
+
+  /// Read-only admission state for local lifecycle validation. No identities,
+  /// network payloads, ownership or playback state are changed by this query.
+  func localLiveTapAdmissionStatus(completion: @escaping (Result<[String: Any], Error>) -> Void) {
+    guard nativeBootstrapFinished, let channel = liveTapChannel else {
+      completion(.failure(PerformanceAudioOutput.failure("Performer interface is still starting"))); return
+    }
+    channel.invokeMethod("localAdmissionStatus", arguments: nil) { reply in
+      if let error = reply as? FlutterError {
+        completion(.failure(PerformanceAudioOutput.failure(error.message ?? "Local admission status unavailable"))); return
+      }
+      guard let status = reply as? [String: Any], status["readyForLocalLifecycle"] is Bool else {
+        completion(.failure(PerformanceAudioOutput.failure("Local admission status unavailable"))); return
+      }
+      completion(.success(status))
+    }
+  }
+
+  /// Request the same Dart ownership and awaited legacy-output handover used
+  /// by the performer's local Enter Live Tap action. Never set ownership flags
+  /// on behalf of Dart or bypass its pending STOP work.
+  func enterLiveTapViaPerformer(completion: @escaping (Result<[String: Any], Error>) -> Void) {
+    guard nativeBootstrapFinished, let channel = liveTapChannel else {
+      completion(.failure(PerformanceAudioOutput.failure("Performer interface is still starting"))); return
+    }
+    channel.invokeMethod("requestLocalEntry", arguments: nil) { [weak self] reply in
+      if let error = reply as? FlutterError {
+        completion(.failure(PerformanceAudioOutput.failure(error.message ?? "Local Live Tap entry failed"))); return
+      }
+      guard let self, let evidence = reply as? [String: Any], evidence["ownsOutput"] as? Bool == true,
+            self.liveTapOwnsOutput, self.liveTapEntryReady else {
+        completion(.failure(PerformanceAudioOutput.failure("Performer Live Tap entry did not complete"))); return
+      }
+      completion(.success(evidence))
+    }
+  }
+
+  /// Shared production session factory. A fresh local session cannot bypass
+  /// exclusive output entry or reuse the previous renderer's STOP generation.
+  func beginLiveTapRendererSession() throws -> PhoneExplicitRenderer {
+    guard liveTapOwnsOutput, liveTapEntryReady else {
+      throw PerformanceAudioOutput.failure("Enter Live Tap before preparing phone audio")
+    }
+    liveTapReceiver?.close(); liveTapReceiver = nil
+    liveTapRenderer.stop("Replacing receiver")
+    let renderer = PhoneExplicitRenderer()
+    liveTapRenderer = renderer
+    return renderer
+  }
+
+  /// The actual native mode-entry seam, also used by explicit hosted tests.
+  /// Claim before cancellation, reject late bootstrap, and wait for each legacy
+  /// queue to finish stopping before a Live Tap renderer may prepare.
+  func whenNativeBootstrapFinished(_ completion: @escaping () -> Void) {
+    if nativeBootstrapFinished { completion() } else { bootstrapWaiters.append(completion) }
+  }
+
+  func enterLiveTap(completion: @escaping (Result<Void, Error>) -> Void) {
+    // Refuse ownership before touching any fixed-tempo or preview output if
+    // this product has no bundled Live Tap package.
+    guard let controller = flutterController,
+          FileManager.default.fileExists(atPath: Bundle.main.bundleURL.appendingPathComponent(
+            controller.lookupKey(forAsset: "assets/live_tap_manifest.json")).path) else {
+      completion(.failure(PerformanceAudioOutput.failure("Live Tap is not included in this build"))); return
+    }
+    guard nativeBootstrapFinished, UIApplication.shared.applicationState == .active else {
+      completion(.failure(PerformanceAudioOutput.failure("Keep the app foregrounded until startup finishes"))); return
+    }
+    liveTapOwnsOutput = true; liveTapEntryReady = false
+    suspendPerformance()
+    let entry = liveTapEntryGeneration
+    let draining = DispatchGroup()
+    for stop in [primerAudio.stopAll, electronicsAudio.stopAll,
+                 previewPrimerAudio.stopAll, previewElectronicsAudio.stopAll] {
+      draining.enter()
+      stop { draining.leave() }
+    }
+    draining.notify(queue: .main) { [weak self] in
+      guard let self, UIApplication.shared.applicationState == .active, self.liveTapOwnsOutput, entry == self.liveTapEntryGeneration else {
+        completion(.failure(PerformanceAudioOutput.failure("Live Tap entry cancelled"))); return
+      }
+      self.liveTapEntryReady = true
+      completion(.success(()))
+    }
+  }
+
+  func suspendPerformance() {
+    liveTapEntryGeneration &+= 1
+    liveTapEntryReady = false
+    liveTapReceiver?.close(); liveTapReceiver = nil
+    liveTapRenderer.stop("Scene suspended or output stopped")
+    previewForeground = false
+    previewPrimerAudio.handleAppWillResignActive()
+    previewElectronicsAudio.handleAppWillResignActive()
     speakerTest.stop()
     try? setTorchLevel(level: 0)
     primerAudio.handleAppWillResignActive()
     electronicsAudio.handleAppWillResignActive()
-    super.applicationWillResignActive(application)
   }
 
-  override func applicationDidBecomeActive(_ application: UIApplication) {
-    super.applicationDidBecomeActive(application)
+  func activatePerformance() {
+    guard !liveTapOwnsOutput else { return }
+    previewForeground = true
+    previewPrimerAudio.handleAppDidBecomeActive()
+    previewElectronicsAudio.handleAppDidBecomeActive()
     primerAudio.handleAppDidBecomeActive()
     electronicsAudio.handleAppDidBecomeActive()
   }
 
   @objc private func audioOutputChanged() {
     if PerformanceAudioOutput.diagnostics()["outputReady"] as? Bool != true {
+      liveTapReceiver?.stop("Audio route changed")
       primerAudio.stopAll()
       electronicsAudio.stopAll()
+      previewPrimerAudio.stopAll()
+      previewElectronicsAudio.stopAll()
       DispatchQueue.main.async { self.speakerTest.stop() }
     }
   }
@@ -548,7 +821,7 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
     }
   }
 
-  func stopAll() {
+  func stopAll(completion: (() -> Void)? = nil) {
     generation.cancel()
     queue.async {
       self.stopActivePlayersLocked()
@@ -561,6 +834,7 @@ private final class PrimerAudioEngine: NSObject, AVAudioPlayerDelegate {
           player.currentTime = 0
         }
       }
+      if let completion { DispatchQueue.main.async(execute: completion) }
     }
   }
 
@@ -883,6 +1157,15 @@ private enum PerformanceAudioOutput {
     }
   }
 
+  // Technical model class only; never a serial number or unique device ID.
+  private static let detectedModel: String = {
+    var info = utsname()
+    guard uname(&info) == 0 else { return "" }
+    return withUnsafePointer(to: &info.machine) {
+      String(cString: UnsafeRawPointer($0).assumingMemoryBound(to: CChar.self))
+    }
+  }()
+
   static func diagnostics() -> [String: Any] {
     let session = AVAudioSession.sharedInstance()
     let outputs = session.currentRoute.outputs
@@ -897,6 +1180,9 @@ private enum PerformanceAudioOutput {
       "outputReady": speaker && session.outputVolume > 0,
       "cameraPermission": permission,
       "torchAvailable": permission && device?.hasTorch == true && device?.isTorchAvailable == true,
+      "detectedModel": detectedModel,
+      "osVersion": UIDevice.current.systemVersion,
+      "metadataSource": "native-platform-1",
       "appVersion": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown",
       "buildNumber": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
     ]
@@ -1213,10 +1499,13 @@ final class ElectronicsClipEngine: NSObject, AVAudioPlayerDelegate {
     }
   }
 
-  func stopAll() {
+  func stopAll(completion: (() -> Void)? = nil) {
     generation.cancel()
     windowGeneration.cancel()
-    queue.async { self.stopActivePlayersLocked() }
+    queue.async {
+      self.stopActivePlayersLocked()
+      if let completion { DispatchQueue.main.async(execute: completion) }
+    }
   }
 
   func handleAppWillResignActive() { stopAll() }

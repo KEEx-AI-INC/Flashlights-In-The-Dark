@@ -21,6 +21,7 @@ android {
     namespace = "ai.keex.flashlights_client"
 
     // SDK / NDK versions come from the Flutter wrapper variables
+    androidResources { noCompress += "zip" }
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -102,3 +103,5 @@ tasks.withType<Copy>().configureEach {
         exclude("flutter_assets/available-sounds/phone-stems/**")
     }
 }
+
+// This concert package intentionally has no Live Tap bank or debug archive.

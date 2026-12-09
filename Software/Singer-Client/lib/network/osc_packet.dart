@@ -83,6 +83,8 @@ class OSCSocket {
   final InternetAddress destination;
   final int destinationPort;
   RawDatagramSocket? _socket;
+  Future<void>? _binding;
+  bool _closed = false;
 
   OSCSocket({
     required this.serverAddress,
@@ -91,13 +93,18 @@ class OSCSocket {
     required this.destinationPort,
   });
 
-  Future<void> _ensureSocket() async {
-    _socket ??= await RawDatagramSocket.bind(
-      serverAddress,
-      serverPort,
-      reuseAddress: true,
-      reusePort: true,
-    );
+  Future<void> _ensureSocket() {
+    if (_closed) return Future.error(StateError('OSC socket closed'));
+    if (_socket != null) return Future.value();
+    if (_binding != null) return _binding!;
+    final work = () async {
+      final socket = await RawDatagramSocket.bind(serverAddress, serverPort,
+        reuseAddress: true, reusePort: true);
+      if (_closed) { socket.close(); throw StateError('OSC socket closed during bind'); }
+      _socket = socket;
+    }();
+    _binding = work;
+    return work.whenComplete(() { _binding = null; });
   }
 
   Future<void> bind() async {
@@ -105,6 +112,7 @@ class OSCSocket {
   }
 
   Future<void> close() async {
+    _closed = true;
     _socket?.close();
     _socket = null;
   }

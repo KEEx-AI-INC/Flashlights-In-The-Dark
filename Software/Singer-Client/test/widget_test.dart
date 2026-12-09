@@ -1,50 +1,31 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:flashlights_client/main.dart';
 
 void main() {
-  testWidgets('Bootstrap screen shows header and refresh button', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('unconnected phone offers reconnect without starting output', (tester) async {
     await tester.pumpWidget(const FlashlightsApp(startNetwork: false));
     await tester.pump();
-
-    expect(find.text('Flashlights'), findsOneWidget);
-    expect(find.text('Finding the conductor'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Try connection again'), 200);
-    expect(find.text('Try connection again'), findsOneWidget);
+    expect(find.text('Flashlights in the Dark'), findsOneWidget);
+    expect(find.text('Waiting to connect'), findsOneWidget);
+    expect(find.byTooltip('Try connection again'), findsOneWidget);
+    expect(find.byTooltip('Stop this phone'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
-
-  testWidgets('phone readiness and test controls fit a compact phone', (
-    tester,
-  ) async {
+  testWidgets('compact phone exposes Fixed Tempo, offline practice and STOP', (tester) async {
     await tester.binding.setSurfaceSize(const Size(375, 667));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const FlashlightsApp(startNetwork: false));
     await tester.pump();
-    await tester.tap(find.byTooltip('Help & setup'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.tap(find.text('Connection & phone checks'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(find.byKey(const Key('phoneReadinessButton')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('phoneReadinessButton')));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Phone checks'), findsOneWidget);
-    expect(find.text('Test light'), findsOneWidget);
-    expect(find.text('Test speaker'), findsOneWidget);
-    expect(find.text('Stop tests'), findsOneWidget);
+    await tester.tap(find.byTooltip('Performance mode and status'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fixed Tempo'), findsOneWidget);
+    expect(find.textContaining('Practice works without the Mac'), findsOneWidget);
+    expect(find.text('Live Tap'), findsNothing);
+    expect(find.text('Enter Live Tap'), findsNothing);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Stop this phone'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Done'));
-    await tester.pump(const Duration(milliseconds: 300));
   });
 }

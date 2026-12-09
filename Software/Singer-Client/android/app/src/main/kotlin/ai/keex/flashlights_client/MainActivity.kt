@@ -17,7 +17,6 @@ import io.flutter.FlutterInjector
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import ai.keex.flashlights_client.KeepAliveService
 import android.net.wifi.WifiManager
 import android.content.Context.WIFI_SERVICE
 import kotlin.math.roundToInt
@@ -47,6 +46,14 @@ class MainActivity : FlutterActivity() {
     private lateinit var primerAudio: ScheduledPrimerEngine
     private lateinit var electronicsAudio: ElectronicsClipManager
     private lateinit var speakerTest: SpeakerTestTone
+    private lateinit var previewPrimerAudio: ScheduledPrimerEngine
+    private lateinit var previewElectronicsAudio: ElectronicsClipManager
+    // Activity lifecycle and all engine completion callbacks are on the main Looper.
+    private var previewForeground = true
+    private var liveAudioOwnsOutput = false
+    private var ownershipGeneration = 0L
+    private var liveDrainCompletedGeneration: Long? = null
+    private var previewDrainInFlight: Pair<Long, MutableList<() -> Unit>>? = null
     private val torchCallback = object : CameraManager.TorchCallback() {
         override fun onTorchModeUnavailable(cameraId: String) {
             TorchAvailability.cameras[cameraId] = false
@@ -60,8 +67,22 @@ class MainActivity : FlutterActivity() {
         override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = checkOutputRoute()
     }
 
+    private fun stopPreview(done: (() -> Unit)? = null) {
+        if (done == null) {
+            if (::previewPrimerAudio.isInitialized) previewPrimerAudio.stopAll()
+            if (::previewElectronicsAudio.isInitialized) previewElectronicsAudio.stopAll()
+            return
+        }
+        var pending = 2
+        val stopped = { if (--pending == 0) done() }
+        previewPrimerAudio.stopAll(stopped)
+        previewElectronicsAudio.stopAll(stopped)
+    }
+
     private fun checkOutputRoute() {
         if (nativeOutputDiagnostics(applicationContext)["outputReady"] != true) {
+            ownershipGeneration++
+            stopPreview()
             if (::primerAudio.isInitialized) primerAudio.stopAll()
             if (::electronicsAudio.isInitialized) electronicsAudio.stopAll()
             if (::speakerTest.isInitialized) speakerTest.stop()
@@ -73,6 +94,8 @@ class MainActivity : FlutterActivity() {
         primerAudio = ScheduledPrimerEngine(applicationContext)
         electronicsAudio = ElectronicsClipManager(applicationContext)
         speakerTest = SpeakerTestTone(applicationContext)
+        previewPrimerAudio = ScheduledPrimerEngine(applicationContext)
+        previewElectronicsAudio = ElectronicsClipManager(applicationContext)
         runCatching {
             (getSystemService(Context.CAMERA_SERVICE) as CameraManager)
                 .registerTorchCallback(torchCallback, Handler(Looper.getMainLooper()))
@@ -103,10 +126,6 @@ class MainActivity : FlutterActivity() {
             "ai.keex.flashlights/client"
         ).setMethodCallHandler { call, result ->
             when (call.method) {
-                "startService" -> {
-                    KeepAliveService.start(this)
-                    result.success(null)
-                }
                 "requestCameraPermission" -> {
                     requestCameraPermission(result)
                 }
@@ -132,98 +151,157 @@ class MainActivity : FlutterActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             "ai.keex.flashlights/audioNative"
         ).setMethodCallHandler { call, result ->
-            when (call.method) {
-                "initializePrimerLibrary" -> {
-                    val assets = call.argument<List<String>>("assets") ?: emptyList()
-                    primerAudio.initialize(assets) { outcome ->
-                        outcome.onSuccess { payload ->
-                            result.success(payload + nativeOutputDiagnostics(applicationContext))
-                        }.onFailure { error ->
-                            result.error("INIT_FAILED", error.message, null)
+            val isPreview = call.method.startsWith("preview/")
+            val method = call.method.removePrefix("preview/")
+            if (isPreview && method !in setOf("initializePrimerLibrary", "initializeElectronicsLibrary",
+                    "prepareElectronicsWindow", "setPerformanceMix", "playPrimerTone", "playEventClip", "stopPrimerTone")) {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            if (isPreview && method != "stopPrimerTone" && (liveAudioOwnsOutput || !previewForeground)) {
+                result.error("PREVIEW_BLOCKED", "Live control owns this phone or the app is backgrounded", null)
+                return@setMethodCallHandler
+            }
+            val primerAudio = if (isPreview) previewPrimerAudio else this.primerAudio
+            val electronicsAudio = if (isPreview) previewElectronicsAudio else this.electronicsAudio
+            fun dispatch() {
+                when (method) {
+                    "initializePrimerLibrary" -> {
+                        val assets = call.argument<List<String>>("assets") ?: emptyList()
+                        primerAudio.initialize(assets) { outcome ->
+                            outcome.onSuccess { payload ->
+                                result.success(payload + nativeOutputDiagnostics(applicationContext))
+                            }.onFailure { error ->
+                                result.error("INIT_FAILED", error.message, null)
+                            }
                         }
                     }
-                }
-                "initializeElectronicsLibrary" -> {
-                    val assets = call.argument<List<String>>("assets") ?: emptyList()
-                    val hashes = call.argument<Map<String, String>>("hashes")
-                        ?: call.argument<Map<String, String>>("assetHashes") ?: emptyMap()
-                    electronicsAudio.initialize(assets, hashes) { outcome ->
-                        outcome.onSuccess { payload ->
-                            result.success(payload + nativeOutputDiagnostics(applicationContext))
-                        }.onFailure { error ->
-                            result.error("INIT_FAILED", error.message, null)
+                    "initializeElectronicsLibrary" -> {
+                        val assets = call.argument<List<String>>("assets") ?: emptyList()
+                        val hashes = call.argument<Map<String, String>>("hashes")
+                            ?: call.argument<Map<String, String>>("assetHashes") ?: emptyMap()
+                        electronicsAudio.initialize(assets, hashes) { outcome ->
+                            outcome.onSuccess { payload ->
+                                result.success(payload + nativeOutputDiagnostics(applicationContext))
+                            }.onFailure { error ->
+                                result.error("INIT_FAILED", error.message, null)
+                            }
                         }
                     }
-                }
-                "prepareElectronicsWindow" -> {
-                    val assets = call.argument<List<String>>("assets") ?: emptyList()
-                    electronicsAudio.prepareWindow(assets) { payload ->
+                    "prepareElectronicsWindow" -> {
+                        val assets = call.argument<List<String>>("assets") ?: emptyList()
+                        electronicsAudio.prepareWindow(assets) { payload ->
+                            result.success(payload + nativeOutputDiagnostics(applicationContext))
+                        }
+                    }
+                    "playPrimerTone" -> {
+                        val fileName = call.argument<String>("fileName")
+                        if (fileName == null) {
+                            result.error("INVALID_ARGUMENTS", "fileName missing", null)
+                            return
+                        }
+                        val volume = (call.argument<Number>("volume") ?: 1.0).toFloat()
+                        val delay = (call.argument<Number>("delaySeconds") ?: 0).toDouble()
+                        val offset = (call.argument<Number>("offsetSeconds") ?: 0).toDouble()
+                        primerAudio.play(fileName, volume, delay, offset) { result.success(it) }
+                    }
+                    "playEventClip" -> {
+                        val offset = (call.argument<Number>("offsetSeconds") ?: 0).toDouble()
+                        val assetKey = call.argument<String>("assetKey")
+                        if (assetKey == null) {
+                            result.error("INVALID_ARGUMENTS", "assetKey missing", null)
+                            return
+                        }
+                        val volume = (call.argument<Number>("volume") ?: 1.0).toFloat()
+                        val startDelayMs = (call.argument<Number>("startDelayMs") ?: 0).toLong()
+                        val requestedStartAtMs = call.argument<Number>("requestedStartAtMs")?.toLong()
+                        electronicsAudio.play(
+                                assetKey,
+                                volume,
+                                startDelayMs,
+                                requestedStartAtMs,
+                                offset,
+                                (call.argument<Number>("fadeInSeconds") ?: 0).toDouble()
+                        ) { payload -> result.success(payload + nativeOutputDiagnostics(applicationContext)) }
+                    }
+                    "setPerformanceMix" -> {
+                        val values = (call.arguments as? Map<*, *>)?.mapNotNull { (k, v) ->
+                            if (k is String && v is Number) k to v.toFloat() else null
+                        }?.toMap() ?: emptyMap()
+                        val required = listOf("master", "electronics", "primers", "cantamus", "metronome", "reference", "strings")
+                        if (required.any { values[it]?.let { v -> !v.isFinite() || v !in 0f..1f } != false }) {
+                            result.error("INVALID_MIX", "Invalid component levels", null)
+                        } else {
+                            val master = values.getValue("master")
+                            primerAudio.setMixGain(master * values.getValue("primers")) {
+                                electronicsAudio.setComponentMix(values.mapValues { master * it.value }) { result.success(true) }
+                            }
+                        }
+                    }
+                    "playTestTone" -> {
+                        val volume = (call.argument<Number>("volume") ?: 0.15).toFloat()
+                        val duration = (call.argument<Number>("durationMs") ?: 500).toInt()
+                        result.success(speakerTest.play(volume, duration))
+                    }
+                    "stopPrimerTone" -> {
+                        if (!isPreview) speakerTest.stop()
+                        val stopGeneration = if (isPreview) ownershipGeneration else ++ownershipGeneration
+                        var pending = 2
+                        val stopped = {
+                            if (--pending == 0) {
+                                if (!isPreview && ownershipGeneration == stopGeneration) liveAudioOwnsOutput = false
+                                result.success(null)
+                            }
+                        }
+                        primerAudio.stopAll(stopped)
+                        electronicsAudio.stopAll(stopped)
+                    }
+                    "outputDiagnostics" -> result.success(nativeOutputDiagnostics(applicationContext))
+                    "diagnostics" -> {
+                        val payload = HashMap(primerAudio.diagnostics())
+                        payload.putAll(electronicsAudio.diagnostics())
                         result.success(payload + nativeOutputDiagnostics(applicationContext))
                     }
+                    else -> result.notImplemented()
                 }
-                "playPrimerTone" -> {
-                    val fileName = call.argument<String>("fileName")
-                    if (fileName == null) {
-                        result.error("INVALID_ARGUMENTS", "fileName missing", null)
-                        return@setMethodCallHandler
-                    }
-                    val volume = (call.argument<Number>("volume") ?: 1.0).toFloat()
-                    val delay = (call.argument<Number>("delaySeconds") ?: 0).toDouble()
-                    val offset = (call.argument<Number>("offsetSeconds") ?: 0).toDouble()
-                    primerAudio.play(fileName, volume, delay, offset) { result.success(it) }
+            }
+            val preparesStandby = method == "prepareElectronicsWindow" && call.argument<Boolean>("standby") == true
+            val claimsLiveOutput = !isPreview && !preparesStandby && method in
+                setOf("prepareElectronicsWindow", "playPrimerTone", "playEventClip", "playTestTone")
+            if (claimsLiveOutput) {
+                if (!previewForeground) {
+                    result.error("OUTPUT_INACTIVE", "Bring Flashlights to the foreground", null)
+                    return@setMethodCallHandler
                 }
-                "playEventClip" -> {
-                    val offset = (call.argument<Number>("offsetSeconds") ?: 0).toDouble()
-                    val assetKey = call.argument<String>("assetKey")
-                    if (assetKey == null) {
-                        result.error("INVALID_ARGUMENTS", "assetKey missing", null)
-                        return@setMethodCallHandler
-                    }
-                    val volume = (call.argument<Number>("volume") ?: 1.0).toFloat()
-                    val startDelayMs = (call.argument<Number>("startDelayMs") ?: 0).toLong()
-                    val requestedStartAtMs = call.argument<Number>("requestedStartAtMs")?.toLong()
-                    electronicsAudio.play(
-                            assetKey,
-                            volume,
-                            startDelayMs,
-                            requestedStartAtMs,
-                            offset,
-                            (call.argument<Number>("fadeInSeconds") ?: 0).toDouble()
-                    ) { payload -> result.success(payload + nativeOutputDiagnostics(applicationContext)) }
-                }
-                "setPerformanceMix" -> {
-                    val values = (call.arguments as? Map<*, *>)?.mapNotNull { (k, v) ->
-                        if (k is String && v is Number) k to v.toFloat() else null
-                    }?.toMap() ?: emptyMap()
-                    val required = listOf("master", "electronics", "primers", "cantamus", "metronome", "reference", "strings")
-                    if (required.any { values[it]?.let { v -> !v.isFinite() || v !in 0f..1f } != false }) {
-                        result.error("INVALID_MIX", "Invalid component levels", null)
+                liveAudioOwnsOutput = true
+                val claimGeneration = ownershipGeneration
+                val launch = {
+                    if (!previewForeground || !liveAudioOwnsOutput || ownershipGeneration != claimGeneration) {
+                        result.error("OUTPUT_CANCELLED", "Live handoff was cancelled", null)
                     } else {
-                        val master = values.getValue("master")
-                        primerAudio.setMixGain(master * values.getValue("primers")) {
-                            electronicsAudio.setComponentMix(values.mapValues { master * it.value }) { result.success(true) }
+                        dispatch()
+                    }
+                }
+                if (liveDrainCompletedGeneration == claimGeneration) {
+                    launch()
+                } else {
+                    val inFlight = previewDrainInFlight
+                    if (inFlight != null && inFlight.first == claimGeneration) {
+                        inFlight.second.add(launch)
+                    } else {
+                        val waits = mutableListOf(launch)
+                        previewDrainInFlight = claimGeneration to waits
+                        stopPreview {
+                            if (previewDrainInFlight?.second === waits) previewDrainInFlight = null
+                            if (previewForeground && liveAudioOwnsOutput && ownershipGeneration == claimGeneration) {
+                                liveDrainCompletedGeneration = claimGeneration
+                            }
+                            for (waiting in waits) waiting()
                         }
                     }
                 }
-                "playTestTone" -> {
-                    val volume = (call.argument<Number>("volume") ?: 0.15).toFloat()
-                    val duration = (call.argument<Number>("durationMs") ?: 500).toInt()
-                    result.success(speakerTest.play(volume, duration))
-                }
-                "stopPrimerTone" -> {
-                    speakerTest.stop()
-                    var pending = 2
-                    val stopped = { if (--pending == 0) result.success(null) }
-                    primerAudio.stopAll(stopped)
-                    electronicsAudio.stopAll(stopped)
-                }
-                "outputDiagnostics" -> result.success(nativeOutputDiagnostics(applicationContext))
-                "diagnostics" -> {
-                    val payload = HashMap(primerAudio.diagnostics())
-                    payload.putAll(electronicsAudio.diagnostics())
-                    result.success(payload + nativeOutputDiagnostics(applicationContext))
-                }
-                else -> result.notImplemented()
+            } else {
+                dispatch()
             }
         }
     }
@@ -320,7 +398,16 @@ class MainActivity : FlutterActivity() {
         pendingCameraPermissionResult = null
     }
 
+    override fun onResume() {
+        super.onResume()
+        previewForeground = true
+    }
+
     override fun onPause() {
+        previewForeground = false
+        ownershipGeneration++
+        liveAudioOwnsOutput = false
+        stopPreview()
         if (::speakerTest.isInitialized) speakerTest.stop()
         if (::primerAudio.isInitialized) primerAudio.stopAll()
         if (::electronicsAudio.isInitialized) electronicsAudio.stopAll()
@@ -329,6 +416,9 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        previewForeground = false
+        ownershipGeneration++
+        liveAudioOwnsOutput = false
         (getSystemService(Context.CAMERA_SERVICE) as CameraManager).unregisterTorchCallback(torchCallback)
         (getSystemService(Context.AUDIO_SERVICE) as AudioManager).unregisterAudioDeviceCallback(outputCallback)
         if (::speakerTest.isInitialized) speakerTest.stop()
@@ -344,6 +434,8 @@ class MainActivity : FlutterActivity() {
         if (::electronicsAudio.isInitialized) {
             electronicsAudio.release()
         }
+        if (::previewPrimerAudio.isInitialized) previewPrimerAudio.release()
+        if (::previewElectronicsAudio.isInitialized) previewElectronicsAudio.release()
         super.onDestroy()
     }
 }

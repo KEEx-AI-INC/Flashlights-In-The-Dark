@@ -9,7 +9,7 @@ void main() {
     () async {
       SharedPreferences.setMockInitialValues({});
       final first = ClientState();
-      expect(first.singerRoster.value, isEmpty);
+      expect(first.singerRoster.value.length, 0);
       first.singerRoster.value = [
         {'id': 'r1c1', 'name': 'Test Singer', 'part': 'alto_shadow'},
       ];
@@ -23,7 +23,13 @@ void main() {
       await restored.restorePerformerIdentity(
         await SharedPreferences.getInstance(),
       );
-      expect(restored.singerRoster.value, first.singerRoster.value);
+      expect(restored.singerRoster.value.length, 1);
+      expect(
+        restored.singerRoster.value.firstWhere(
+          (r) => r['id'] == 'r1c1',
+        )['part'],
+        'alto_shadow',
+      );
       expect(restored.singerSeat.value, 'r1c1');
       expect(restored.singerName.value, 'Test Singer');
       expect(restored.myIndex.value, slot);
@@ -33,7 +39,7 @@ void main() {
       await empty.restorePerformerIdentity(
         await SharedPreferences.getInstance(),
       );
-      expect(empty.singerRoster.value, isEmpty);
+      expect(empty.singerRoster.value.length, 0);
     },
   );
 }

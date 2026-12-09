@@ -1,5 +1,10 @@
+import 'discovery_retry.dart';
+import '../live_tap.dart';
+import '../model/performance_monitor.dart';
 // Copyright © 2025.  MIT-licensed.
 
+import '../local_preview.dart';
+import '../spatial_light_plan.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -323,39 +328,27 @@ class _CueEnvelope {
   }
 }
 
-OSCSocket _createBroadcastSocket({
-  required InternetAddress serverAddress,
-  required int serverPort,
-}) {
-  final socket = OSCSocket(
-    serverAddress: serverAddress,
-    // Use an ephemeral source port for outbound traffic so the dedicated
-    // receive socket remains the sole owner of UDP/9000.
-    serverPort: 0,
-    destination: InternetAddress('255.255.255.255'),
-    destinationPort: serverPort,
-  );
-  socket.bind().then((_) {
-    socket.rawSocket?.broadcastEnabled = true;
-  });
-  return socket;
-}
-
-Future<RawDatagramSocket> _bindReceiveSocket() {
+Future<RawDatagramSocket> _bindReceiveSocket({int port = _oscPort, bool localOnly = false}) {
   return RawDatagramSocket.bind(
-    InternetAddress.anyIPv4,
-    _oscPort,
+    localOnly ? InternetAddress.loopbackIPv4 : InternetAddress.anyIPv4,
+    port,
     reuseAddress: true,
     reusePort: true,
   );
 }
 
 class OscListener {
-  OscListener._();
+  OscListener._() : _testBeatAudioSupported = false, _testDiscoveryPort = null, _beforeDiscoveryCleanup = null;
   static final OscListener instance = OscListener._();
 
   @visibleForTesting
-  OscListener.forTesting();
+  OscListener.forTesting({bool beatAudioSupported = false, int? localDiscoveryPort, Future<void> Function()? beforeDiscoveryCleanup})
+    : _testBeatAudioSupported = beatAudioSupported, _testDiscoveryPort = localDiscoveryPort, _beforeDiscoveryCleanup = beforeDiscoveryCleanup;
+  final Future<void> Function()? _beforeDiscoveryCleanup;
+  final int? _testDiscoveryPort;
+  @visibleForTesting
+  int? get discoveryPortForTesting => _recvSocket?.port;
+  final bool _testBeatAudioSupported;
 
   OSCSocket? _socket;
   RawDatagramSocket? _recvSocket;
@@ -374,7 +367,7 @@ class OscListener {
   String _nativeBeatCapability = "";
 
   Future<void> _requireBeatAudioSupport() async {
-    if (Platform.isIOS) return;
+    if (Platform.isIOS || _testBeatAudioSupported) return;
     final output = await NativeAudio.outputDiagnostics();
     if (!Platform.isAndroid ||
         output?["beatTransportCapability"] != "android-native-monotonic-1") {
@@ -385,13 +378,18 @@ class OscListener {
   double _reportedTorchLevel = 0;
   String _reportedTorchStatus = 'unknown';
 
-  Completer<void>? _rebindCompleter;
-  DateTime? _lastRebindTime;
+  late final DiscoveryRetry _discovery = DiscoveryRetry(_rebindSockets);
+  ValueListenable<String> get discoveryHealth => _discovery.health;
+  bool get discoveryListening => _running && _recvSocket != null && !_discovery.active;
+  int _listenerGeneration = 0;
+  Future<void>? _starting;
+  Future<void>? _stopping;
 
   Future<void> _dispatchQueue = Future<void>.value();
   final CueScheduler _scheduler = CueScheduler();
   int _prepareGeneration = 0;
   String _lastOutputStopReason = '';
+  int _outputStopsPending = 0;
   int _transportEpoch = 0;
   final Map<String, String> _ackStatuses = <String, String>{};
   @visibleForTesting
@@ -418,6 +416,8 @@ class OscListener {
 
   final List<_NetworkEvent> _eventLog = <_NetworkEvent>[];
   static const int _maxLogEntries = 600;
+  // Separate bounded failure history survives routine hello/sync log eviction.
+  final List<Map<String, Object?>> _transportFailures = [];
 
   InternetAddress? _trustedConductorAddress;
   int? _trustedConductorPort;
@@ -492,12 +492,11 @@ class OscListener {
     final localNowMs = DateTime.now().millisecondsSinceEpoch.toDouble();
     final measuredOffsetMs = remoteMs - localNowMs;
     final current = client.clockOffsetMs.value;
-    final nextOffsetMs =
-        current == 0
-            ? measuredOffsetMs
-            : (measuredOffsetMs - current).abs() > 250
-            ? measuredOffsetMs
-            : current + ((measuredOffsetMs - current) * 0.2);
+    final nextOffsetMs = current == 0
+        ? measuredOffsetMs
+        : (measuredOffsetMs - current).abs() > 250
+        ? measuredOffsetMs
+        : current + ((measuredOffsetMs - current) * 0.2);
 
     client.clockOffsetMs.value = nextOffsetMs;
     _lastSyncMode = 'broadcast';
@@ -524,15 +523,15 @@ class OscListener {
     if (_clockStableSamples > 0 && delta.abs() > 50) {
       _clockStableSamples = 0;
       if (active) {
-        unawaited(
-          stopOutputs(reason: 'Clock discontinuity; revalidation required'),
-        );
+        // A new clock estimate does not rewrite native schedules already playing.
+        _record('sync', 'Recalibrating while existing audio continues');
       }
     }
     // Only a stopped phone may establish a new offset. Small running updates
     // slew the estimate; native starts already scheduled remain monotonic.
-    client.clockOffsetMs.value =
-        _clockStableSamples == 0 ? offsetMs : current + delta.clamp(-2.0, 2.0);
+    client.clockOffsetMs.value = _clockStableSamples == 0
+        ? offsetMs
+        : current + delta.clamp(-2.0, 2.0);
     _clockStableSamples++;
     _lastSyncRttMs = rttMs;
     _lastSyncMode = mode;
@@ -623,7 +622,21 @@ class OscListener {
     });
   }
 
+  bool get _performanceContinues => _beatRun?['started'] == true ||
+      (LiveTapController.instance.ownsOutput && LiveTapController.instance.monitorVisible &&
+       !LiveTapController.instance.monitorStopped);
+
   void _unlockConductor({required String reason}) {
+    if (_performanceContinues &&
+        (reason == 'watchdog timeout' || reason == 'conductor heartbeat timeout')) {
+      // Keep the admitted session/identity. Discovery retries must not replace
+      // a running performance or erase an explicit Stop.
+      client.connected.value = false;
+      _clockStableSamples = 0;
+      _lastSyncCalibratedAtMs = null;
+      if (_running) _restartHelloTimer(_fastHelloInterval);
+      return;
+    }
     if (_trustedConductorAddress != null) {
       // Link loss cancels local work, but does not erase an explicit STOP.
       unawaited(stopOutputs(reason: reason));
@@ -654,7 +667,11 @@ class OscListener {
       // Keep the packaged rehearsal roster usable if a Mac is restarted or has
       // not yet sent its private roster revision.
       // Preserve the last controller roster across reconnects.
+      unawaited(LocalPreviewController.instance.invalidateControllerRoute());
       client.claimedSeat.value = '';
+      _assignmentAck = '';
+      _assignmentGeneration++;
+      _assignmentStatus = 'Waiting for controller assignment';
     }
     if (_scheduler.sessionId != showSessionId) {
       _resetCueOrderingState();
@@ -764,9 +781,9 @@ class OscListener {
               DateTime.now().millisecondsSinceEpoch - _lastSyncCalibratedAtMs! >
                   8000)) {
         _clockStableSamples = 0;
-        unawaited(
-          stopOutputs(reason: 'Clock freshness expired; revalidation required'),
-        );
+        // Already scheduled native sound continues; new cues still require
+        // fresh calibration and the same admitted session.
+
       }
       final last = _lastConductorHeartbeat;
       if (last == null) return;
@@ -776,7 +793,7 @@ class OscListener {
     });
   }
 
-  Future<void> _rebindSockets() async {
+  Future<void> _rebindSockets(bool Function() current) async {
     await _recvSubscription?.cancel();
     _recvSubscription = null;
     _socket?.close();
@@ -784,30 +801,42 @@ class OscListener {
     _recvSocket?.close();
     _recvSocket = null;
 
-    _socket = _createBroadcastSocket(
-      serverAddress: InternetAddress.anyIPv4,
-      serverPort: _oscPort,
-    );
-
-    final recv = await _bindReceiveSocket();
+    if (!current() || !_running) return;
+    final outgoing = OSCSocket(serverAddress: InternetAddress.anyIPv4,
+      serverPort: 0, destination: _testDiscoveryPort == null ? InternetAddress('255.255.255.255') : InternetAddress.loopbackIPv4, destinationPort: _testDiscoveryPort == null ? _oscPort : 9);
+    RawDatagramSocket? incoming;
+    try {
+      await outgoing.bind();
+      outgoing.rawSocket?.broadcastEnabled = true;
+      incoming = await _bindReceiveSocket(port: _testDiscoveryPort ?? _oscPort, localOnly: _testDiscoveryPort != null);
+    } catch (_) {
+      await outgoing.close(); incoming?.close(); rethrow;
+    }
+    if (!current() || !_running) { await outgoing.close(); incoming.close(); return; }
+    _socket = outgoing;
+    final recv = incoming;
     recv.broadcastEnabled = true;
     _recvSubscription = recv.listen(
       (event) {
         if (event == RawSocketEvent.read) {
+          if (!current() || !_running) return;
           final dg = recv.receive();
           if (dg == null) return;
           final parsed = _parseMessage(dg.data);
           if (parsed == null) return;
+          _discovery.received();
           _enqueueDispatch(
             _InboundDatagram(
               message: parsed,
               address: dg.address,
               port: dg.port,
             ),
+            current: current,
           );
           return;
         }
 
+        if (!current() || !_running) return;
         if (event == RawSocketEvent.closed ||
             event == RawSocketEvent.readClosed) {
           _record('socket', 'Receive socket closed', <String, Object?>{
@@ -817,12 +846,14 @@ class OscListener {
         }
       },
       onError: (Object error, StackTrace stack) {
+        if (!current() || !_running) return;
         _record('socket', 'Receive socket error', <String, Object?>{
           'error': error.toString(),
         });
         unawaited(_scheduleRebind(reason: 'recv socket error'));
       },
       onDone: () {
+        if (!current() || !_running) return;
         _record('socket', 'Receive socket done');
         unawaited(_scheduleRebind(reason: 'recv socket done'));
       },
@@ -830,55 +861,30 @@ class OscListener {
     _recvSocket = recv;
   }
 
-  Future<void> _scheduleRebind({required String reason}) {
-    if (_rebindCompleter != null) {
-      _record('rebind', 'Rebind already in flight ($reason)');
-      return _rebindCompleter!.future;
-    }
+  Future<void> _scheduleRebind({required String reason}) async {
+    if (!_running) return;
+    final generation = _listenerGeneration;
+    await _discovery.recover();
+    if (_running && generation == _listenerGeneration) _sendHello();
+  }
 
-    final completer = Completer<void>();
-    _rebindCompleter = completer;
-
-    () async {
-      try {
-        final now = DateTime.now();
-        final last = _lastRebindTime;
-        if (last != null) {
-          const minSpacing = Duration(milliseconds: 600);
-          final diff = now.difference(last);
-          if (diff < minSpacing) {
-            await Future<void>.delayed(minSpacing - diff);
-          }
-        }
-
-        _record('rebind', 'Rebinding sockets', <String, Object?>{
-          'reason': reason,
-        });
-        await _rebindSockets();
-        _lastRebindTime = DateTime.now();
-        _record('rebind', 'Rebind complete', <String, Object?>{
-          'reason': reason,
-        });
-
-        if (_running) {
-          _sendHello();
-        }
-
-        completer.complete();
-      } catch (e, st) {
-        _record('rebind', 'Rebind failed', <String, Object?>{
-          'reason': reason,
-          'error': e.toString(),
-        });
-        if (!completer.isCompleted) {
-          completer.completeError(e, st);
-        }
-      } finally {
-        _rebindCompleter = null;
-      }
-    }();
-
-    return completer.future;
+  Future<void> suspendDiscovery() async {
+    _running = false;
+    ++_listenerGeneration;
+    _discovery.cancel(reason: 'Discovery paused · app not active');
+    _helloTimer?.cancel(); _conductorWatchdog?.cancel();
+    _outputStatusTimer?.cancel(); _disconnectTimer?.cancel();
+    client.myIndex.removeListener(_onSlotChanged);
+    client.singerSeat.removeListener(_onIdentityChanged);
+    client.singerPart.removeListener(_onIdentityChanged);
+    final subscription = _recvSubscription; _recvSubscription = null;
+    final incoming = _recvSocket; _recvSocket = null;
+    final outgoing = _socket; _socket = null;
+    incoming?.close();
+    _unlockConductor(reason: 'app left foreground');
+    await _beforeDiscoveryCleanup?.call();
+    await subscription?.cancel();
+    await outgoing?.close();
   }
 
   void _sendBestEffort(
@@ -907,14 +913,17 @@ class OscListener {
     );
   }
 
-  void _enqueueDispatch(_InboundDatagram datagram) {
+  void _enqueueDispatch(_InboundDatagram datagram, {required bool Function() current}) {
+    if (!_running || !current()) return;
     if (datagram.message.address == '/panic/all-stop' ||
         datagram.message.address == '/audio/stop' ||
         datagram.message.address == '/flash/off') {
       unawaited(_dispatch(datagram));
       return;
     }
-    _dispatchQueue = _dispatchQueue.then((_) => _dispatch(datagram)).catchError(
+    _dispatchQueue = _dispatchQueue.then((_) async {
+      if (_running && current()) await _dispatch(datagram);
+    }).catchError(
       (Object error, StackTrace stack) {
         _record('dispatch', 'Dispatch error', <String, Object?>{
           'error': error.toString(),
@@ -1013,6 +1022,8 @@ class OscListener {
         'cueId': envelope.cueId,
         'cueSlot': envelope.slot,
         'currentSlot': client.myIndex.value,
+        'assignmentAcknowledged': _assignmentAck.isNotEmpty,
+        'assignmentStatus': _assignmentStatus,
       });
       return false;
     }
@@ -1152,14 +1163,18 @@ class OscListener {
     }
   }
 
-  Future<void> _applyLightLevel(double level, {bool force = false}) async {
+  Future<void> _applyLightLevel(
+    double level, {
+    bool force = false,
+    String origin = 'legacy-light-output',
+  }) async {
     final clamped = level.clamp(0.0, 1.0).toDouble();
     if (!force && (_lastAppliedLightLevel - clamped).abs() < 0.015) {
       return;
     }
     _lastAppliedLightLevel = clamped;
     client.brightness.value = clamped;
-    await _setTorchLevel(clamped);
+    await _setTorchLevel(clamped, origin: origin);
   }
 
   void _startLightSequence(
@@ -1316,11 +1331,23 @@ class OscListener {
     }
   }
 
-  Future<void> start() async {
-    if (_running) return;
+  Future<void> start() {
+    final stopping = _stopping;
+    if (stopping != null) return stopping.then((_) => start());
+    if (_starting != null) return _starting!;
+    if (_running) return Future.value();
+    final operation = _startListener();
+    _starting = operation;
+    return operation.whenComplete(() { if (identical(_starting, operation)) _starting = null; });
+  }
+
+  Future<void> _startListener() async {
     _running = true;
+    final generation = ++_listenerGeneration;
     _record('lifecycle', 'OSC listener starting');
     client.myIndex.addListener(_onSlotChanged);
+    client.singerSeat.addListener(_onIdentityChanged);
+    client.singerPart.addListener(_onIdentityChanged);
     unawaited(refreshPreparationDiagnostics());
 
     try {
@@ -1339,6 +1366,7 @@ class OscListener {
       rethrow;
     }
 
+    if (!_running || generation != _listenerGeneration) return;
     _startConductorWatchdog();
     _restartHelloTimer(_fastHelloInterval);
     _sendHello();
@@ -1405,11 +1433,22 @@ class OscListener {
     return OSCMessage(address, arguments: List<Object>.from(args));
   }
 
-  Future<void> _setTorchLevel(double level) async {
+  Future<void> _setTorchLevel(
+    double level, {
+    String origin = 'legacy-light-output',
+  }) async {
     final command = ++_torchCommandToken;
     try {
+      final preview = LocalPreviewController.instance;
+      if (level > 0 && (preview.playing || preview.preparing)) {
+        await preview.takeLiveControl();
+        if (command != _torchCommandToken) return;
+      }
       try {
-        await _torchChannel.invokeMethod('setTorchLevel', level);
+        await _torchChannel.invokeMethod(
+          'setTorchLevel',
+          torchLevelChannelArguments(level, isIOS: Platform.isIOS, origin: origin),
+        );
       } on MissingPluginException {
         if (command != _torchCommandToken) return;
         if (level > 0) {
@@ -1456,7 +1495,7 @@ class OscListener {
       );
     }
     _cancelLightSequence(reason: 'manual torch control');
-    await _applyLightLevel(level, force: true);
+    await _applyLightLevel(level, force: true, origin: 'manual-torch');
   }
 
   bool _tryHandleConductorHello(_InboundDatagram datagram) {
@@ -1550,13 +1589,64 @@ class OscListener {
       return;
     }
 
+    if (message.address == '/device/assign') {
+      final args = message.arguments;
+      if (args.length != 4 ||
+          args[0] != _lockedShowSessionId ||
+          args[1] != client.deviceId.value ||
+          args[2] is! int ||
+          (args[2] as int) < 1 ||
+          (args[2] as int) > 75 ||
+          args[3] is! String ||
+          (args[3] as String).isEmpty) {
+        return;
+      }
+      if (_assignmentAck != args[3] || client.myIndex.value != args[2]) {
+        final generation = ++_assignmentGeneration;
+        final previewStopped = LocalPreviewController.instance
+            .invalidateControllerRoute();
+        var stoppedSuccessfully = false;
+        await stopOutputs(
+          reason: 'device assignment changed',
+          report: (value) => stoppedSuccessfully = value,
+        );
+        await previewStopped;
+        if (generation != _assignmentGeneration ||
+            args[0] != _lockedShowSessionId ||
+            args[1] != client.deviceId.value ||
+            !_isTrustedSender(datagram)) {
+          return;
+        }
+        if (!stoppedSuccessfully || _reportedTorchStatus == 'failed') {
+          _assignmentStatus = 'Assignment blocked: outputs could not stop';
+          return;
+        }
+        client.myIndex.value = args[2] as int;
+        _assignmentAck = args[3] as String;
+        _assignmentStatus = 'Device route ${client.myIndex.value} acknowledged';
+        _record('assignment', 'Acknowledged session device route');
+      }
+      _sendHello();
+      return;
+    }
     if (message.address == '/roster/claim') {
       final args = message.arguments;
       if (args.length == 3 &&
           args[0] == _lockedShowSessionId &&
           args[1] == client.singerSeat.value &&
           args[2] is String) {
-        client.claimedSeat.value = args[2] as String;
+        if (client.claimedSeat.value != args[2]) {
+          final generation = ++_assignmentGeneration;
+          await Future.wait([
+            LocalPreviewController.instance.invalidateControllerRoute(),
+            stopOutputs(reason: 'physical seat assignment changed'),
+          ]);
+          if (generation == _assignmentGeneration &&
+              args[0] == _lockedShowSessionId &&
+              args[1] == client.singerSeat.value) {
+            client.claimedSeat.value = args[2] as String;
+          }
+        }
       }
       return;
     }
@@ -1569,10 +1659,9 @@ class OscListener {
         try {
           final decoded = jsonDecode(args[1] as String);
           if (decoded is List && decoded.length <= 100) {
-            final rows =
-                decoded
-                    .map((row) => Map<String, String>.from(row as Map))
-                    .toList();
+            final rows = decoded
+                .map((row) => Map<String, String>.from(row as Map))
+                .toList();
             if (rows.every(
               (row) =>
                   row.containsKey('id') &&
@@ -1612,8 +1701,9 @@ class OscListener {
             envelope.showSessionId != _lockedShowSessionId) {
           return;
         }
-        _lastProcessedSeq =
-            envelope.seq > _lastProcessedSeq ? envelope.seq : _lastProcessedSeq;
+        _lastProcessedSeq = envelope.seq > _lastProcessedSeq
+            ? envelope.seq
+            : _lastProcessedSeq;
       } else {
         _markConductorHeartbeat();
       }
@@ -1629,6 +1719,16 @@ class OscListener {
           seq: envelope.seq,
           status: succeeded ? 'stopped' : 'failed',
         );
+      }
+      return;
+    }
+
+    if (LiveTapController.instance.ownsOutput && const {
+      '/test/control', '/prepare', '/flash/on', '/event/trigger', '/audio/play', '/mic/record',
+    }.contains(message.address)) {
+      final envelope = _CueEnvelope.fromOsc(message);
+      if (envelope != null && _validateEnvelope(envelope, datagram, requiresSlot: true)) {
+        _sendAck(cueId: envelope.cueId, seq: envelope.seq, status: 'failed', detail: 'Live Tap owns phone output');
       }
       return;
     }
@@ -1681,6 +1781,9 @@ class OscListener {
     }
     void ack(String status, [String detail = '']) =>
         _sendAck(cueId: e.cueId, seq: e.seq, status: status, detail: detail);
+    int? monitorGeneration;
+    bool monitorCommand = false;
+    String diagnosticAction = 'invalid';
     try {
       if (e.payload.length != 2 ||
           e.payload[0] != 'beat-rehearsal-1' ||
@@ -1692,6 +1795,44 @@ class OscListener {
         jsonDecode(e.payload[1] as String) as Map,
       );
       final action = request['action'];
+      if (['prepare', 'go', 'stop', 'mix'].contains(action)) {
+        diagnosticAction = action as String;
+      }
+      if (action == 'tapOffer') {
+        if (!LiveTapController.instance.supported) {
+          throw UnsupportedError('This phone uses Fixed Tempo.');
+        }
+        final offer = Map<String, dynamic>.from(request['offer'] as Map);
+        final identity = Map<String, dynamic>.from(offer['identity'] as Map);
+        if (identity['deviceID'] != client.deviceId.value || identity['slot'] != client.myIndex.value ||
+            identity['seatID'] != client.claimedSeat.value || client.claimedSeat.value.isEmpty ||
+            (offer['sessionID'] as String).toLowerCase() != _lockedShowSessionId?.toLowerCase()) {
+          final mismatches = <String>[
+            if (identity['deviceID'] != client.deviceId.value) 'device',
+            if (identity['slot'] != client.myIndex.value) 'route',
+            if (client.claimedSeat.value.isEmpty) 'seat not yet claimed'
+            else if (identity['seatID'] != client.claimedSeat.value) 'seat',
+            if ((offer['sessionID'] as String).toLowerCase() != _lockedShowSessionId?.toLowerCase()) 'session',
+          ];
+          throw StateError('Live Tap invitation mismatch: ${mismatches.join(', ')}');
+        }
+        final generation = _assignmentGeneration;
+        final seat = client.singerSeat.value;
+        final part = client.singerPart.value;
+        bool current() => generation == _assignmentGeneration &&
+            client.singerSeat.value == seat && client.singerPart.value == part &&
+            identity['deviceID'] == client.deviceId.value &&
+            identity['slot'] == client.myIndex.value &&
+            identity['seatID'] == client.claimedSeat.value &&
+            client.claimedSeat.value.isNotEmpty &&
+            (offer['sessionID'] as String).toLowerCase() == _lockedShowSessionId?.toLowerCase() &&
+            localAdmissionStatus()['admitted'] == true;
+        await LiveTapController.instance.acceptAuthorizedOffer(datagram.address.address, offer,
+            admissionCurrent: current);
+        ack('accepted', 'Assigned invitation received; preparing silently');
+        return;
+      }
+      monitorCommand = ['prepare', 'go', 'stop'].contains(action);
       if (action == 'mix') {
         await _requireBeatAudioSupport();
         final levels = <String, double>{};
@@ -1710,7 +1851,11 @@ class OscListener {
           }
           levels[key] = value.toDouble();
         }
-        await NativeAudio.setPerformanceMix(levels);
+        if (LiveTapController.instance.ownsOutput) {
+          await LiveTapController.instance.setMix(levels);
+        } else {
+          await NativeAudio.setPerformanceMix(levels);
+        }
         ack('accepted', 'Phone mix applied');
         return;
       }
@@ -1724,8 +1869,10 @@ class OscListener {
         ack('stopped');
         return;
       }
+      LiveTapController.instance.requireLegacyOutput();
       if (_scheduler.stopped) throw StateError('Emergency STOP is latched');
       if (action == 'prepare') {
+        client.performanceMonitor.preparing(request['run'] as String? ?? '');
         await _requireBeatAudioSupport();
         var cleared = false;
         await stopOutputs(
@@ -1734,6 +1881,7 @@ class OscListener {
         );
         if (!cleared) throw StateError('Previous output did not stop');
         final token = _scheduler.generation, session = _scheduler.sessionId;
+        monitorGeneration = token;
         ack('preparing');
         final bytes = await rootBundle.load(
           Platform.isAndroid
@@ -1758,6 +1906,11 @@ class OscListener {
         }
         final seat = (package['seats'] as Map)[request['seat']];
         if (seat is! Map) throw StateError('Choose a valid singer seat');
+        final resolvedLights = await SpatialLightPlan.resolve(
+          request,
+          seat['lights'] as List,
+          rootBundle,
+        );
         final route = request['route'];
         if (!['left', 'stereo', 'right', 'off'].contains(route)) {
           throw StateError('Invalid electronics route');
@@ -1774,13 +1927,12 @@ class OscListener {
           });
         }
         final stems = package['stems'] as Map? ?? {};
-        for (final entry
-            in {
-              'cantamus': lane,
-              'metronome': 'metronome',
-              'reference': 'reference',
-              'strings': 'strings',
-            }.entries) {
+        for (final entry in {
+          'cantamus': lane,
+          'metronome': 'metronome',
+          'reference': 'reference',
+          'strings': 'strings',
+        }.entries) {
           if (stems[entry.value] is Map) {
             audios.add({
               ...Map<String, dynamic>.from(stems[entry.value] as Map),
@@ -1795,12 +1947,14 @@ class OscListener {
               for (final a in audios)
                 a['file'] as String: a['sha256'] as String,
             },
+            standby: true,
           );
           await NativeAudio.prepareWindow(
             audios.map((a) => a['file'] as String).toList(),
+            standby: true,
           );
         }
-        await NativeAudio.preparePrimers();
+        await NativeAudio.preparePrimers(standby: true);
         final output = await NativeAudio.outputDiagnostics();
         if (output?['outputReady'] != true) {
           throw StateError('Built-in speaker is not ready');
@@ -1808,14 +1962,25 @@ class OscListener {
         if (!_scheduler.isCurrent(token, session)) {
           throw StateError('Preparation cancelled');
         }
+        LocalPreviewController.instance.rememberControllerRoute(
+          seat: request['seat'] as String,
+          lane: lane,
+          route: route as String,
+          lightPlan: resolvedLights.plan,
+          lightLane: resolvedLights.lane,
+        );
         _beatRun = {
           ...request,
           'package': package,
           'audios': audios,
+          'lightFrames': resolvedLights.frames,
           'generation': token,
           'session': session,
         };
-        client.testMode.value = true;
+        // Prepared assets do not own the speaker. Private practice remains
+        // available until a live GO (or an explicit diagnostic) takes control.
+        client.testMode.value = false;
+        client.performanceMonitor.prepared(request['run'] as String? ?? '');
         ack('accepted');
         return;
       }
@@ -1838,8 +2003,8 @@ class OscListener {
       }
       final requestedPosition = request['position'];
       if (requestedPosition != null) {
-        final duration =
-            ((run['package'] as Map)['duration'] as num).toDouble();
+        final duration = ((run['package'] as Map)['duration'] as num)
+            .toDouble();
         if (requestedPosition is! num ||
             !requestedPosition.isFinite ||
             requestedPosition < 0 ||
@@ -1851,6 +2016,19 @@ class OscListener {
       final start = (request['startAt'] as num).toDouble();
       if (!cueTimestampIsFresh(e.sentAtMs.toDouble(), startAtMs: start)) {
         throw StateError('Stale start');
+      }
+      // Drain private audio and visualization before scheduling ANY live
+      // output, including light-only routes. Compute lead after the handoff.
+      client.performanceMonitor.set(
+        PhonePerformancePhase.preparing,
+        'Accepting the Mac’s start cue. Keep this screen open.',
+      );
+      await LocalPreviewController.instance.takeLiveControl();
+      if (!_scheduler.isCurrent(
+        run['generation'] as int,
+        run['session'] as String?,
+      )) {
+        return;
       }
       final delay = playbackDelayForStartAtMs(start);
       double offset(String key) {
@@ -1922,8 +2100,7 @@ class OscListener {
         ack('failed', error.toString());
       }
 
-      final frames =
-          ((package['seats'] as Map)[run['seat']] as Map)['lights'] as List;
+      final frames = run['lightFrames'] as List;
       double initial = 0;
       for (final frame in frames) {
         final at = (frame[0] as num).toDouble(),
@@ -1957,8 +2134,8 @@ class OscListener {
                           item['seconds'])
                       as num)
                   .toDouble();
-          final landmark =
-              (package['primerAttackLandmarkSeconds'] as num? ?? 0).toDouble();
+          final landmark = (package['primerAttackLandmarkSeconds'] as num? ?? 0)
+              .toDouble();
           if (at + landmark < position || item['lane'] != run['lane']) continue;
           final sampleOffset = at < position ? position - at : 0.0;
           final effectiveAt = at < position ? position : at;
@@ -1994,9 +2171,36 @@ class OscListener {
                 : (lightOffset > 0 ? lightOffset : 0)),
         () => unawaited(stopOutputs(reason: 'rehearsal end')),
       );
+      client.performanceMonitor.scheduled(
+        run['run'] as String,
+        delay - clock.elapsed,
+      );
+      schedule(
+        position,
+        () => client.performanceMonitor.performing(run['run'] as String),
+        catchUp: true,
+      );
       ack('scheduled');
       _sendHello();
     } catch (error) {
+      final failure = <String, Object?>{
+        'timestamp': DateTime.now().toUtc().toIso8601String(),
+        'action': diagnosticAction,
+        'reason': transportFailureReason(error),
+        'generation': _scheduler.generation,
+      };
+      _transportFailures.add(failure);
+      if (_transportFailures.length > 64) _transportFailures.removeAt(0);
+      _record('transport', 'Controller command failed', failure);
+      if (monitorCommand &&
+          client.performanceMonitor.phase != PhonePerformancePhase.error &&
+          (monitorGeneration == null ||
+              monitorGeneration == _scheduler.generation)) {
+        client.performanceMonitor.set(
+          PhonePerformancePhase.error,
+          'This phone could not accept the controller cue. Ask the operator to check it.',
+        );
+      }
       ack('failed', error.toString());
     }
   }
@@ -2016,10 +2220,9 @@ class OscListener {
         cueId: envelope.cueId,
         seq: envelope.seq,
         status: 'rejected',
-        detail:
-            _scheduler.stopped
-                ? 'Phone STOP is latched. Start a fresh session.'
-                : 'Diagnostic command is invalid or outside the clock freshness window.',
+        detail: _scheduler.stopped
+            ? 'Phone STOP is latched. Start a fresh session.'
+            : 'Diagnostic command is invalid or outside the clock freshness window.',
       );
       return;
     }
@@ -2152,8 +2355,9 @@ class OscListener {
 
     try {
       _scheduler.cancel();
+      await LiveTapController.instance.stop('Controller blackout');
       _cancelLightSequence(reason: 'direct /flash/off');
-      await _applyLightLevel(0.0, force: true);
+      await _applyLightLevel(0.0, force: true, origin: 'controller-blackout');
       _sendAck(cueId: envelope.cueId, seq: envelope.seq);
     } catch (e) {
       _record('torch', 'Torch off cue failed', <String, Object?>{
@@ -2230,14 +2434,15 @@ class OscListener {
     final slot = client.myIndex.value;
     final wantsAudio = componentMode != _EventTriggerComponentMode.lightingOnly;
     final wantsLighting = componentMode != _EventTriggerComponentMode.audioOnly;
-    final primerAssignment =
-        wantsAudio && kPrimerPlaybackEnabled
-            ? client.assignmentForSlot(event, slot)
-            : null;
-    final electronicsAssignment =
-        wantsAudio ? client.electronicsForSlot(event, slot) : null;
-    final lightingAssignment =
-        wantsLighting ? client.lightingForSlot(event, slot) : null;
+    final primerAssignment = wantsAudio && kPrimerPlaybackEnabled
+        ? client.assignmentForSlot(event, slot)
+        : null;
+    final electronicsAssignment = wantsAudio
+        ? client.electronicsForSlot(event, slot)
+        : null;
+    final lightingAssignment = wantsLighting
+        ? client.lightingForSlot(event, slot)
+        : null;
     if (primerAssignment == null &&
         electronicsAssignment == null &&
         lightingAssignment == null) {
@@ -2336,8 +2541,9 @@ class OscListener {
     final delay = playbackDelayForStartAtMs(startAtMs);
     final cueReceivedAtMs = DateTime.now().millisecondsSinceEpoch.toDouble();
     final primerFile = resolvePrimerAudioPlayFile(file);
-    final bundledAssetKey =
-        primerFile == null ? resolveBundledAudioPlayAssetKey(file) : null;
+    final bundledAssetKey = primerFile == null
+        ? resolveBundledAudioPlayAssetKey(file)
+        : null;
 
     if (primerFile != null && !kPrimerPlaybackEnabled) {
       _record('audio', 'Ignoring direct primer cue', <String, Object?>{
@@ -2409,21 +2615,11 @@ class OscListener {
   }
 
   Future<void> _handleSetSlot(_InboundDatagram datagram) async {
-    final args = datagram.message.arguments;
-    if (args.isEmpty || args[0] is! int) {
-      return;
-    }
-
-    final newSlot = args[0] as int;
-    if (newSlot != client.myIndex.value) {
-      client.myIndex.value = newSlot;
-      _setCueRoutingIssue(null);
-      _record('slot', 'Updated listening slot', <String, Object?>{
-        'slot': newSlot,
-      });
-      _sendAck();
-      _sendHello();
-    }
+    // Legacy unacknowledged changes cannot alter a device-owned route.
+    _record(
+      'assignment',
+      'Ignored legacy set-slot; requires device assignment',
+    );
   }
 
   Future<void> _handleMicRecord(_InboundDatagram datagram) async {
@@ -2502,51 +2698,146 @@ class OscListener {
     );
   }
 
+  /// Read-only pairing evidence, not native audio READY or a reservation.
+  /// Later route/session changes continue to request STOP normally.
+  Map<String, Object> localAdmissionStatus({DateTime? now}) {
+    final controllerTrusted =
+        _trustedConductorAddress != null &&
+        _trustedConductorPort != null &&
+        (_lockedShowSessionId?.isNotEmpty ?? false) &&
+        _lockedShowSessionId == _scheduler.sessionId;
+    final heartbeatAge = _lastConductorHeartbeat == null
+        ? null
+        : (now ?? DateTime.now()).difference(_lastConductorHeartbeat!);
+    final heartbeatFresh = heartbeatAge != null &&
+        !heartbeatAge.isNegative && heartbeatAge < _conductorTimeout;
+    final routeAcknowledged = _assignmentAck.isNotEmpty &&
+        client.myIndex.value >= 1 && client.myIndex.value <= 75;
+    final seatClaimed = client.singerSeat.value.isNotEmpty &&
+        client.claimedSeat.value.isNotEmpty;
+    final readyForLocalLifecycle = controllerTrusted && heartbeatFresh &&
+        routeAcknowledged && _outputStopsPending == 0;
+    return {
+      'discoveryListening': discoveryListening,
+      'discoveryRecovering': _discovery.active,
+      'liveTapOwnsOutput': LiveTapController.instance.ownsOutput,
+      'clockStableSamples': _clockStableSamples,
+      'clockAgeMs': _lastSyncCalibratedAtMs == null ? -1 : DateTime.now().millisecondsSinceEpoch - _lastSyncCalibratedAtMs!,
+      'controllerTrusted': controllerTrusted,
+      'heartbeatFresh': heartbeatFresh,
+      'routeAcknowledged': routeAcknowledged,
+      'seatClaimed': seatClaimed,
+      'outputStopsPending': _outputStopsPending,
+      'readyForLocalLifecycle': readyForLocalLifecycle,
+      'admitted': readyForLocalLifecycle && seatClaimed,
+    };
+  }
+
+  Future<void> enterLiveTap() async {
+    await LiveTapController.instance.enter(stopExisting: () async {
+      // Revoke fixed-tempo readiness before any asynchronous output drain. Its
+      // intentionally stopped native window cannot authorize or fail Live Tap.
+      // An earlier in-flight fixed preparation must not restore that readiness.
+      _prepareGeneration++;
+      client.preparation.value = PreparationState(
+        showHash: client.runtimePackage.value?.showHash ?? '',
+        issue: 'Live Tap owns output. Exit and prepare a fresh fixed-tempo run.',
+      );
+      await LocalPreviewController.instance.takeLiveControl();
+      var stopped = false;
+      await stopOutputs(stopLiveTap: false, reason: 'Entering Live Tap', report: (ok) => stopped = ok);
+      if (!stopped) throw StateError('Could not confirm all previous outputs stopped');
+    });
+  }
+
   Future<void> stopOutputs({
+    bool stopLiveTap = true,
     bool latch = false,
     required String reason,
     void Function(bool)? report,
   }) async {
-    var succeeded = true;
-    _beatRun = null;
-    _lastOutputStopReason = reason;
-    client.testMode.value = false;
-    _scheduler.cancel(latch: latch);
-    _prepareGeneration++;
-    client.stopped.value = _scheduler.stopped;
-    _playbackToken++;
-    _audioResetTimer?.cancel();
-    for (final timer in _primerDedupTimers.values) {
-      timer.cancel();
-    }
-    _primerDedupTimers.clear();
-    _cancelLightSequence(reason: reason);
-    client.brightness.value = 0;
-    client.audioPlaying.value = false;
-    if (latch) {
-      client.preparation.value = PreparationState(
-        status: 'failed',
-        showHash: client.runtimePackage.value?.showHash ?? '',
-        issue: 'Stopped. Start a fresh session and prepare on the Mac.',
-      );
-    }
-    await Future.wait<void>([
-      _setTorchLevel(0).catchError((Object error) {
-        succeeded = false;
-        _record('torch', 'Stop could not verify torch off', {
-          'error': '$error',
+    _outputStopsPending++;
+    try {
+      var succeeded = true;
+      if (LiveTapController.instance.ownsOutput) {
+        _record('live-tap-stop', 'Output stop requested while Live Tap owns output', {
+          'reason': liveTapStopReasonCategory(reason),
+          'stopLiveTap': stopLiveTap,
+          'latch': latch,
         });
-      }),
-      NativeAudio.stopPrimerTone().catchError((Object error) {
-        succeeded = false;
-        _record('audio', 'Native stop failed', {'error': '$error'});
-      }),
-    ]);
-    report?.call(succeeded);
-    _sendHello();
+      }
+      final monitorPhase = client.performanceMonitor.phase;
+      final monitorStop =
+          reason != 'prepare beat rehearsal' &&
+          monitorPhase != PhonePerformancePhase.idle;
+      if (monitorStop) {
+        client.performanceMonitor.set(
+          PhonePerformancePhase.stopping,
+          'Cancelling cues and stopping this phone’s outputs.',
+        );
+      }
+      final monitorRevision = client.performanceMonitor.revision;
+      _beatRun = null;
+      _lastOutputStopReason = reason;
+      client.testMode.value = false;
+      _scheduler.cancel(latch: latch);
+      _prepareGeneration++;
+      client.stopped.value = _scheduler.stopped;
+      _playbackToken++;
+      _audioResetTimer?.cancel();
+      for (final timer in _primerDedupTimers.values) {
+        timer.cancel();
+      }
+      _primerDedupTimers.clear();
+      _cancelLightSequence(reason: reason);
+      client.brightness.value = 0;
+      client.audioPlaying.value = false;
+      if (latch) {
+        client.preparation.value = PreparationState(
+          status: 'failed',
+          showHash: client.runtimePackage.value?.showHash ?? '',
+          issue: 'Stopped. Start a fresh session and prepare on the Mac.',
+        );
+      }
+      await Future.wait<void>([
+        if (stopLiveTap)
+          LiveTapController.instance.stop(reason).catchError((Object error) {
+            succeeded = false;
+          }),
+        _setTorchLevel(
+          0,
+          origin: 'stop:${liveTapStopReasonCategory(reason)}',
+        ).catchError((Object error) {
+          succeeded = false;
+          _record('torch', 'Stop could not verify torch off', {
+            'error': '$error',
+          });
+        }),
+        NativeAudio.stopPrimerTone().catchError((Object error) {
+          succeeded = false;
+          _record('audio', 'Native stop failed', {'error': '$error'});
+        }),
+      ]);
+      if (client.performanceMonitor.revision == monitorRevision &&
+          (monitorStop ||
+              !succeeded && monitorPhase != PhonePerformancePhase.idle)) {
+        client.performanceMonitor.stopped(reason, failed: !succeeded);
+      }
+      report?.call(succeeded);
+      _sendHello();
+    } finally {
+      _outputStopsPending--;
+    }
+  }
+
+  void _onIdentityChanged() {
+    ++_assignmentGeneration;
+    client.claimedSeat.value = '';
+    unawaited(stopOutputs(reason: 'Singer identity changed'));
   }
 
   void _onSlotChanged() {
+    unawaited(LocalPreviewController.instance.invalidateControllerRoute());
     unawaited(stopOutputs(reason: 'seat changed'));
     client.preparation.value = PreparationState(
       showHash: client.runtimePackage.value?.showHash ?? '',
@@ -2567,6 +2858,18 @@ class OscListener {
     final output = await NativeAudio.outputDiagnostics();
     await NativeAudio.diagnostics();
     _nativeBeatCapability = output?['beatTransportCapability'] as String? ?? '';
+    _nativePlatformMetadata = {};
+    if (output?['metadataSource'] == 'native-platform-1') {
+      for (final key in ['detectedModel', 'osVersion']) {
+        final value = output?[key];
+        if (value is String && value.trim().isNotEmpty && value.length <= 128) {
+          _nativePlatformMetadata[key] = value.trim();
+        }
+      }
+      if (_nativePlatformMetadata.isNotEmpty) {
+        _nativePlatformMetadata['metadataSource'] = 'native-platform-1';
+      }
+    }
     final version = output?['appVersion'];
     final build = output?['buildNumber'];
     if (version is String && build is String) {
@@ -2662,12 +2965,11 @@ class OscListener {
         );
       }
       final slot = client.myIndex.value;
-      final required =
-          client.eventRecipes.value
-              .map((event) => client.electronicsForSlot(event, slot)?.sample)
-              .whereType<String>()
-              .toSet()
-              .toList();
+      final required = client.eventRecipes.value
+          .map((event) => client.electronicsForSlot(event, slot)?.sample)
+          .whereType<String>()
+          .toSet()
+          .toList();
       if (required.any(
         (asset) => !package.requiredAudioAssets.contains(asset),
       )) {
@@ -2681,13 +2983,12 @@ class OscListener {
       if (!current()) return;
       final events = client.eventRecipes.value;
       final selected = events.indexWhere((event) => event.id == eventId);
-      final window =
-          events
-              .skip(selected)
-              .take(2)
-              .map((event) => client.electronicsForSlot(event, slot)?.sample)
-              .whereType<String>()
-              .toList();
+      final window = events
+          .skip(selected)
+          .take(2)
+          .map((event) => client.electronicsForSlot(event, slot)?.sample)
+          .whereType<String>()
+          .toList();
       await NativeAudio.prepareWindow(window);
       if (!current()) return;
       await refreshPreparationDiagnostics(loadPackage: false);
@@ -2778,11 +3079,13 @@ class OscListener {
     _helloTimer = Timer.periodic(interval, (_) => _sendHello());
   }
 
-  void _sendHello() {
-    final socket = _socket;
-    if (socket == null) return;
+  Map<String, String> _nativePlatformMetadata = {};
+  String _assignmentAck = '';
+  int _assignmentGeneration = 0;
+  String _assignmentStatus = 'Waiting for controller assignment';
 
-    final msg = OSCMessage(
+  OSCMessage _helloMessage() {
+    return OSCMessage(
       '/hello',
       arguments: <Object>[
         client.myIndex.value,
@@ -2800,15 +3103,20 @@ class OscListener {
           'seat': client.singerSeat.value,
           'name': client.singerName.value,
           'part': client.singerPart.value,
-          'platform':
-              Platform.isIOS
-                  ? 'iOS'
-                  : Platform.isAndroid
-                  ? 'Android'
-                  : 'Other',
+          'platform': Platform.isIOS
+              ? 'iOS'
+              : Platform.isAndroid
+              ? 'Android'
+              : 'Other',
           'model': client.phoneModelNote.value,
+          ..._nativePlatformMetadata,
           'resilience': 'available-ensemble-1',
+          'assignment': 'device-route-1',
+          'lightRouting': SpatialLightPlan.version,
+          'assignmentAck': _assignmentAck,
           'beatAudio': _nativeBeatCapability,
+          'liveTap': LiveTapController.instance.supported ? 'flock-live-tap-wire-1.2.1' : 'unsupported',
+          'liveTapMode': LiveTapController.instance.ownsOutput ? 'exclusive' : 'off',
           'beatRun': _beatRun?['run'] as String? ?? '',
           'beatStarted': '${_beatRun?['started'] == true}',
           'clockReady':
@@ -2816,6 +3124,16 @@ class OscListener {
         }),
       ],
     );
+  }
+
+  @visibleForTesting
+  OSCMessage helloMessageForTesting() => _helloMessage();
+
+  void _sendHello() {
+    final socket = _socket;
+    if (socket == null) return;
+
+    final msg = _helloMessage();
 
     final conductor = _trustedConductorAddress;
     final conductorPort = _trustedConductorPort;
@@ -2953,6 +3271,8 @@ class OscListener {
       'outOfOrderDropped': _outOfOrderDropped,
       'lastProcessedSeq': _lastProcessedSeq,
       'currentSlot': client.myIndex.value,
+      'assignmentAcknowledged': _assignmentAck.isNotEmpty,
+      'assignmentStatus': _assignmentStatus,
       'cueRoutingIssue': client.cueRoutingIssue.value,
       'lastAcceptedCueAddress': _lastAcceptedCueAddress,
       'lastAcceptedCueId': _lastAcceptedCueId,
@@ -2974,6 +3294,8 @@ class OscListener {
       'pendingStarts': _scheduler.pendingCount,
       'stopLatched': _scheduler.stopped,
       'helloIntervalSeconds': _currentHelloInterval.inSeconds,
+      'transportFailures':
+          _transportFailures.map(Map<String, Object?>.from).toList(),
       'events': _eventLog.map((e) => e.toJson()).toList(growable: false),
     };
   }
@@ -2982,11 +3304,24 @@ class OscListener {
     return jsonEncode(networkDiagnosticsSnapshot());
   }
 
-  Future<void> stop() async {
+  Future<void> stop() {
+    if (_stopping != null) return _stopping!;
+    final operation = _stopListener();
+    _stopping = operation;
+    return operation.whenComplete(() { if (identical(_stopping, operation)) _stopping = null; });
+  }
+
+  Future<void> _stopListener() async {
+    // Revoke output immediately; socket teardown must never delay STOP.
+    final outputStop = stopOutputs(latch: true, reason: 'listener stopped');
+    final cleanup = suspendDiscovery();
+    await outputStop;
+    await cleanup;
     _outputStatusTimer?.cancel();
     _running = false;
     client.myIndex.removeListener(_onSlotChanged);
-    await stopOutputs(latch: true, reason: 'listener stopped');
+    client.singerSeat.removeListener(_onIdentityChanged);
+    client.singerPart.removeListener(_onIdentityChanged);
     await _recvSubscription?.cancel();
     _recvSubscription = null;
 
@@ -3039,6 +3374,11 @@ class OscListener {
 
   @visibleForTesting
   void disposeForTesting() {
+    ++_listenerGeneration;
+    _discovery.cancel();
+    unawaited(_recvSubscription?.cancel());
+    _recvSocket?.close();
+    unawaited(_socket?.close());
     _outputStatusTimer?.cancel();
     _running = false;
     _scheduler.cancel();
@@ -3051,4 +3391,63 @@ class OscListener {
       timer.cancel();
     }
   }
+}
+
+/// The iOS handler understands origin metadata; Android keeps its numeric API.
+@visibleForTesting
+Object torchLevelChannelArguments(
+  double level, {
+  required bool isIOS,
+  String origin = 'legacy-light-output',
+}) => isIOS ? <String, Object>{'level': level, 'origin': origin} : level;
+
+/// Bounded local categories only; never copy a network payload or identity.
+@visibleForTesting
+String liveTapStopReasonCategory(String reason) {
+  const known = {
+    'Entering Live Tap',
+    'new session',
+    'device assignment changed',
+    'physical seat assignment changed',
+    'seat changed',
+    'watchdog timeout',
+    'app left foreground',
+    'listener stopped',
+    'panic/all-stop',
+    'audio/stop',
+    'rehearsal stop',
+    'rehearsal end',
+    'Clock freshness expired; revalidation required',
+    'Clock discontinuity; revalidation required',
+    'audio output failed',
+    'rehearsal output failure',
+  };
+  if (known.contains(reason)) return reason;
+  if (reason.startsWith('phone output readiness lost:')) {
+    return 'phone output readiness lost';
+  }
+  return 'other local output stop';
+}
+
+/// Retain known reasons, never arbitrary payload, native error or identity text.
+/// Existing wire ACK details are unchanged.
+String transportFailureReason(Object error) {
+  const reasons = <String, String>{
+    'Invalid rehearsal command': 'invalid-command',
+    'Invalid phone mix': 'invalid-mix',
+    'Emergency STOP is latched': 'stop-latched',
+    'Transport package mismatch': 'package-mismatch',
+    'Choose a valid singer seat': 'invalid-seat',
+    'Invalid electronics route': 'invalid-route',
+    'Missing primer lane': 'missing-lane',
+    'Built-in speaker is not ready': 'output-not-ready',
+    'Preparation cancelled': 'prepare-cancelled',
+    'Prepare this exact run first': 'run-not-prepared',
+    'A fresh stable clock is required': 'clock-not-ready',
+    'Previous output did not stop': 'previous-stop-failed',
+    'Could not stop every output': 'stop-failed',
+  };
+  return error is StateError
+      ? reasons[error.message] ?? 'other-failure'
+      : 'other-failure';
 }

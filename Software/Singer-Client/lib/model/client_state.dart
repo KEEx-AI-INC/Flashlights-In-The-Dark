@@ -1,3 +1,4 @@
+import 'performance_monitor.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -286,6 +287,7 @@ class ClientState {
     const PreparationState(),
   );
   final ValueNotifier<String> buildLabel = ValueNotifier('Build not verified');
+  final PerformanceMonitor performanceMonitor = PerformanceMonitor();
   final ValueNotifier<bool> stopped = ValueNotifier(false);
   final ValueNotifier<bool> testMode = ValueNotifier(false);
   Future<void>? _packageLoading;

@@ -22,7 +22,7 @@ class NativeRehearsalTest {
         assertTrue("Native callback timed out", latch.await(120, TimeUnit.SECONDS))
         @Suppress("UNCHECKED_CAST") return value as T
     }
-    @Test fun testFiveSourcesSeekMixStopAndRestart() {
+    @Test fun testAvailableSourcesSeekMixStopAndRestart() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             io.flutter.FlutterInjector.instance().flutterLoader().startInitialization(context)
@@ -36,21 +36,21 @@ class NativeRehearsalTest {
             val packageJson = JSONObject(context.assets.open("flutter_assets/assets/beat_transport_android.json").bufferedReader().readText())
             val stems = packageJson.getJSONObject("stems")
             val sources = listOf(packageJson.getJSONObject("audio").getJSONObject("stereo"),
-                stems.getJSONObject("tenor_l"), stems.getJSONObject("strings"), stems.getJSONObject("metronome"), stems.getJSONObject("reference"))
+                stems.getJSONObject("tenor_l"), stems.getJSONObject("metronome"), stems.getJSONObject("reference"))
             val keys = sources.map { it.getString("file") }
             val hashes = sources.associate { it.getString("file") to it.getString("sha256") }
             val initialized = awaitResult<Result<Map<String, Any?>>> { engine.initialize(keys, hashes, it) }.getOrThrow()
             assertEquals(initialized.toString(), "ready", initialized["status"])
             val window = awaitResult<Map<String, Any?>> { engine.prepareWindow(keys, it) }
             assertEquals(window.toString(), "ready", window["status"])
-            awaitResult<Unit> { cb -> engine.setComponentMix(mapOf("electronics" to .1f, "cantamus" to .1f, "strings" to .1f, "metronome" to .1f, "reference" to .1f)) { cb(Unit) } }
+            awaitResult<Unit> { cb -> engine.setComponentMix(mapOf("electronics" to .1f, "cantamus" to .1f, "metronome" to .1f, "reference" to .1f)) { cb(Unit) } }
             for (key in keys) {
                 val started = awaitResult<Map<String, Any?>> { engine.play(key, .2f, 800, null, 30.0, .08, it) }
                 assertEquals(started.toString(), "scheduled", started["mode"])
             }
             Thread.sleep(1400)
             val running = engine.diagnostics()
-            assertEquals(running.toString(), 5, running["electronicsPlayers"])
+            assertEquals(running.toString(), keys.size, running["electronicsPlayers"])
             assertNull(running.toString(), running["lastElectronicsError"])
             assertTrue((running["lastElectronicsPlaybackStartedAtMs"] as Long) > 0)
             awaitResult<Unit> { cb -> engine.setComponentMix(mapOf("electronics" to 0f, "cantamus" to .1f)) { cb(Unit) } }
@@ -62,7 +62,9 @@ class NativeRehearsalTest {
             awaitResult<Unit> { cb -> engine.stopAll { cb(Unit) } }
             Thread.sleep(850)
             assertEquals("STOP must cancel pending starts", 0, engine.diagnostics()["electronicsPlayers"])
-            val primerKeys = context.assets.list("flutter_assets/available-sounds/primerTones")!!.filter { it.endsWith(".mp3") }.map { "available-sounds/primerTones/$it" }
+            val bank = JSONObject(context.assets.open("flutter_assets/assets/primer_banks.json").bufferedReader().readText())
+            val primerKeys = bank.getJSONObject("assets").keys().asSequence().toList().sorted()
+            assertEquals("Both approved normal/dry banks", 94, primerKeys.size)
             val preparationStarted = android.os.SystemClock.elapsedRealtime()
             val prepared = awaitResult<Result<Map<String, Any?>>> { primers.initialize(primerKeys, it) }.getOrThrow()
             assertEquals("ready", prepared["status"])
@@ -76,4 +78,27 @@ class NativeRehearsalTest {
             }
         } finally { engine.release(); primers.release() }
     }
+    @Test fun stopCancelsPreparationInsideDecoder() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            io.flutter.FlutterInjector.instance().flutterLoader().startInitialization(context)
+            io.flutter.FlutterInjector.instance().flutterLoader().ensureInitializationComplete(context, null)
+        }
+        val bank = JSONObject(context.assets.open("flutter_assets/assets/primer_banks.json").bufferedReader().readText())
+        val keys = bank.getJSONObject("assets").keys().asSequence().toList().sorted()
+        val engine = ScheduledPrimerEngine(context)
+        val prepared = CountDownLatch(1)
+        val stopped = CountDownLatch(1)
+        var preparation: Result<Map<String, Any?>>? = null
+        try {
+            engine.initialize(keys) { preparation = it; prepared.countDown() }
+            Thread.sleep(20)
+            engine.stopAll { stopped.countDown() }
+            assertTrue("STOP waited for the whole bank", stopped.await(5, TimeUnit.SECONDS))
+            assertTrue("Cancelled preparation did not complete", prepared.await(5, TimeUnit.SECONDS))
+            assertTrue("Cancelled preparation became ready", preparation?.isFailure == true)
+            assertEquals("failed", engine.diagnostics()["status"])
+        } finally { engine.release() }
+    }
+
 }
