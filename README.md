@@ -8,7 +8,7 @@ An electro-acoustic work for choir, smartphones, and a Mac-based conductor conso
 | --- | --- |
 | Engraving or studying the score | [`Engraving/`](Engraving/) |
 | Building or regenerating cues | [`Show-Control/`](Show-Control/) and [`Operations/Scripts/`](Operations/Scripts/) |
-| Operating the live system | [`Documentation/Project-Management/CONCERT_READINESS.md`](Documentation/Project-Management/CONCERT_READINESS.md) |
+| Directing or operating a performance | [Technical and Performance Manual (PDF)](Documentation/Performance-Playbooks/Flashlights-in-the-Dark-Technical-and-Performance-Manual.pdf) |
 | Developing conductor or singer software | [`Software/`](Software/) |
 | Working in Pro Tools | [`DAW-Production/`](DAW-Production/) |
 | Producing visual material | [`Visual-Production/`](Visual-Production/) |
