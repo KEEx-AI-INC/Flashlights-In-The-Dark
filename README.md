@@ -1,85 +1,35 @@
-# Flashlights In The Dark
+# Flashlights in the Dark
 
-An electro-acoustic work for choir, smartphones, and a Mac-based conductor console. The performance system uses a closed Wi-Fi network and low-latency OSC to synchronize light and sound cues.
+*Flashlights in the Dark* is an electroacoustic work by Jon D. Nelson for choir, electronics, and a coordinated ensemble of smartphone lights. Light is scored alongside sound: an individual phone can mark an entrance, and a group of phones can carry a rhythmic gesture across the stage.
 
-## Start by role
+The **macOS controller** manages seating, device readiness, playback, and cues. The **iOS and Android singer app** receives its part over a dedicated onstage Wi-Fi network. The performance network is designed to work without internet access.
 
-| If you are… | Start here |
+## Start here
+
+| I want to… | Go to… |
 | --- | --- |
-| Engraving or studying the score | [`Engraving/`](Engraving/) |
-| Building or regenerating cues | [`Show-Control/`](Show-Control/) and [`Operations/Scripts/`](Operations/Scripts/) |
-| Directing or operating a performance | [Technical and Performance Manual (PDF)](Documentation/Performance-Playbooks/Flashlights-in-the-Dark-Technical-and-Performance-Manual.pdf) |
-| Developing conductor or singer software | [`Software/`](Software/) |
-| Working in Pro Tools | [`DAW-Production/`](DAW-Production/) |
-| Producing visual material | [`Visual-Production/`](Visual-Production/) |
-| Maintaining the public resource hub | [`Web-Surfaces/Communiti-Flashlights/`](Web-Surfaces/Communiti-Flashlights/) |
+| Plan or run a performance | [Technical and Performance Manual (PDF)](Documentation/Performance-Playbooks/Flashlights-in-the-Dark-Technical-and-Performance-Manual.pdf): stage plot, router and phone setup, rehearsal, playback modes, and troubleshooting |
+| Find the printed score | [Performer score booklets](https://artists.simphoni.ai/jdn/voice?package=flashlights), sold separately from the software |
+| Read or build the app code | [Developer guide](Documentation/Development/README.md), [Swift macOS controller](Software/Conductor-MacOS/), and [Flutter singer app](Software/Singer-Client/) |
+| Understand the concert baseline | [December source and validation notes](Documentation/Development/DECEMBER_2026_CONCERT_VALIDATION.md) and [release history](CHANGELOG.md) |
 
-## Fall 2026 working text
+Fixed tempo with a drum track is the practical starting point for a new ensemble. The score also calls for a more flexible, experimental tap-driven approach, ideally with 30 phones. Check the manual and the specific build before rehearsing that mode; it is not enabled in the December fixed-tempo package. Rehearse the Mac-only fallback separately.
 
-The 88-cue twin-poem Assembly capture is the editorially designated working
-text for this Fall edition. It guides the next score-engraving, rehearsal-copy,
-and public-reading pass; the current MusicXML, generated show-control data,
-and runtime assets remain unchanged until an intentional engraving and
-regeneration pass.
+## Repository map
 
-Read [`Documentation/Project-Management/FALL_2026_WORKING_TEXT.md`](Documentation/Project-Management/FALL_2026_WORKING_TEXT.md)
-before changing any libretto or score text.
+| Directory | Contents |
+| --- | --- |
+| [Software](Software/) | Swift controller, Flutter singer app, native phone bridges, and tests |
+| [Show-Control](Show-Control/) | Versioned cue recipes, trigger maps, playback timelines, and topology |
+| [Engraving](Engraving/) | Score sources, issued materials, and score study |
+| [DAW-Production](DAW-Production/) | Tracked audio exports and production audits |
+| [Visual-Production](Visual-Production/) | Blender scenes, light-show studies, and rendered demos |
+| [Web-Surfaces](Web-Surfaces/Communiti-Flashlights/) | React resource hub and reusable component package |
+| [Operations](Operations/) | Asset generators, validation scripts, simulation, and build tooling |
+| [Documentation](Documentation/) | Performance manual, developer and release guides, and project references |
 
-## V36 minimum-viable light-show draft
+## Source and release scope
 
-The first composer-designated minimum-viable visual draft is documented in
-[`Visual-Production/Demos/V36-Minimum-Viable-Draft-2026-09-01/`](Visual-Production/Demos/V36-Minimum-Viable-Draft-2026-09-01/).
-It is derived from the canonical V36 Finale MusicXML and score-study activity
-data. It is a full-duration review artifact, not an armed runtime package or a
-claim of concert readiness. See
-[`Documentation/Project-Management/V36_LIGHT_SHOW_MVP.md`](Documentation/Project-Management/V36_LIGHT_SHOW_MVP.md)
-for the exact behavioral contract and remaining gates.
+This is the public source and project reference. The concert builds used private production masters and machine-specific inputs that are not in this checkout. A local build is not a reproduction of those signed concert or App Store artifacts. Private rosters, device maps, raw logs, and concert recordings do not belong in the public repository.
 
-## Root map
-
-```text
-Engraving/          authored MusicXML/PDF scores and score study
-Show-Control/       dated event-recipe releases, trigger maps, profiles
-Software/           macOS conductor console and Flutter singer client
-Web-Surfaces/       public Communiti hub and reusable React package
-DAW-Production/     ignored Pro Tools session, committed exports and audits
-Visual-Production/  visual references and committed demos
-Operations/         scripts, tools, Light Chorus, Fastlane
-Documentation/      readiness, technical reference, performance playbooks
-```
-
-`docs/demo/` remains temporarily at its legacy path because it contains unresolved local work. It is intentionally excluded from this migration and must not be treated as a new root entry point.
-
-## Concert-critical source flow
-
-1. Author or revise scores in `Engraving/Scores/`.
-2. Regenerate dated cues in `Show-Control/Event-Recipes/` with `Operations/Scripts/`.
-3. Validate the generated runtime copies in both applications.
-4. Run `Operations/Scripts/verify.sh`, `Operations/Scripts/soak_sim.sh`, and the appropriate macOS/Flutter checks before rehearsal.
-
-## Build and validation
-
-```sh
-Operations/Scripts/verify.sh
-Operations/Scripts/soak_sim.sh
-xcodebuild -project Software/Conductor-MacOS/FlashlightsInTheDark.xcodeproj \
-  -scheme FlashlightsInTheDark -destination 'platform=macOS' build
-(cd Software/Singer-Client && flutter analyze && flutter test)
-```
-
-## Public web surface
-
-`Web-Surfaces/Communiti-Flashlights/` is the canonical source for the public, feature-parity Flashlights resource hub and its private reusable component package. Simphoni-Mobile consumes released package versions; it must not carry a divergent local copy.
-
-The Firebase Hosting configuration is checked in, but a production deployment is blocked until an explicit asset-rights review has approved every public score, audio, image, and video asset.
-
-## Guardrails
-
-- Keep the performance network offline and preserve OSC compatibility.
-- Do not commit performer identifiers, device identifiers, credentials, or ad-hoc rehearsal material.
-- Keep Pro Tools sessions ignored; only approved exports and audit records are tracked.
-- Provide audience advisories if using rapid strobe patterns.
-
-## Release history
-
-See [release history](CHANGELOG.md) for platform-specific changes, compatibility evidence and distribution status. Follow the [release record workflow](Documentation/Development/RELEASE_RECORD_WORKFLOW.md) for every rehearsal or distribution build.
+The repository has no top-level license granting reuse of the project as a whole. Check the applicable terms for individual dependencies and obtain permission before redistributing the score, recordings, or other production assets.

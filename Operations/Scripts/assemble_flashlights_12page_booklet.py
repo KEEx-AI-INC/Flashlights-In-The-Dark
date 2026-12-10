@@ -26,7 +26,7 @@ DEFAULT_COVER_PRELIM = (
     / "Engraving/Issued-Materials/Fall-2026/Cover-and-Preliminary-Pages"
     / "2026_0825_FlashlightsInTheDark_CoverAndPrelim_03.pdf"
 )
-DEFAULT_SCORE = REPO_ROOT / "FlashlightsInTheDark_v36 - Score.pdf"
+DEFAULT_SCORE = REPO_ROOT / "Engraving" / "Scores" / "FlashlightsInTheDark_v36 - Score.pdf"
 DEFAULT_RESOURCES = (
     REPO_ROOT / "output/pdf/FlashlightsInTheDark_Page11_PerformerResources.pdf"
 )
